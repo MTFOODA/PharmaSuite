@@ -4,13 +4,15 @@
 
 - Current phase: PH05 pharmacy operations.
 - Last completed backend task: PH05-T001 supplier and purchase APIs.
-- Current active work: the first PH04-T005 catalog UI slice is implemented and
-  verified; continue with inventory, shelves, alerts and transfers. PH01-T005
-  and PH05-T001 remain in progress because live client/API behavior is not
-  verified.
-- Latest pushed checkpoint: `2b6db49` (`feat: add Flutter catalog and supplier
-  workflows`). The next handover-only update is being recorded after this
-  checkpoint; check `git log` for the latest documentation commit.
+- Current active work: a read-only inventory listing API and Flutter inventory
+  screen have been implemented and verified on this worktree; prepare the
+  checkpoint and continue with shelves, alerts and transfers. PH01-T005,
+  PH04-T005 and PH05-T001 remain in progress because live client/API behavior
+  is not verified.
+- Latest pushed commit: `d054fa2` (`docs: scope inventory listing UI
+  increment`). Latest pushed feature implementation: `2b6db49` (catalog and
+  supplier Flutter workflows). Current inventory listing/API/UI changes are
+  uncommitted.
 - Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
   inventory (`3fe479c`), inventory docs (`844ad0f`), and shelf/alert APIs
   (`9dc922d`) and stock transfers (`34b3e52`) are pushed.
@@ -56,50 +58,57 @@ lock idempotency keys, and atomically write batch, balance, and append-only
 movement rows. Exact payload retries replay the original batch; changed
 payloads conflict. Expired stock cannot be received into sellable inventory.
 Availability computes on-hand less reserved, excludes expired and inactive-
-location rows, and returns batches in FEFO order. Transfers and alerts are
-implemented in separate modules. Stock decrements, adjustments, reservations,
-and Flutter inventory screens remain absent.
+location rows, and returns batches in FEFO order. The new
+`GET /inventory/products` endpoint returns paginated product/batch/location
+rows for active locations, including zero-stock pairs, location threshold
+overrides, exact batch costs, and expired physical stock with zero sellable
+availability. It supports authorized owner, pharmacist, and warehouse reads,
+search by product name/lot/barcode, and an optional active location filter.
+Transfers and alerts are implemented in separate modules. Stock decrements,
+adjustments, reservations, and shelf/alert/transfer UI remain absent; the
+current inventory screen is read-only.
 
-Migration upgrade/downgrade/re-upgrade passed on a new disposable PostgreSQL
-database. The full backend suite passed **97 tests and 1 intentional
-SQLite-only concurrency skip**; compilation passed; Pylance had no diagnostics
-on the inventory API or tests. Inventory API test rows are fictional and remain in the disposable database
-because the movement ledger is append-only. The test database was dropped
-after the full-suite run; discard each database after the run.
+Earlier migration upgrade/downgrade/re-upgrade and the inventory API tests
+passed on disposable PostgreSQL. The current implementation adds no schema
+change; Alembic head remains `20261218_06`. The full suite passed **114 tests
+with 1 intentional SQLite-only concurrency skip** on fresh PostgreSQL 17. The
+inventory API suite passed **21 tests**, including the new listing endpoint's
+tenant/role/location filtering, zero-stock rows, threshold override, expiry
+semantics, barcode search, and exact cost. Each disposable test database and
+container was removed after testing.
 
 ## Active task progress and next action
 
 The local fictional-session backend is verified and pushed as `d6780b0`.
 The pushed Flutter work in `2b6db49` adds shared responsive management
-navigation and a localized catalog route. The catalog repository loads categories/products,
-supports product search/category filtering, creates categories, and creates
-custom products through the FastAPI endpoints. The screen only offers
-owner/pharmacist actions and labels new products as drafts; backend membership
-and role authorization remains authoritative. Supplier/purchase UI provides
-supplier list/create, purchase history and multi-line receiving using the
-existing API repository. Tests inject fake repositories.
+navigation, catalog listing/category/custom-draft forms, and supplier/purchase
+screens. The current uncommitted increment adds `GET /inventory/products`,
+`InventoryItemResponse`, PostgreSQL API coverage, and feature-first Flutter
+inventory model/repository/Cubit/screen. The inventory screen shows batch and
+location data, on-hand/reserved/available counts, cost, expiry and thresholds;
+it supports location type/location/search filters, pagination, refresh, and an
+authorized link to catalog creation. Owner, pharmacist, and warehouse roles
+can read; only owner/pharmacist see the catalog action. Backend authorization
+remains authoritative.
 
-Verification on this worktree: `flutter gen-l10n`, `dart format`, `flutter
-analyze` (no issues), `flutter test` (**5 passed**) and `flutter build web`
-(succeeded; CupertinoIcons font-asset and Wasm dry-run warnings). The tests
-cover Arabic RTL at 320x480, supplier/category/custom-draft creation, purchase
-posting, and role-gated controls. They do not prove a running Flutter-to-FastAPI
-workflow. Separately, `backend\.venv\Scripts\python -m pytest
-backend\tests\test_inventory_api.py -q -rs` passed **19 tests** against fresh,
-disposable PostgreSQL 17 migrated through `20261218_06`; its temporary
-database/container was removed.
+Verification on this worktree: `flutter gen-l10n`, `dart format`,
+`flutter analyze` (no issues), `flutter test` (**7 passed**) and
+`flutter build web` (succeeded; CupertinoIcons font-asset and Wasm dry-run
+warnings). The narrow 320x480 Arabic inventory view was checked and its banner
+action now stacks responsively without overflow. The full backend suite passed
+**114 tests, 1 intentional
+SQLite-only concurrency skip** on fresh PostgreSQL 17; the targeted inventory
+API suite passed **21 tests**, including tenant/role scoping, zero-stock
+location rows, exact batch costs, threshold override, expired availability,
+and barcode search. No migration was added; Alembic head remains
+`20261218_06`. The disposable database/container was removed. Flutter widgets
+use fake repositories; no running Flutter-to-FastAPI request was verified.
 
-Next: continue PH04-T005 with a paginated, role-authorized inventory listing
-endpoint and Flutter screen. The current backend exposes per-product
-availability but not an aggregate inventory listing; avoid an N+1 client
-request per product. The screen should show batch/location quantities, expiry,
-cost and location-specific minimum stock, preserving expired on-hand quantities
-while reporting their sellable availability as zero. Add focused tests and
-provision a disposable backend/API environment for client-server integration
-before marking any UI workflow end-to-end verified. Catalog edit/archive and
-verification/publishing flows are also outstanding. Keep PH01-T005,
-PH04-T005 and PH05-T001 `IN_PROGRESS` until applicable client/server
-acceptance criteria are met. Preserve backend membership checks and the
+Next: inspect and commit this verified inventory increment, then continue
+PH04-T005 with Smart Shelves, Stock Alerts and transfer UI using their existing
+APIs. Catalog edit/archive/verification remain outstanding. Keep PH01-T005,
+PH04-T005 and PH05-T001 `IN_PROGRESS` until applicable client/server acceptance
+criteria are met. Preserve backend membership checks and the
 production-disabled development-session gate. Do not enable unverified
 medicine ordering or payments.
 

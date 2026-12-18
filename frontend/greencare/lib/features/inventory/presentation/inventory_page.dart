@@ -1,0 +1,480 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/management_navigation.dart';
+import '../../dev_sessions/domain/dev_session.dart';
+import '../../../l10n/app_localizations.dart';
+import '../data/inventory_repository.dart';
+import '../domain/inventory.dart';
+import 'inventory_cubit.dart';
+
+/// يعرض أرصدة الدفعات الفعلية مع الفصل بين الكمية الموجودة والمتاحة للبيع.
+class InventoryPage extends StatelessWidget {
+  const InventoryPage({
+    required this.session,
+    required this.repository,
+    super.key,
+  });
+
+  final DevSession session;
+  final InventoryRepository repository;
+
+  @override
+  Widget build(BuildContext context) {
+    final canRead = {
+      'owner',
+      'pharmacist',
+      'warehouse_employee',
+    }.contains(session.role);
+    if (!canRead) {
+      return Scaffold(
+        body: Center(
+          child: Text(AppLocalizations.of(context)!.permissionDenied),
+        ),
+      );
+    }
+    return BlocProvider(
+      create: (_) =>
+          InventoryCubit(repository, session)
+            ..load(search: '', locationId: null),
+      child: _InventoryView(session: session),
+    );
+  }
+}
+
+class _InventoryView extends StatefulWidget {
+  const _InventoryView({required this.session});
+
+  final DevSession session;
+
+  @override
+  State<_InventoryView> createState() => _InventoryViewState();
+}
+
+class _InventoryViewState extends State<_InventoryView> {
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
+  String _query = '';
+  String _locationType = 'all';
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final isWide = MediaQuery.sizeOf(context).width >= 850;
+    final canManageCatalog =
+        widget.session.role == 'owner' || widget.session.role == 'pharmacist';
+    return Scaffold(
+      bottomNavigationBar: isWide
+          ? null
+          : ManagementNavigation(
+              session: widget.session,
+              section: ManagementSection.inventory,
+              desktop: false,
+            ),
+      body: SafeArea(
+        child: Row(
+          children: [
+            if (isWide)
+              ManagementNavigation(
+                session: widget.session,
+                section: ManagementSection.inventory,
+                desktop: true,
+              ),
+            Expanded(
+              child: Column(
+                children: [
+                  ManagementTopBar(title: strings.inventoryTitle),
+                  Expanded(
+                    child: BlocConsumer<InventoryCubit, InventoryState>(
+                      listener: (context, state) {
+                        if (state.error != null && !state.isLoading) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(strings.inventoryLoadFailed),
+                            ),
+                          );
+                        }
+                      },
+                      builder: (context, state) {
+                        final locations = state.locations
+                            .where(
+                              (location) =>
+                                  _locationType == 'all' ||
+                                  location.locationType == _locationType,
+                            )
+                            .toList(growable: false);
+                        return RefreshIndicator(
+                          onRefresh: () => context.read<InventoryCubit>().load(
+                            search: state.search,
+                            locationId: state.locationId,
+                          ),
+                          child: ListView(
+                            padding: const EdgeInsets.all(24),
+                            children: [
+                              _InventoryBanner(
+                                title: strings.inventoryTitle,
+                                subtitle: strings.inventoryDescription,
+                                action: canManageCatalog
+                                    ? FilledButton.icon(
+                                        onPressed: () => context.go(
+                                          '/catalog',
+                                          extra: widget.session,
+                                        ),
+                                        icon: const Icon(Icons.add),
+                                        label: Text(
+                                          strings.inventoryAddProduct,
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(height: 20),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  ChoiceChip(
+                                    label: Text(strings.allLocations),
+                                    selected: _locationType == 'all',
+                                    onSelected: (_) =>
+                                        _setLocationType(context, 'all'),
+                                  ),
+                                  ChoiceChip(
+                                    label: Text(strings.pharmacyLocations),
+                                    selected: _locationType == 'store',
+                                    onSelected: (_) =>
+                                        _setLocationType(context, 'store'),
+                                  ),
+                                  ChoiceChip(
+                                    label: Text(strings.warehouseLocations),
+                                    selected: _locationType == 'warehouse',
+                                    onSelected: (_) =>
+                                        _setLocationType(context, 'warehouse'),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              DropdownButtonFormField<String>(
+                                initialValue: state.locationId,
+                                decoration: InputDecoration(
+                                  labelText: strings.stockLocation,
+                                  border: const OutlineInputBorder(),
+                                ),
+                                hint: Text(strings.allLocations),
+                                items: locations
+                                    .map(
+                                      (location) => DropdownMenuItem(
+                                        value: location.id,
+                                        child: Text(location.name),
+                                      ),
+                                    )
+                                    .toList(growable: false),
+                                onChanged: (id) => context
+                                    .read<InventoryCubit>()
+                                    .load(search: _query, locationId: id),
+                              ),
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _searchController,
+                                onChanged: (value) {
+                                  _query = value;
+                                  _searchDebounce?.cancel();
+                                  _searchDebounce = Timer(
+                                    const Duration(milliseconds: 300),
+                                    () {
+                                      if (mounted) {
+                                        context.read<InventoryCubit>().load(
+                                          search: _query,
+                                          locationId: state.locationId,
+                                        );
+                                      }
+                                    },
+                                  );
+                                },
+                                decoration: InputDecoration(
+                                  prefixIcon: const Icon(Icons.search),
+                                  hintText: strings.searchInventory,
+                                  border: const OutlineInputBorder(),
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              if (state.isLoading && state.items.isEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.all(28),
+                                  child: Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                )
+                              else if (state.error != null &&
+                                  state.items.isEmpty)
+                                _InventoryEmptyState(
+                                  icon: Icons.cloud_off_outlined,
+                                  message: strings.inventoryLoadFailed,
+                                  action: TextButton(
+                                    onPressed: () =>
+                                        context.read<InventoryCubit>().load(
+                                          search: _query,
+                                          locationId: state.locationId,
+                                        ),
+                                    child: Text(strings.retry),
+                                  ),
+                                )
+                              else if (state.items.isEmpty)
+                                _InventoryEmptyState(
+                                  icon: Icons.inventory_2_outlined,
+                                  message: strings.noInventoryItems,
+                                )
+                              else ...[
+                                for (final item in state.items)
+                                  _InventoryCard(item: item, strings: strings),
+                                if (state.hasMore)
+                                  Center(
+                                    child: TextButton.icon(
+                                      onPressed: state.isLoadingMore
+                                          ? null
+                                          : context
+                                                .read<InventoryCubit>()
+                                                .loadMore,
+                                      icon: state.isLoadingMore
+                                          ? const SizedBox.square(
+                                              dimension: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : const Icon(Icons.expand_more),
+                                      label: Text(strings.loadMore),
+                                    ),
+                                  ),
+                              ],
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _setLocationType(BuildContext context, String type) {
+    setState(() => _locationType = type);
+    context.read<InventoryCubit>().load(search: _query, locationId: null);
+  }
+}
+
+class _InventoryBanner extends StatelessWidget {
+  const _InventoryBanner({
+    required this.title,
+    required this.subtitle,
+    this.action,
+  });
+
+  final String title;
+  final String subtitle;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      color: colors.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final heading = Row(
+              children: [
+                Icon(
+                  Icons.inventory_2_outlined,
+                  size: 36,
+                  color: colors.primary,
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(subtitle),
+                    ],
+                  ),
+                ),
+              ],
+            );
+            if (action == null) {
+              return heading;
+            }
+            if (constraints.maxWidth < 520) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  heading,
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: action,
+                  ),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: heading),
+                action!,
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _InventoryCard extends StatelessWidget {
+  const _InventoryCard({required this.item, required this.strings});
+
+  final InventoryItem item;
+  final AppLocalizations strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final useArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final colors = Theme.of(context).colorScheme;
+    final name = useArabic && item.nameArabic?.isNotEmpty == true
+        ? item.nameArabic!
+        : item.nameEnglish;
+    final category = useArabic && item.categoryNameArabic?.isNotEmpty == true
+        ? item.categoryNameArabic
+        : item.categoryNameEnglish;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  backgroundColor: colors.primaryContainer,
+                  child: Icon(Icons.medication_outlined, color: colors.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      if (category != null) Text(category),
+                      Text(
+                        '${item.locationName}'
+                        '${item.storagePositionCode == null ? '' : ' · ${item.storagePositionCode}'}',
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 24),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                if (item.lotNumber != null)
+                  Chip(
+                    avatar: const Icon(Icons.qr_code_2, size: 18),
+                    label: Text('${strings.batchNumber}: ${item.lotNumber}'),
+                  ),
+                Chip(
+                  avatar: const Icon(Icons.inventory_outlined, size: 18),
+                  label: Text(
+                    '${strings.quantityOnHand}: ${item.quantityOnHand}',
+                  ),
+                ),
+                Chip(
+                  avatar: const Icon(Icons.lock_outline, size: 18),
+                  label: Text(
+                    '${strings.quantityReserved}: ${item.quantityReserved}',
+                  ),
+                ),
+                Chip(
+                  avatar: const Icon(Icons.check_circle_outline, size: 18),
+                  label: Text(
+                    '${strings.availableQuantity}: ${item.availableQuantity}',
+                  ),
+                ),
+                Chip(
+                  avatar: const Icon(
+                    Icons.notifications_active_outlined,
+                    size: 18,
+                  ),
+                  label: Text('${strings.minimumStock}: ${item.minimumStock}'),
+                ),
+              ],
+            ),
+            Wrap(
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                if (item.expiresOn != null)
+                  Text('${strings.expiryDate}: ${item.expiresOn}'),
+                Text('${strings.sellingPrice}: ${item.sellingPrice}'),
+                if (item.unitCost != null)
+                  Text('${strings.purchaseCost}: ${item.unitCost}'),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InventoryEmptyState extends StatelessWidget {
+  const _InventoryEmptyState({
+    required this.icon,
+    required this.message,
+    this.action,
+  });
+
+  final IconData icon;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          Icon(icon, size: 32),
+          const SizedBox(height: 10),
+          Text(message, textAlign: TextAlign.center),
+          ?action,
+        ],
+      ),
+    ),
+  );
+}

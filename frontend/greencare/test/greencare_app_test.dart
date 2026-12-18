@@ -5,6 +5,8 @@ import 'package:greencare/features/catalog/domain/catalog.dart';
 import 'package:greencare/app/greencare_app.dart';
 import 'package:greencare/features/dev_sessions/data/dev_session_repository.dart';
 import 'package:greencare/features/dev_sessions/domain/dev_session.dart';
+import 'package:greencare/features/inventory/data/inventory_repository.dart';
+import 'package:greencare/features/inventory/domain/inventory.dart';
 import 'package:greencare/features/suppliers/data/supplier_repository.dart';
 import 'package:greencare/features/suppliers/domain/supplier.dart';
 
@@ -59,6 +61,7 @@ void main() {
         devSessionRepository: _FakeDevSessionRepository(),
         supplierRepository: _FakeSupplierRepository(),
         catalogRepository: _FakeCatalogRepository(),
+        inventoryRepository: _FakeInventoryRepository(),
         locale: const Locale('ar'),
       ),
     );
@@ -70,6 +73,12 @@ void main() {
     await tester.tap(find.text('مالك الصيدلية'));
     await tester.pumpAndSettle();
     expect(find.text('الموردون').first, findsOneWidget);
+    await tester.tap(find.text('المخزون').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('كميات الدفعات وتوفرها حسب موقع التخزين.'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -174,6 +183,59 @@ void main() {
     expect(catalog.createdCategories, hasLength(1));
     expect(find.text('New category'), findsOneWidget);
   });
+
+  testWidgets('loads and filters batch inventory by search and location', (
+    tester,
+  ) async {
+    final inventory = _FakeInventoryRepository();
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: _FakeCatalogRepository(),
+        inventoryRepository: inventory,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy owner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inventory').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fictional stocked medicine'), findsOneWidget);
+    expect(find.textContaining('LOT-INV-001'), findsOneWidget);
+    await _selectDropdown(tester, 0, 'Main store');
+    expect(inventory.lastLocationId, 'store-id');
+
+    await tester.enterText(find.byType(TextField).last, 'LOT-INV-001');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(inventory.lastSearch, 'LOT-INV-001');
+    expect(find.text('Fictional stocked medicine'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('warehouse can read inventory but cannot add catalog products', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: _FakeCatalogRepository(),
+        inventoryRepository: _FakeInventoryRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Warehouse employee'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inventory').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fictional stocked medicine'), findsOneWidget);
+    expect(find.text('Add product'), findsNothing);
+  });
 }
 
 Future<void> _selectDropdown(
@@ -202,7 +264,71 @@ class _FakeDevSessionRepository implements DevSessionRepository {
       pharmacyId: 'pharmacy-id',
       accessToken: 'fictional-cashier-token',
     ),
+    DevSession(
+      role: 'warehouse_employee',
+      userId: 'warehouse-id',
+      pharmacyId: 'pharmacy-id',
+      accessToken: 'fictional-warehouse-token',
+    ),
   ];
+}
+
+class _FakeInventoryRepository implements InventoryRepository {
+  String? lastLocationId;
+  String? lastSearch;
+
+  @override
+  Future<List<InventoryLocation>> listLocations(
+    String pharmacyId,
+    String accessToken,
+  ) async => const [
+    InventoryLocation(
+      id: 'warehouse-id',
+      name: 'Main warehouse',
+      locationType: 'warehouse',
+    ),
+    InventoryLocation(
+      id: 'store-id',
+      name: 'Main store',
+      locationType: 'store',
+    ),
+  ];
+
+  @override
+  Future<List<InventoryItem>> listItems(
+    String pharmacyId,
+    String accessToken, {
+    String? locationId,
+    String? search,
+    required int offset,
+    int limit = 100,
+  }) async {
+    lastLocationId = locationId;
+    lastSearch = search;
+    return [
+      const InventoryItem(
+        productId: 'inventory-product-id',
+        nameEnglish: 'Fictional stocked medicine',
+        productKind: 'medicine',
+        verificationStatus: 'verified',
+        listingStatus: 'published',
+        sellingPrice: '3.25',
+        batchId: 'inventory-batch-id',
+        lotNumber: 'LOT-INV-001',
+        expiresOn: '2027-01-15',
+        unitCost: '1.20',
+        locationId: 'store-id',
+        locationName: 'Main store',
+        locationType: 'store',
+        storagePositionId: 'position-id',
+        storagePositionCode: 'A-1',
+        quantityOnHand: 8,
+        quantityReserved: 2,
+        availableQuantity: 6,
+        minimumStock: 3,
+      ),
+    ];
+  }
 }
 
 class _FakeSupplierRepository implements SupplierRepository {

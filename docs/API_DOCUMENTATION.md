@@ -102,8 +102,9 @@ verification process; the current API intentionally has no endpoint that
 grants that state.
 
 The catalog API does not include external provider integration, image uploads,
-customer storefront access, or Flutter screens. Inventory and alert APIs below
-are separate backend features.
+or customer storefront access. The initial Flutter catalog screen supports
+listing, filtering, category creation and unverified draft products. Inventory
+and alert APIs below are separate backend features.
 
 ## Pharmacy inventory
 
@@ -116,8 +117,19 @@ route exposes purchase costs.
 | Method and path | Behavior |
 | --- | --- |
 | `POST /v1/pharmacies/{pharmacy_id}/inventory/receipts` | Atomically create a cost-preserving receipt batch, location balance, and append-only `receipt` movement. |
+| `GET /v1/pharmacies/{pharmacy_id}/inventory/products?location_id=...&search=...&limit=100&offset=0` | Return paginated product/batch/location rows, including zero-stock product/location pairs, for the authorized pharmacy. |
 | `GET /v1/pharmacies/{pharmacy_id}/inventory/products/{product_id}/availability` | Return positive available batch balances, optionally filtered by `location_id`, sorted FEFO with non-expiring batches last. |
 | `GET /v1/pharmacies/{pharmacy_id}/inventory/locations` | List this pharmacy's active stock locations for authorized staff. |
+
+Inventory listing reads permit `owner`, `pharmacist`, and
+`warehouse_employee`. Search matches English/Arabic product names, lot numbers
+and barcodes. Results are ordered by product, location, and FEFO batch expiry;
+`limit` is 1–100 and `offset` is 0–10000. Each row includes the exact selling
+price and batch acquisition cost, location and optional shelf position,
+on-hand/reserved/available quantities, and the per-location minimum-stock
+override (falling back to the product default). Expired stock remains visible
+with its physical on-hand quantity, but `available_quantity` is zero. An
+explicit inactive or cross-pharmacy `location_id` returns `404`.
 
 Receipt JSON fields: `product_id`, `location_id`, optional `storage_position_id`,
 `lot_number`, optional `expires_on`, positive integer `quantity`, exact
@@ -136,8 +148,8 @@ unit.
 
 Availability is calculated as `quantity_on_hand - quantity_reserved`, excludes
 expired and zero-available balances, and orders finite expiries earliest first.
-It is a read operation only; sale reservations, stock decrements, adjustments,
-and adjustments are not implemented.
+It is a read operation only; sale reservations, stock decrements, and
+adjustments are not implemented.
 
 ## Stock transfers
 

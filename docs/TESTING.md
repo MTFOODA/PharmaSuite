@@ -146,6 +146,25 @@ creation, supplier creation and purchase submission, owner/cashier controls,
 and Arabic RTL at 320x480. All client tests use fake repositories. They do not
 verify an actual HTTP request or end-to-end client/API/database workflow.
 
+The inventory listing increment added `GET /v1/pharmacies/{pharmacy_id}/inventory/products`
+without a schema migration; the Alembic head remains `20261218_06`. On a new
+disposable PostgreSQL 17 container migrated through head, the full backend
+suite passed **114 tests with 1 intentional SQLite-only concurrency skip**.
+The inventory API file passed **21 tests**, including pagination/search inputs,
+role and tenant scoping, zero-stock location rows, exact batch cost,
+location-threshold override, and expired on-hand versus sellable availability.
+The disposable container was stopped and removed.
+
+After adding the inventory UI, `flutter analyze` reported no issues, all **7
+widget tests passed**, and `flutter build web` succeeded. Widget tests cover
+filtering by location, forwarding product/lot search, Arabic RTL layout, and
+warehouse read access without catalog creation controls. The PostgreSQL API
+tests also verify barcode lookup filtering. Client widgets use fake
+repositories; a live API request from Flutter remains unverified. The Web
+build reports the existing CupertinoIcons font-asset warning and Wasm dry-run
+recommendation. The Arabic inventory screen was exercised at 320x480; its
+banner action is stacked at narrow widths and the test reports no overflow.
+
 The active-location endpoint and inventory/purchase API regression suite ran
 against a fresh PostgreSQL 17 database migrated to `20261218_06`:
 `backend\.venv\Scripts\python -m pytest backend\tests\test_inventory_api.py -q -rs`

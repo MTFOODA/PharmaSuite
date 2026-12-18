@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/dev_sessions/domain/dev_session.dart';
 import '../l10n/app_localizations.dart';
 
-enum ManagementSection { suppliers, catalog }
+enum ManagementSection { suppliers, catalog, inventory }
 
 /// يوفر تنقلاً متجاوباً بين وحدات الإدارة المصرح بها.
 class ManagementNavigation extends StatelessWidget {
@@ -36,6 +36,15 @@ class ManagementNavigation extends StatelessWidget {
           path: '/catalog',
           icon: Icons.inventory_2_outlined,
           label: strings.catalogTitle,
+        ),
+      if (session.role == 'owner' ||
+          session.role == 'pharmacist' ||
+          session.role == 'warehouse_employee')
+        _ManagementItem(
+          section: ManagementSection.inventory,
+          path: '/inventory',
+          icon: Icons.warehouse_outlined,
+          label: strings.inventoryTitle,
         ),
     ];
     final selectedIndex = items.indexWhere((item) => item.section == section);

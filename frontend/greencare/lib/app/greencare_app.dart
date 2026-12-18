@@ -9,6 +9,8 @@ import '../features/dev_sessions/data/dev_session_repository.dart';
 import '../features/dev_sessions/domain/dev_session.dart';
 import '../features/dev_sessions/presentation/dev_sessions_cubit.dart';
 import '../features/dev_sessions/presentation/dev_sessions_page.dart';
+import '../features/inventory/data/inventory_repository.dart';
+import '../features/inventory/presentation/inventory_page.dart';
 import '../features/suppliers/data/supplier_repository.dart';
 import '../features/suppliers/presentation/suppliers_page.dart';
 import '../l10n/app_localizations.dart';
@@ -22,12 +24,14 @@ class GreenCareApp extends StatefulWidget {
     this.devSessionRepository,
     this.supplierRepository,
     this.catalogRepository,
+    this.inventoryRepository,
   });
 
   final Locale? locale;
   final DevSessionRepository? devSessionRepository;
   final SupplierRepository? supplierRepository;
   final CatalogRepository? catalogRepository;
+  final InventoryRepository? inventoryRepository;
 
   @override
   State<GreenCareApp> createState() => _GreenCareAppState();
@@ -44,6 +48,7 @@ class _GreenCareAppState extends State<GreenCareApp> {
     final supplierRepository =
         widget.supplierRepository ?? services<SupplierRepository>();
     final catalogRepository = widget.catalogRepository;
+    final inventoryRepository = widget.inventoryRepository;
     final routes = <RouteBase>[];
     if (kDebugMode) {
       routes
@@ -86,6 +91,22 @@ class _GreenCareAppState extends State<GreenCareApp> {
             },
           ),
         );
+      routes.add(
+        GoRoute(
+          path: '/inventory',
+          builder: (context, state) {
+            final session = state.extra;
+            if (session is! DevSession) {
+              return const _AuthenticationDeferredPage();
+            }
+            return InventoryPage(
+              session: session,
+              repository:
+                  inventoryRepository ?? services<InventoryRepository>(),
+            );
+          },
+        ),
+      );
     }
     routes.add(
       GoRoute(

@@ -106,3 +106,16 @@
   and Wasm dry-run warnings. Client tests use fakes; live API integration,
   catalog edit/archive/publish, and inventory/shelf/alert/transfer screens
   remain incomplete.
+- Added paginated, role-authorized `GET /v1/pharmacies/{pharmacy_id}/inventory/products`
+  with product/batch/location details, exact batch costs, location threshold
+  overrides, name/lot/barcode search, zero-stock rows and expired-stock
+  availability semantics; no migration was needed. Added a bilingual
+  read-only Flutter inventory screen with location type/location/search
+  filters, pagination, refresh and role-aware catalog navigation.
+  Stacked the banner action on narrow layouts after the 320x480 Arabic widget
+  test exposed and verified a horizontal overflow fix.
+  PostgreSQL verification passed with 114 backend tests and one intentional
+  SQLite-only concurrency skip; the targeted inventory API suite passed 21
+  tests. Flutter analysis passed, all seven widget tests passed, and the Web
+  build succeeded with existing icon-font and Wasm dry-run warnings. Live
+  Flutter/API integration and inventory mutation actions remain incomplete.

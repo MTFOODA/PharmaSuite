@@ -61,7 +61,8 @@ class _SuppliersViewState extends State<_SuppliersView> {
           bottomNavigationBar:
               !isWide &&
                   (widget.session.role == 'owner' ||
-                      widget.session.role == 'pharmacist')
+                      widget.session.role == 'pharmacist' ||
+                      widget.session.role == 'warehouse_employee')
               ? ManagementNavigation(
                   session: widget.session,
                   section: ManagementSection.suppliers,

@@ -1,20 +1,22 @@
 # Known issues and blockers
 
 - The Flutter client has debug-only session selection, supplier/purchase
-  workflows, and an initial product/category catalog. These screens are
-  widget-tested with fake repositories only; no live Flutter-to-FastAPI
-  workflow has been verified. Inventory adjustments/reservations, shelf/alert/
-  transfer screens, POS, customer commerce, orders/delivery, reports, payments,
-  staff/settings and remaining business modules are not implemented. The
-  backend exposes health, verified identity, self-profile provisioning, active pharmacy memberships,
+  workflows, product/category catalog, and a read-only batch/location inventory
+  list. These screens are widget-tested with fake repositories only; no live
+  Flutter-to-FastAPI workflow has been verified. Inventory adjustments/
+  reservations, shelf/alert/transfer screens, POS, customer commerce,
+  orders/delivery, reports, payments, staff/settings and remaining business
+  modules are not implemented. The backend exposes health, verified identity,
+  self-profile provisioning, active pharmacy memberships,
   and owner/pharmacist-protected category, custom-product, listing, barcode,
-  verified local-reference catalog APIs, transactional batch receiving,
-  read-only FEFO availability, storage-position listing/creation, per-location
-  stock thresholds, manual low/out/expiry alert reconciliation, and atomic
-  location/position transfers, supplier CRUD/category links, and transactional
-  purchase receiving/history, plus local-only fictional development sessions.
-  scheduled alert delivery, transfer cancellation, and the remaining stock
-  and financial mutations require implementation and tests.
+  verified local-reference catalog APIs, role-protected inventory listing and
+  read-only FEFO availability, transactional batch receiving, storage-position
+  listing/creation, per-location stock thresholds, manual low/out/expiry alert
+  reconciliation, and atomic location/position transfers, supplier
+  CRUD/category links, and transactional purchase receiving/history, plus
+  local-only fictional development sessions. Scheduled alert delivery,
+  transfer cancellation, and remaining stock and financial mutations require
+  implementation and tests.
 - Supplier/purchase API and UI scope is partial: the UI supports supplier
   listing/creation, purchase history and receiving, but is tested only with
   fakes and is not live-integration verified. Supplier editing/archive,

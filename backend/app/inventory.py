@@ -18,9 +18,11 @@ from sqlalchemy import (
     Numeric,
     String,
     Uuid,
+    case,
     column,
     func,
     insert,
+    or_,
     select,
     table,
     text,
@@ -38,6 +40,35 @@ products = table(
     "pharmacy_products",
     column("id", Uuid()),
     column("pharmacy_id", Uuid()),
+    column("category_id", Uuid()),
+    column("name_en", String()),
+    column("name_ar", String()),
+    column("product_kind", String()),
+    column("verification_status", String()),
+    column("listing_status", String()),
+    column("selling_price", Numeric(12, 2)),
+    column("minimum_stock", Integer()),
+)
+categories = table(
+    "categories",
+    column("id", Uuid()),
+    column("pharmacy_id", Uuid()),
+    column("name_en", String()),
+    column("name_ar", String()),
+)
+thresholds = table(
+    "product_location_thresholds",
+    column("pharmacy_id", Uuid()),
+    column("pharmacy_product_id", Uuid()),
+    column("location_id", Uuid()),
+    column("minimum_stock", Integer()),
+)
+barcodes = table(
+    "product_barcodes",
+    column("id", Uuid()),
+    column("pharmacy_id", Uuid()),
+    column("pharmacy_product_id", Uuid()),
+    column("barcode", String()),
 )
 locations = table(
     "stock_locations",
@@ -52,6 +83,7 @@ positions = table(
     column("id", Uuid()),
     column("pharmacy_id", Uuid()),
     column("location_id", Uuid()),
+    column("code", String()),
     column("is_active", Boolean()),
 )
 batches = table(
@@ -171,6 +203,34 @@ class ProductAvailabilityResponse(BaseModel):
     product_id: UUID
     total_available: int
     batches: list[AvailableBatchResponse]
+
+
+class InventoryItemResponse(BaseModel):
+    """بيانات مخزون المنتج والدفعة والموقع مع الكمية القابلة للبيع."""
+
+    product_id: UUID
+    name_en: str
+    name_ar: str | None
+    product_kind: str
+    verification_status: str
+    listing_status: str
+    category_id: UUID | None
+    category_name_en: str | None
+    category_name_ar: str | None
+    selling_price: Decimal
+    batch_id: UUID | None
+    lot_number: str | None
+    expires_on: date | None
+    unit_cost: Decimal | None
+    location_id: UUID
+    location_name: str
+    location_type: Literal["warehouse", "store", "other"]
+    storage_position_id: UUID | None
+    storage_position_code: str | None
+    quantity_on_hand: int
+    quantity_reserved: int
+    available_quantity: int
+    minimum_stock: int
 
 
 def _receipt_select():
@@ -361,6 +421,164 @@ def receive_stock(
         ).mappings().one()
         response = _receipt_response(result, replayed=False)
     return response
+
+
+@router.get("/products", response_model=list[InventoryItemResponse])
+def list_inventory_items(
+    pharmacy_id: UUID,
+    subject: Annotated[UUID, Depends(authenticated_subject)],
+    connection: Annotated[Connection, Depends(get_connection)],
+    location_id: Annotated[UUID | None, Query()] = None,
+    search: Annotated[str | None, Query(max_length=120)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 100,
+    offset: Annotated[int, Query(ge=0, le=10000)] = 0,
+) -> list[InventoryItemResponse]:
+    """اعرض صفحات المخزون حسب الدفعة والموقع مع احترام صلاحيات الصيدلية."""
+    with connection.begin():
+        authorize_pharmacy_roles(connection, pharmacy_id, subject, READ_ROLES)
+        if location_id is not None:
+            active_location = connection.execute(
+                select(locations.c.id).where(
+                    locations.c.id == location_id,
+                    locations.c.pharmacy_id == pharmacy_id,
+                    locations.c.is_active.is_(True),
+                )
+            ).first()
+            if active_location is None:
+                raise HTTPException(status_code=404, detail="Location not found")
+
+        stock_rows = (
+            select(
+                batches.c.pharmacy_id.label("pharmacy_id"),
+                batches.c.pharmacy_product_id.label("product_id"),
+                batches.c.id.label("batch_id"),
+                batches.c.lot_number.label("lot_number"),
+                batches.c.expires_on.label("expires_on"),
+                batches.c.unit_cost.label("unit_cost"),
+                balances.c.location_id.label("location_id"),
+                balances.c.storage_position_id.label("storage_position_id"),
+                balances.c.quantity_on_hand.label("quantity_on_hand"),
+                balances.c.quantity_reserved.label("quantity_reserved"),
+            )
+            .select_from(
+                batches.join(
+                    balances,
+                    (balances.c.batch_id == batches.c.id)
+                    & (balances.c.pharmacy_id == batches.c.pharmacy_id),
+                )
+            )
+            .subquery()
+        )
+        available = or_(
+            stock_rows.c.expires_on.is_(None),
+            stock_rows.c.expires_on >= func.current_date(),
+        )
+        available_quantity = case(
+            (
+                available,
+                func.greatest(
+                    0,
+                    func.coalesce(stock_rows.c.quantity_on_hand, 0)
+                    - func.coalesce(stock_rows.c.quantity_reserved, 0),
+                ),
+            ),
+            else_=0,
+        )
+        statement = (
+            select(
+                products.c.id.label("product_id"),
+                products.c.name_en,
+                products.c.name_ar,
+                products.c.product_kind,
+                products.c.verification_status,
+                products.c.listing_status,
+                products.c.category_id,
+                categories.c.name_en.label("category_name_en"),
+                categories.c.name_ar.label("category_name_ar"),
+                products.c.selling_price,
+                stock_rows.c.batch_id,
+                stock_rows.c.lot_number,
+                stock_rows.c.expires_on,
+                stock_rows.c.unit_cost,
+                locations.c.id.label("location_id"),
+                locations.c.name.label("location_name"),
+                locations.c.location_type,
+                stock_rows.c.storage_position_id,
+                positions.c.code.label("storage_position_code"),
+                func.coalesce(stock_rows.c.quantity_on_hand, 0).label(
+                    "quantity_on_hand"
+                ),
+                func.coalesce(stock_rows.c.quantity_reserved, 0).label(
+                    "quantity_reserved"
+                ),
+                available_quantity.label("available_quantity"),
+                func.coalesce(
+                    thresholds.c.minimum_stock,
+                    products.c.minimum_stock,
+                ).label("minimum_stock"),
+            )
+            .select_from(
+                products.join(
+                    locations,
+                    (locations.c.pharmacy_id == products.c.pharmacy_id)
+                    & locations.c.is_active.is_(True),
+                )
+                .outerjoin(
+                    categories,
+                    (categories.c.id == products.c.category_id)
+                    & (categories.c.pharmacy_id == products.c.pharmacy_id),
+                )
+                .outerjoin(
+                    thresholds,
+                    (thresholds.c.pharmacy_id == products.c.pharmacy_id)
+                    & (thresholds.c.pharmacy_product_id == products.c.id)
+                    & (thresholds.c.location_id == locations.c.id),
+                )
+                .outerjoin(
+                    stock_rows,
+                    (stock_rows.c.pharmacy_id == products.c.pharmacy_id)
+                    & (stock_rows.c.product_id == products.c.id)
+                    & (stock_rows.c.location_id == locations.c.id),
+                )
+                .outerjoin(
+                    positions,
+                    (positions.c.id == stock_rows.c.storage_position_id)
+                    & (positions.c.pharmacy_id == products.c.pharmacy_id)
+                    & (positions.c.location_id == locations.c.id),
+                )
+            )
+            .where(products.c.pharmacy_id == pharmacy_id)
+        )
+        if location_id is not None:
+            statement = statement.where(locations.c.id == location_id)
+        if search and search.strip():
+            pattern = f"%{search.strip()}%"
+            barcode_match = (
+                select(barcodes.c.id)
+                .where(
+                    barcodes.c.pharmacy_id == pharmacy_id,
+                    barcodes.c.pharmacy_product_id == products.c.id,
+                    barcodes.c.barcode.ilike(pattern),
+                )
+                .exists()
+            )
+            statement = statement.where(
+                or_(
+                    products.c.name_en.ilike(pattern),
+                    products.c.name_ar.ilike(pattern),
+                    stock_rows.c.lot_number.ilike(pattern),
+                    barcode_match,
+                )
+            )
+        statement = statement.order_by(
+            products.c.name_en,
+            locations.c.name,
+            stock_rows.c.expires_on.asc().nulls_last(),
+            stock_rows.c.lot_number,
+            stock_rows.c.batch_id,
+        ).limit(limit).offset(offset)
+        rows = connection.execute(statement).mappings()
+        return [InventoryItemResponse.model_validate(row) for row in rows]
 
 
 @router.get(

@@ -77,6 +77,15 @@ products = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
 )
+barcodes = Table(
+    "product_barcodes",
+    metadata,
+    Column("id", Uuid(), primary_key=True),
+    Column("pharmacy_id", Uuid(), nullable=False),
+    Column("pharmacy_product_id", Uuid(), nullable=False),
+    Column("barcode", String(64), nullable=False),
+    Column("format", String(16), nullable=False),
+)
 locations = Table(
     "stock_locations",
     metadata,
@@ -681,6 +690,135 @@ def test_availability_is_fefo_expiry_safe_reserved_adjusted_and_tenant_scoped(
     assert client.get(
         url, params={"location_id": str(data["other_location"])}
     ).json()["batches"] == []
+
+
+def test_inventory_listing_is_location_and_role_scoped(inventory_api_state):
+    """يعرض المواقع النشطة فقط ويمنع قراءة مخزون صيدلية أخرى."""
+    client, _, subject, data = inventory_api_state
+    url = f"/v1/pharmacies/{data['pharmacy']}/inventory/products"
+
+    empty_stock = client.get(url, params={"location_id": str(data["location"])})
+    assert empty_stock.status_code == 200
+    assert len(empty_stock.json()) == 1
+    assert empty_stock.json()[0]["batch_id"] is None
+    assert empty_stock.json()[0]["quantity_on_hand"] == 0
+
+    subject["id"] = data["warehouse_user"]
+    assert client.get(url).status_code == 200
+    subject["id"] = data["cashier"]
+    assert client.get(url).status_code == 403
+    subject["id"] = data["owner"]
+    assert client.get(
+        url, params={"location_id": str(data["other_location"])}
+    ).status_code == 404
+
+
+def test_inventory_listing_preserves_expired_on_hand_and_threshold_override(
+    inventory_api_state,
+):
+    """يعرض الدفعات المنتهية مادياً لكن لا يحسبها متاحة للبيع."""
+    client, engine, _, data = inventory_api_state
+    expired_batch = uuid4()
+    valid_batch = uuid4()
+    with engine.begin() as connection:
+        for batch_id, lot, expires_on, quantity, reserved in (
+            (
+                expired_batch,
+                "LOT-EXPIRED",
+                data["today"] - timedelta(days=1),
+                7,
+                1,
+            ),
+            (
+                valid_batch,
+                "LOT-VALID",
+                data["today"] + timedelta(days=10),
+                5,
+                2,
+            ),
+        ):
+            connection.execute(
+                insert(batches).values(
+                    id=batch_id,
+                    pharmacy_id=data["pharmacy"],
+                    pharmacy_product_id=data["product"],
+                    lot_number=lot,
+                    expires_on=expires_on,
+                    received_quantity=quantity,
+                    unit_cost=Decimal("2.37"),
+                    created_at=data["created_at"],
+                )
+            )
+            connection.execute(
+                insert(balances).values(
+                    id=uuid4(),
+                    pharmacy_id=data["pharmacy"],
+                    batch_id=batch_id,
+                    location_id=data["location"],
+                    storage_position_id=data["position"],
+                    quantity_on_hand=quantity,
+                    quantity_reserved=reserved,
+                    updated_at=data["created_at"],
+                )
+            )
+        connection.execute(
+            insert(thresholds).values(
+                pharmacy_id=data["pharmacy"],
+                pharmacy_product_id=data["product"],
+                location_id=data["location"],
+                minimum_stock=12,
+            )
+        )
+
+    url = f"/v1/pharmacies/{data['pharmacy']}/inventory/products"
+    response = client.get(
+        url,
+        params={
+            "location_id": str(data["location"]),
+            "search": "LOT-EXPIRED",
+        },
+    )
+    assert response.status_code == 200
+    expired = response.json()[0]
+    assert expired["batch_id"] == str(expired_batch)
+    assert expired["quantity_on_hand"] == 7
+    assert expired["quantity_reserved"] == 1
+    assert expired["available_quantity"] == 0
+    assert expired["unit_cost"] == "2.37"
+    assert expired["minimum_stock"] == 12
+    assert expired["storage_position_code"] == "A-1"
+
+    valid = client.get(
+        url,
+        params={
+            "location_id": str(data["location"]),
+            "search": "LOT-VALID",
+        },
+    ).json()[0]
+    assert valid["quantity_on_hand"] == 5
+    assert valid["available_quantity"] == 3
+
+    with engine.begin() as connection:
+        connection.execute(
+            insert(barcodes).values(
+                id=uuid4(),
+                pharmacy_id=data["pharmacy"],
+                pharmacy_product_id=data["product"],
+                barcode="INV-TEST-001",
+                format="code128",
+            )
+        )
+    barcode_rows = client.get(
+        url,
+        params={
+            "location_id": str(data["location"]),
+            "search": "INV-TEST-001",
+        },
+    ).json()
+    assert {row["lot_number"] for row in barcode_rows} == {
+        "LOT-EXPIRED",
+        "LOT-VALID",
+    }
 
 
 def test_shelves_thresholds_and_alert_reconciliation_are_tenant_scoped(

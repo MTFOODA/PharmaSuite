@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 
 import '../features/catalog/data/catalog_repository.dart';
 import '../features/dev_sessions/data/dev_session_repository.dart';
+import '../features/inventory/data/inventory_repository.dart';
 import '../features/suppliers/data/supplier_repository.dart';
 
 final GetIt services = GetIt.instance;
@@ -34,5 +35,8 @@ void configureDependencies() {
   );
   services.registerLazySingleton<CatalogRepository>(
     () => HttpCatalogRepository(services<Dio>()),
+  );
+  services.registerLazySingleton<InventoryRepository>(
+    () => HttpInventoryRepository(services<Dio>()),
   );
 }
