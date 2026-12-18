@@ -51,4 +51,4 @@
   batches preserve different costs for repeated product/lot/expiry receipts.
   Migration upgrade/downgrade/re-upgrade passed; the full backend suite passed
   97 tests with one intentional SQLite-only concurrency skip. Checkpoint
-  pending.
+  `3fe479c55fda195d2e1879e4511defbdce47f933`.

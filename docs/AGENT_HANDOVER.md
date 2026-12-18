@@ -7,7 +7,8 @@
 - Next task: PH04-T003 smart shelves and stock alerts; it is not started.
 - Current branch: `main`. Catalog checkpoint `216e6f57484dade6a9d5ed0f1d30ab747bc4d421`
   and docs follow-up `dfa2f783606d0f54e4f6e8ed766d73215ff4bfa9` are pushed.
-  Inventory changes are verified locally and are awaiting their checkpoint.
+  Inventory implementation commit `3fe479c55fda195d2e1879e4511defbdce47f933`
+  is local; confirm its push before assuming it exists remotely.
 - Alembic head: `20261218_03`. Migration upgrade/downgrade/re-upgrade and the
   generated SQL artifact were verified on disposable PostgreSQL 17.
 
