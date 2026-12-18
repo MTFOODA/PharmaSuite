@@ -2,6 +2,26 @@
 
 ## Current development runtime checkpoint — authoritative
 
+### SB02-UI-001 — 2026-12-19
+
+- Added the prioritized remaining-work checklist to `IMPLEMENTATION_STATUS.md`.
+  The only live runtime screen remains public catalog browsing; inventory and
+  supplier screens are still available only through the injected test harness.
+- Inventory now clears old results when a new search/location is pending or
+  fails, but retains them on a failed same-filter refresh. Keyboard-scanner
+  submission searches immediately, cancels the debounce, and clear-search
+  retains the selected location. English/Arabic labels and focused cubit/widget
+  tests were added. No database, Auth, inventory or financial records changed.
+- Verified Dart formatting, `flutter gen-l10n`, `flutter analyze` and 26 local
+  tests (two live tests skipped). No physical scanner or camera was tested.
+- Next: implement server-scoped warehouse/pharmacy filtering with pagination.
+  Existing location-type chips only narrow the location dropdown; without a
+  selected location they still show all stock. Do not present them as working
+  stock filters. Authorized management runtime and its transactional business
+  operations remain incomplete.
+- Base commit: `1f7f060` on `development/supabase-runtime`; the branch was
+  already one commit ahead of origin when work began.
+
 ### SB01-T005 follow-up — 2026-12-18
 
 - Fixed catalog retry so it requests the failed page/search offset rather than

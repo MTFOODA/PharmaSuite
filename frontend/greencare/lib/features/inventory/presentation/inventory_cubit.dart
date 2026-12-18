@@ -36,15 +36,18 @@ class InventoryCubit extends Cubit<InventoryState> {
   final DevSession _session;
   int _requestGeneration = 0;
 
+  /// لا تعرض أرصدة مرشح سابق أثناء تحميل مرشح جديد أو عند تعذر تحميله.
   Future<void> load({
     required String search,
     required String? locationId,
   }) async {
     final generation = ++_requestGeneration;
+    final filtersChanged =
+        search != state.search || locationId != state.locationId;
     emit(
       InventoryState(
         isLoading: true,
-        items: state.items,
+        items: filtersChanged ? const [] : state.items,
         locations: state.locations,
         search: search,
         locationId: locationId,

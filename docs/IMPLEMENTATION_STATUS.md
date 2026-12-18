@@ -1,5 +1,54 @@
 # Implementation status
 
+## Prioritized remaining work — 2026-12-19
+
+The runtime currently exposes only public reference catalog browsing. The
+inventory, supplier/purchase and local-catalog screens exist in an injected
+test harness, but are not connected to an authorized runtime workspace.
+Checklist items are incomplete unless a full database/API, UI, integration
+and test path is verified; historical backend or fake-widget tests do not
+establish runtime parity.
+
+1. **Pharmacy inventory and operations**
+   - [ ] Authorized workspace and membership, inventory locations and balances.
+   - [ ] Warehouse/pharmacy filtering, shelf/drawer management and assignment.
+   - [ ] Batch receiving, expiry, stock transfer, movement history and alerts.
+   - [ ] Camera/external barcode scanning and product lookup.
+   - [ ] Dashboard, POS, sales, receipts/returns, orders and delivery.
+   - [ ] Suppliers, purchases, reports, staff, notifications and settings.
+2. **Catalog**
+   - [ ] Authorized Egyptian medicine and distributor feeds; broaden licensed
+     personal-care, nutritional and medical-supply sources.
+   - [ ] Unified attributed search, barcode, categories, duplicates, images,
+     pagination, manual products and owner-defined categories.
+   - [ ] Authorized selection, inventory receipt and verified publishing;
+     do not publish unverified medicine.
+3. **Customer**
+   - [ ] Storefront, categories, search, product details and favorites.
+   - [ ] Cart, server-validated checkout, payment interfaces, addresses,
+     delivery coverage, orders and tracking.
+   - [ ] Customer profile, settings and notifications.
+4. **Quality and release**
+   - [ ] Approved Figma parity, accessibility, English/Arabic, RTL/LTR,
+     light/dark and responsive behavior on all four target platforms.
+   - [ ] Authorized end-to-end/concurrency checks, provider permissions,
+     Windows build with symlink support, iOS build on macOS and CI results.
+   - [ ] Final authentication and approved payments, deferred as requested.
+
+**Task `SB02-UI-001`: COMPLETED for the injected UI only.** Changed inventory
+loading to hide old stock whenever search/location filters change, including
+on failure; added immediate keyboard-scanner submit and localized clear-search.
+Formatter, Flutter analysis, and 26 tests passed; two opt-in live tests were
+skipped. Tests use fictional repositories. No database or identity changes;
+the management runtime remains unavailable. Physical scanners and cameras
+have not been tested.
+
+**Next inventory gap:** the current location-type chips only filter the
+location dropdown; selecting a type without selecting a location can still
+show stock from all locations. Do not treat those chips as warehouse/pharmacy
+stock filters until server-side scoped filtering and pagination are implemented
+and tested.
+
 ## Current owner decision and active task — 2026-12-18
 
 ### SB01-T005 — Catalog retry and platform verification

@@ -191,26 +191,33 @@ class _InventoryViewState extends State<_InventoryView> {
                               TextField(
                                 controller: _searchController,
                                 onChanged: (value) {
-                                  _query = value;
+                                  setState(() => _query = value);
                                   _searchDebounce?.cancel();
                                   _searchDebounce = Timer(
                                     const Duration(milliseconds: 300),
                                     () {
                                       if (mounted) {
-                                        context.read<InventoryCubit>().load(
-                                          search: _query,
-                                          locationId: context
-                                              .read<InventoryCubit>()
-                                              .state
-                                              .locationId,
-                                        );
+                                        _submitSearch();
                                       }
                                     },
                                   );
                                 },
+                                onSubmitted: (_) => _submitSearch(),
+                                textInputAction: TextInputAction.search,
                                 decoration: InputDecoration(
                                   prefixIcon: const Icon(Icons.search),
                                   hintText: strings.searchInventory,
+                                  suffixIcon: _query.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          tooltip: strings.clearSearch,
+                                          icon: const Icon(Icons.clear),
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            setState(() => _query = '');
+                                            _submitSearch();
+                                          },
+                                        ),
                                   border: const OutlineInputBorder(),
                                 ),
                               ),
@@ -277,6 +284,13 @@ class _InventoryViewState extends State<_InventoryView> {
         ),
       ),
     );
+  }
+
+  /// يقبل إرسال ماسح لوحة المفاتيح فوراً ويلغي مؤقت الكتابة المعلق.
+  void _submitSearch() {
+    _searchDebounce?.cancel();
+    final cubit = context.read<InventoryCubit>();
+    cubit.load(search: _query, locationId: cubit.state.locationId);
   }
 
   void _setLocationType(BuildContext context, String type) {

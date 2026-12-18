@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-19
+
+- SB02-UI-001: added a prioritized feature checklist and improved the injected
+  inventory UI. Changed filters no longer display stale stock after a failed
+  load; keyboard-scanner submit and localized clear-search are supported.
+  Dart formatting, localization generation, analysis and 26 local tests passed
+  (two live tests skipped). No physical scanner, live inventory, database
+  write or protected management runtime was verified.
+
 ## 2026-12-18
 
 - SB01-T005: fixed retry to request the failed catalog page or new-search

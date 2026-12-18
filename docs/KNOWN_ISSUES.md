@@ -1,5 +1,9 @@
 # Known issues and blockers
 
+- In the injected inventory UI, pharmacy/warehouse chips filter the
+  location selector only. If no particular location is selected, stock still
+  comes from all locations; correct server-scoped filtering and pagination are
+  not implemented.
 - Three catalog migrations are applied to the existing development project.
   Hosted rolled-back fixture tests and two live public SDK tests pass. No
   paid branch or destructive reset/downgrade was used.

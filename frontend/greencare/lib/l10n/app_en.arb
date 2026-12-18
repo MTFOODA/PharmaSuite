@@ -20,6 +20,7 @@
   "pharmacyLocations": "Pharmacy",
   "warehouseLocations": "Warehouse",
   "searchInventory": "Search products, batches, or barcodes",
+  "clearSearch": "Clear search",
   "inventoryLoadFailed": "Could not load inventory. Check your access and connection.",
   "noInventoryItems": "No inventory items match these filters.",
   "batchNumber": "Batch",

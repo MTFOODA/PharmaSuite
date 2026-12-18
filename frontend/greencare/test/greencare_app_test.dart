@@ -317,6 +317,43 @@ void main() {
     expect(inventory.lastSearch, 'LOT-INV-001');
   });
 
+  testWidgets('inventory accepts scanner submit and clears the search', (
+    tester,
+  ) async {
+    final inventory = _FakeInventoryRepository();
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: _FakeCatalogRepository(),
+        inventoryRepository: inventory,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy owner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inventory').last);
+    await tester.pumpAndSettle();
+    await _selectDropdown(tester, 0, 'Main store');
+
+    final initialCalls = inventory.listCalls;
+    await tester.enterText(find.byType(TextField).last, '12345678');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    expect(inventory.lastSearch, '12345678');
+    expect(inventory.lastLocationId, 'store-id');
+    expect(inventory.listCalls, initialCalls + 1);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(inventory.listCalls, initialCalls + 1);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(inventory.lastSearch, '');
+    expect(inventory.lastLocationId, 'store-id');
+    expect(find.byTooltip('Clear search'), findsNothing);
+  });
+
   testWidgets('warehouse can read inventory but cannot add catalog products', (
     tester,
   ) async {
@@ -377,6 +414,7 @@ class _FakeDevSessionRepository implements DevSessionRepository {
 class _FakeInventoryRepository implements InventoryRepository {
   String? lastLocationId;
   String? lastSearch;
+  int listCalls = 0;
 
   @override
   Future<List<InventoryLocation>> listLocations(
@@ -404,6 +442,7 @@ class _FakeInventoryRepository implements InventoryRepository {
     required int offset,
     int limit = 100,
   }) async {
+    listCalls++;
     lastLocationId = locationId;
     lastSearch = search;
     return [

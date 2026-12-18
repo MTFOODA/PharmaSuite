@@ -20,6 +20,7 @@
   "pharmacyLocations": "الصيدلية",
   "warehouseLocations": "المستودع",
   "searchInventory": "ابحث عن المنتجات أو التشغيلات أو الباركود",
+  "clearSearch": "مسح البحث",
   "inventoryLoadFailed": "تعذر تحميل المخزون. تحقق من الصلاحية والاتصال.",
   "noInventoryItems": "لا توجد عناصر مخزون تطابق عوامل التصفية.",
   "batchNumber": "التشغيلة",
