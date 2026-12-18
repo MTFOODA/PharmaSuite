@@ -66,3 +66,15 @@
   103 tests with one intentional SQLite-only concurrency skip. Upgrade and
   downgrade/re-upgrade passed on an empty disposable database; existing transfer
   history backfill was verified. Flutter transfer UI remains unimplemented.
+- Deferred unfinished login/registration and Google OAuth work at the project
+  owner's direction while preserving existing authentication and authorization
+  foundations. PH05-T001 supplier and purchase receiving work is now active.
+- Added Alembic revision `20261218_06` for pharmacy-scoped suppliers, normalized
+  supplier categories, unique/idempotent purchase headers, exact purchase
+  lines, and tenant/location-safe batch references. Added authorized supplier
+  CRUD/archive and purchase post/list/detail APIs. Posting atomically records
+  exact-cost batches, shelf balances, append-only receipt movements, and
+  affected stock/expiry alerts. The fresh PostgreSQL suite passed 109 tests
+  with one intentional SQLite-only skip; migration downgrade protections and
+  SQL artifact synchronization passed. Flutter UI/integration, discounts,
+  taxes, and invoice attachments remain incomplete.

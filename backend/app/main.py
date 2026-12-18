@@ -14,8 +14,10 @@ from app.database import get_engine
 from app.inventory import router as inventory_router
 from app.pharmacies import router as pharmacies_router
 from app.profiles import router as profiles_router
+from app.purchases import router as purchases_router
 from app.security import authenticated_subject
 from app.shelves_alerts import router as shelves_alerts_router
+from app.suppliers import router as suppliers_router
 from app.transfers import router as transfers_router
 
 logger = logging.getLogger(__name__)
@@ -26,6 +28,8 @@ app.include_router(catalog_router)
 app.include_router(inventory_router)
 app.include_router(shelves_alerts_router)
 app.include_router(transfers_router)
+app.include_router(suppliers_router)
+app.include_router(purchases_router)
 
 
 class HealthStatus(BaseModel):

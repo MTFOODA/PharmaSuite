@@ -9,8 +9,10 @@ The full specifications contain detailed per-feature acceptance criteria.
    routing, dependency injection, design tokens, accessibility and tests.
 2. **PH02 infrastructure:** configure isolated Docker PostgreSQL and backend;
    add FastAPI, SQLAlchemy, Alembic and a reproducible migration process.
-3. **PH03 identity:** validate Supabase tokens, tenant membership and roles;
-   implement customer authentication and platform-specific Google OAuth.
+3. **PH03 identity:** validate Supabase tokens, tenant membership and roles.
+   The project owner has deferred unfinished login/registration/Google OAuth
+   flows until the core application works; preserve current security. Add only
+   isolated development sessions, disabled outside local development.
 4. **PH04 catalog and inventory:** normalized catalog, batches, balances,
    movements, FEFO, concurrent reservations, transfers, alerts and shelves.
 5. **PH05 pharmacy operations:** suppliers and purchases, POS, returns,
@@ -48,6 +50,17 @@ providers, secure infrastructure, and explicit deployment approval.
   explicit batch or FEFO allocation, idempotency and paired movement history;
   implemented and tested. Transfer UI, cancellation and offline behavior
   remain out of scope until separately implemented.
+- PH04-T005: build Figma-aligned Flutter catalog/inventory/shelf/alert/transfer
+  screens and connect them to the verified APIs.
+
+## PH05 delivery breakdown
+
+- PH05-T001: supplier directory and transactional purchase receiving. Active;
+  include duplicate-invoice protection, exact costs, receiving batches,
+  position balances and movement audit. Do not claim discounts/tax or invoice
+  attachments work until implemented and tested.
+- PH05-T002: POS sales, receipts, returns and safe stock/refund transitions.
+- PH05-T003: reports, staff administration, pharmacy settings and audit views.
 
 The database schema alone is not a product feature. Do not expose a workflow
 until its backend authorization, transaction semantics, API tests, and client

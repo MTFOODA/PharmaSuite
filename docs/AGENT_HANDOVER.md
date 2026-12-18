@@ -2,13 +2,13 @@
 
 ## Current checkpoint
 
-- Current phase: PH04 complete for implemented backend slices; PH05 next.
+- Current phase: PH05 pharmacy operations.
 - Last completed task: PH04-T004 stock transfers.
-- Next task: PH05-T001 suppliers and purchases.
+- Current active task: PH05-T001 suppliers and purchases.
 - Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
   inventory (`3fe479c`), inventory docs (`844ad0f`), and shelf/alert APIs
   (`9dc922d`) and stock transfers (`34b3e52`) are pushed.
-- Alembic head: `20261218_05`; migration upgrade/downgrade/re-upgrade and the
+- Alembic head: `20261218_06`; migration upgrade/downgrade/re-upgrade and the
   generated SQL artifact were verified on disposable PostgreSQL 17.
 
 ## Completed catalog API
@@ -70,9 +70,23 @@ append-only ledger movements. Deterministic sorted endpoint locks prevent
 cross-location deadlocks. The final fresh PostgreSQL suite passed 103 tests
 with one intentional SQLite-only concurrency skip; `compileall`, generated SQL
 comparison, migration downgrade/re-upgrade, historical-row backfill, downgrade
-guard, and Pylance checks passed. Next implement PH05-T001 suppliers and
-purchases, including authorized supplier management and idempotent audited
-purchase receiving. Do not enable unverified medicine ordering or payments.
+guard, and Pylance checks passed. PH05-T001 now has a backend vertical slice:
+migration `20261218_06`, pharmacy-scoped supplier directory/category management,
+and purchase history/posting APIs. A fresh PostgreSQL 17 run passed 109 tests
+with one intentional SQLite-only concurrency skip. Pylance reported no
+diagnostics for the changed Python files; SQL artifact comparison and
+`compileall` passed. Empty-database upgrade/downgrade/re-upgrade and the
+purchase-history downgrade guard were verified. This is not end-to-end
+complete: Flutter UI/integration, discounts/taxes, invoice attachments,
+payment settlement and reports remain outstanding. Next implement isolated
+fictional local development sessions, then Flutter foundation and feature UI.
+Do not enable unverified medicine ordering or payments.
+
+The project owner has deferred unfinished login/registration flows and Google
+OAuth until core business functionality is implemented. Preserve existing
+token verification and server authorization. Fictional development sessions
+remain a separately tracked task; they must be explicitly local-development
+only, production-disabled, and must not bypass protected API authorization.
 
 PH04-T003 is pushed as `9dc922d`: migration `20261218_04`, position
 create/list, per-product/location threshold override with product-level

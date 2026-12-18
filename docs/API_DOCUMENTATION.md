@@ -156,6 +156,43 @@ Transfer history does not expose purchase costs. Transfer create/detail APIs
 are backend-only; no Flutter confirmation, cancellation, draft, or offline
 workflow exists.
 
+## Suppliers and purchases
+
+Supplier routes require a verified subject and active membership in the path
+pharmacy. Reads permit `owner`, `pharmacist`, and `warehouse_employee`;
+supplier creation and updates permit only `owner` and `pharmacist`. Supplier
+categories are UUIDs for active categories belonging to the same pharmacy.
+Supplier records are deactivated through `is_active`; they are not hard-deleted.
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /v1/pharmacies/{pharmacy_id}/suppliers?query=...&is_active=...&limit=50&offset=0` | Search and page the authorized pharmacy's supplier directory. |
+| `POST /v1/pharmacies/{pharmacy_id}/suppliers` | Create supplier contact/payment terms and optional product category IDs; returns `201`. |
+| `GET /v1/pharmacies/{pharmacy_id}/suppliers/{supplier_id}` | Read one supplier in the authorized pharmacy. |
+| `PATCH /v1/pharmacies/{pharmacy_id}/suppliers/{supplier_id}` | Update supplier details, categories or active status; no physical delete. |
+| `POST /v1/pharmacies/{pharmacy_id}/purchases` | Post one supplier invoice and receive all lines atomically. |
+| `GET /v1/pharmacies/{pharmacy_id}/purchases?supplier_id=...&limit=50&offset=0` | List purchase history with stored lines. |
+| `GET /v1/pharmacies/{pharmacy_id}/purchases/{purchase_id}` | Read one purchase and its batch/location details. |
+
+Purchase posting permits `owner`, `pharmacist`, and `warehouse_employee`.
+The request includes `supplier_id`, `supplier_invoice_number`, `purchase_date`,
+an active `location_id`, `idempotency_key`, and 1–100 item lines. Each line
+includes `product_id`, `lot_number`, optional future/current `expires_on`,
+positive `quantity`, exact two-decimal `unit_cost`, and optional active
+`storage_position_id` at the receiving location. Each purchase creates a
+separate batch to preserve acquisition cost, a purchase item, balance, and
+append-only `receipt` movement with a purchase reference. A same-actor replay
+with the same key and payload returns the original purchase; changed requests
+return `409`. Invoice numbers are unique per supplier/pharmacy (case-insensitive
+at the API) and duplicate posting returns `409`. Header, lines, batches,
+balances, ledger entries, and affected low-stock/near-expiry alerts commit or
+roll back together.
+
+Discounts, configured taxes, invoice-file attachments, supplier-payment
+settlement, reporting, and Flutter supplier/purchase screens are not supported
+by this API yet. Do not treat the stored subtotal as a tax-inclusive payable
+amount or claim invoice documents are stored.
+
 ## Smart shelves and stock alerts
 
 These staff routes require an active `owner`, `pharmacist`, or

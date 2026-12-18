@@ -185,6 +185,74 @@ stock_transfer_items = Table(
     Column("destination_storage_position_id", Uuid()),
     Column("quantity", Integer(), nullable=False),
 )
+categories = Table(
+    "categories",
+    metadata,
+    Column("id", Uuid(), primary_key=True),
+    Column("pharmacy_id", Uuid(), nullable=False),
+    Column("parent_id", Uuid()),
+    Column("slug", String(140), nullable=False),
+    Column("name_en", String(120), nullable=False),
+    Column("name_ar", String(120)),
+    Column("description_en", String(500)),
+    Column("description_ar", String(500)),
+    Column("display_order", Integer(), nullable=False),
+    Column("is_visible", Boolean(), nullable=False),
+    Column("archived_at", DateTime(timezone=True)),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+)
+supplier_rows = Table(
+    "suppliers",
+    metadata,
+    Column("id", Uuid(), primary_key=True),
+    Column("pharmacy_id", Uuid(), nullable=False),
+    Column("company_name", String(200), nullable=False),
+    Column("contact_name", String(200)),
+    Column("phone", String(40)),
+    Column("email", String(254)),
+    Column("address", String(500)),
+    Column("payment_terms", String(500)),
+    Column("notes", String(1000)),
+    Column("is_active", Boolean(), nullable=False),
+    Column("created_by", Uuid(), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+)
+supplier_category_rows = Table(
+    "supplier_categories",
+    metadata,
+    Column("pharmacy_id", Uuid(), primary_key=True),
+    Column("supplier_id", Uuid(), primary_key=True),
+    Column("category_id", Uuid(), primary_key=True),
+)
+purchase_rows = Table(
+    "purchases",
+    metadata,
+    Column("id", Uuid(), primary_key=True),
+    Column("pharmacy_id", Uuid(), nullable=False),
+    Column("supplier_id", Uuid(), nullable=False),
+    Column("supplier_invoice_number", String(120), nullable=False),
+    Column("purchase_date", Date(), nullable=False),
+    Column("location_id", Uuid(), nullable=False),
+    Column("idempotency_key", Uuid(), nullable=False),
+    Column("request_hash", String(64), nullable=False),
+    Column("subtotal", Numeric(14, 2), nullable=False),
+    Column("created_by", Uuid(), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+)
+purchase_item_rows = Table(
+    "purchase_items",
+    metadata,
+    Column("purchase_id", Uuid(), primary_key=True),
+    Column("pharmacy_id", Uuid(), nullable=False),
+    Column("location_id", Uuid(), nullable=False),
+    Column("line_number", Integer(), primary_key=True),
+    Column("batch_id", Uuid(), nullable=False),
+    Column("storage_position_id", Uuid()),
+    Column("quantity", Integer(), nullable=False),
+    Column("unit_cost", Numeric(12, 2), nullable=False),
+    Column("line_total", Numeric(14, 2), nullable=False),
+)
 
 
 @pytest.fixture
@@ -205,6 +273,7 @@ def inventory_api_state(monkeypatch):
     owner, warehouse_user, cashier, other_owner = (uuid4() for _ in range(4))
     pharmacy, other_pharmacy = uuid4(), uuid4()
     product, other_product = uuid4(), uuid4()
+    category, other_category = uuid4(), uuid4()
     location, other_location = uuid4(), uuid4()
     store_location = uuid4()
     position, second_position, destination_position = uuid4(), uuid4(), uuid4()
@@ -216,7 +285,7 @@ def inventory_api_state(monkeypatch):
         revision = connection.execute(
             text("SELECT version_num FROM alembic_version")
         ).scalar_one()
-        assert revision == head == "20261218_05"
+        assert revision == head == "20261218_06"
         connection.execute(
             insert(profiles),
             [{"id": user} for user in (owner, warehouse_user, cashier, other_owner)],
@@ -228,6 +297,26 @@ def inventory_api_state(monkeypatch):
                 {"id": other_pharmacy, "name_en": "Other Test", "name_ar": None},
             ],
         )
+        for category_id, pharmacy_id, slug in (
+            (category, pharmacy, "fictional-category"),
+            (other_category, other_pharmacy, "other-category"),
+        ):
+            connection.execute(
+                insert(categories).values(
+                    id=category_id,
+                    pharmacy_id=pharmacy_id,
+                    parent_id=None,
+                    slug=slug,
+                    name_en="Fictional category",
+                    name_ar=None,
+                    description_en=None,
+                    description_ar=None,
+                    display_order=0,
+                    is_visible=True,
+                    archived_at=None,
+                    created_at=created_at,
+                )
+            )
         connection.execute(
             insert(memberships),
             [
@@ -331,6 +420,8 @@ def inventory_api_state(monkeypatch):
                 "other_pharmacy": other_pharmacy,
                 "product": product,
                 "other_product": other_product,
+                "category": category,
+                "other_category": other_category,
                 "location": location,
                 "store_location": store_location,
                 "other_location": other_location,
@@ -1065,3 +1156,352 @@ def test_transfer_rejects_unauthorized_invalid_and_insufficient_stock(
         )
     expired = {**payload, "idempotency_key": str(uuid4())}
     assert client.post(url, json=expired).status_code == 409
+
+
+def _create_supplier(client, data, **overrides):
+    """أنشئ مورداً خيالياً للاختبارات باستخدام واجهة الصيدلية."""
+    payload = {
+        "company_name": "Fictional Medical Supply",
+        "contact_name": "Test Contact",
+        "phone": "+201000000000",
+        "email": "supplier@example.invalid",
+        "address": "Fictional address",
+        "product_category_ids": [str(data["category"])],
+        "payment_terms": "Net 30",
+        "notes": "Synthetic test supplier",
+    }
+    payload.update(overrides)
+    return client.post(
+        f"/v1/pharmacies/{data['pharmacy']}/suppliers",
+        json=payload,
+    )
+
+
+def _purchase_payload(data, supplier_id, **overrides):
+    """كوّن طلب شراء اصطناعياً قابلاً لإعادة المحاولة."""
+    payload = {
+        "supplier_id": str(supplier_id),
+        "supplier_invoice_number": f"INV-{uuid4()}",
+        "purchase_date": data["today"].isoformat(),
+        "location_id": str(data["location"]),
+        "idempotency_key": str(uuid4()),
+        "items": [
+            {
+                "product_id": str(data["product"]),
+                "lot_number": "PURCHASE-LOT",
+                "expires_on": (data["today"] + timedelta(days=20)).isoformat(),
+                "quantity": 7,
+                "unit_cost": "1.25",
+                "storage_position_id": str(data["position"]),
+            }
+        ],
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_supplier_directory_categories_and_role_permissions(inventory_api_state):
+    """يحفظ تصنيفات المورد ويمنع دور أمين المخزن من تعديل بيانات المورد."""
+    client, _, subject, data = inventory_api_state
+    url = f"/v1/pharmacies/{data['pharmacy']}/suppliers"
+    created = _create_supplier(client, data)
+    assert created.status_code == 201
+    supplier = created.json()
+    assert supplier["product_category_ids"] == [str(data["category"])]
+    assert supplier["is_active"] is True
+
+    subject["id"] = data["warehouse_user"]
+    assert client.get(url).status_code == 200
+    assert client.patch(
+        f"{url}/{supplier['id']}",
+        json={"notes": "unauthorized edit"},
+    ).status_code == 403
+    subject["id"] = data["owner"]
+
+    assert client.post(
+        url,
+        json={
+            "company_name": "Cross-tenant category",
+            "product_category_ids": [str(data["other_category"])],
+        },
+    ).status_code == 404
+    assert client.patch(
+        f"{url}/{supplier['id']}",
+        json={"product_category_ids": [str(data["other_category"])]},
+    ).status_code == 404
+    assert client.patch(
+        f"{url}/{supplier['id']}",
+        json={"is_active": False, "notes": None},
+    ).json()["is_active"] is False
+    assert client.patch(f"{url}/{supplier['id']}", json={}).status_code == 422
+    assert client.patch(
+        f"{url}/{supplier['id']}",
+        json={"company_name": None},
+    ).status_code == 422
+    assert client.get(
+        f"/v1/pharmacies/{data['other_pharmacy']}/suppliers/{supplier['id']}"
+    ).status_code == 404
+    listed = client.get(url, params={"query": "fictional", "is_active": False})
+    assert listed.status_code == 200
+    assert [item["id"] for item in listed.json()] == [supplier["id"]]
+
+
+def test_purchase_receipt_is_atomic_exact_idempotent_and_updates_alerts(
+    inventory_api_state,
+):
+    """يعيد الاستلام الأصلي ويزامن الدفعة والحركة والتنبيهات ذرياً."""
+    client, engine, subject, data = inventory_api_state
+    supplier = _create_supplier(client, data).json()
+    payload = _purchase_payload(data, supplier["id"])
+    url = f"/v1/pharmacies/{data['pharmacy']}/purchases"
+    with engine.begin() as connection:
+        connection.execute(
+            insert(thresholds).values(
+                pharmacy_id=data["pharmacy"],
+                pharmacy_product_id=data["product"],
+                location_id=data["location"],
+                minimum_stock=10,
+            )
+        )
+
+    subject["id"] = data["warehouse_user"]
+    posted = client.post(url, json=payload)
+    assert posted.status_code == 201
+    result = posted.json()
+    assert result["replayed"] is False
+    assert result["subtotal"] == "8.75"
+    assert result["items"][0]["unit_cost"] == "1.25"
+    assert result["items"][0]["line_total"] == "8.75"
+    assert result["items"][0]["storage_position_id"] == str(data["position"])
+
+    replay = client.post(url, json=payload)
+    assert replay.status_code == 201
+    assert replay.json()["replayed"] is True
+    assert replay.json()["id"] == result["id"]
+    assert client.get(url).json()[0]["id"] == result["id"]
+    assert client.get(f"{url}/{result['id']}").status_code == 200
+    assert client.post(
+        url,
+        json={
+            **payload,
+            "items": [{**payload["items"][0], "quantity": 8}],
+        },
+    ).status_code == 409
+    assert client.post(
+        url,
+        json={
+            **payload,
+            "supplier_invoice_number": payload["supplier_invoice_number"].swapcase(),
+            "idempotency_key": str(uuid4()),
+        },
+    ).status_code == 409
+
+    with engine.connect() as connection:
+        purchase = connection.execute(
+            select(purchase_rows).where(purchase_rows.c.id == result["id"])
+        ).mappings().one()
+        assert purchase["subtotal"] == Decimal("8.75")
+        line = connection.execute(
+            select(purchase_item_rows).where(
+                purchase_item_rows.c.purchase_id == result["id"]
+            )
+        ).mappings().one()
+        assert line["unit_cost"] == Decimal("1.25")
+        assert line["line_total"] == Decimal("8.75")
+        balance = connection.execute(
+            select(balances).where(balances.c.batch_id == line["batch_id"])
+        ).mappings().one()
+        assert balance["quantity_on_hand"] == 7
+        assert balance["storage_position_id"] == data["position"]
+        movement_rows = connection.execute(
+            select(movements).where(
+                movements.c.pharmacy_id == data["pharmacy"],
+                movements.c.idempotency_key == payload["idempotency_key"],
+            )
+        ).mappings().all()
+        assert len(movement_rows) == 1
+        assert movement_rows[0]["movement_type"] == "receipt"
+        active_alert_types = set(
+            connection.execute(
+                select(stock_alerts.c.alert_type).where(
+                    stock_alerts.c.pharmacy_id == data["pharmacy"],
+                    stock_alerts.c.pharmacy_product_id == data["product"],
+                    stock_alerts.c.resolved_at.is_(None),
+                )
+            ).scalars()
+        )
+        assert active_alert_types == {"low_stock", "near_expiry"}
+
+
+def test_purchase_rejects_unauthorized_cross_tenant_and_expired_input(
+    inventory_api_state,
+):
+    """يرفض الدور غير المسموح والمراجع الخارجية والمخزون المنتهي."""
+    client, engine, subject, data = inventory_api_state
+    supplier = _create_supplier(client, data).json()
+    payload = _purchase_payload(data, supplier["id"])
+    url = f"/v1/pharmacies/{data['pharmacy']}/purchases"
+
+    subject["id"] = data["cashier"]
+    assert client.post(url, json=payload).status_code == 403
+    subject["id"] = data["owner"]
+    assert client.post(
+        url,
+        json={**payload, "location_id": str(data["other_location"])},
+    ).status_code == 404
+    assert client.post(
+        url,
+        json={
+            **payload,
+            "idempotency_key": str(uuid4()),
+            "items": [
+                {**payload["items"][0], "product_id": str(data["other_product"])}
+            ],
+        },
+    ).status_code == 404
+    assert client.post(
+        url,
+        json={
+            **payload,
+            "idempotency_key": str(uuid4()),
+            "items": [
+                {
+                    **payload["items"][0],
+                    "storage_position_id": str(data["destination_position"]),
+                }
+            ],
+        },
+    ).status_code == 404
+    assert client.post(
+        url,
+        json={
+            **payload,
+            "idempotency_key": str(uuid4()),
+            "items": [
+                {
+                    **payload["items"][0],
+                    "expires_on": (data["today"] - timedelta(days=1)).isoformat(),
+                }
+            ],
+        },
+    ).status_code == 422
+    subject["id"] = data["other_owner"]
+    assert client.post(
+        f"/v1/pharmacies/{data['other_pharmacy']}/purchases",
+        json=_purchase_payload(
+            {**data, "pharmacy": data["other_pharmacy"], "location": data["other_location"]},
+            supplier["id"],
+        ),
+    ).status_code == 404
+    with engine.connect() as connection:
+        assert connection.execute(
+            select(purchase_rows.c.id).where(
+                purchase_rows.c.pharmacy_id == data["pharmacy"]
+            )
+        ).first() is None
+
+
+def test_purchase_movement_failure_rolls_back_every_record(inventory_api_state):
+    """يتراجع رأس الفاتورة والدفعات والأرصدة عند تعذر كتابة سجل الحركة."""
+    client, engine, _, data = inventory_api_state
+    supplier = _create_supplier(client, data).json()
+    payload = _purchase_payload(data, supplier["id"])
+    url = f"/v1/pharmacies/{data['pharmacy']}/purchases"
+
+    def fail_purchase_movement(*args: object) -> None:
+        statement = args[2]
+        if isinstance(statement, str) and statement.lstrip().upper().startswith(
+            "INSERT INTO STOCK_MOVEMENTS"
+        ):
+            raise SQLAlchemyError("injected purchase ledger failure")
+
+    event.listen(engine, "before_cursor_execute", fail_purchase_movement)
+    try:
+        failed = client.post(url, json=payload)
+    finally:
+        event.remove(engine, "before_cursor_execute", fail_purchase_movement)
+    assert failed.status_code == 503
+    with engine.connect() as connection:
+        assert connection.execute(
+            select(purchase_rows.c.id).where(
+                purchase_rows.c.idempotency_key == payload["idempotency_key"]
+            )
+        ).first() is None
+        assert connection.execute(
+            select(batches.c.id).where(
+                batches.c.pharmacy_id == data["pharmacy"],
+                batches.c.lot_number == payload["items"][0]["lot_number"],
+            )
+        ).first() is None
+        assert connection.execute(
+            select(movements.c.id).where(
+                movements.c.pharmacy_id == data["pharmacy"],
+                movements.c.idempotency_key == payload["idempotency_key"],
+            )
+        ).first() is None
+
+
+def test_concurrent_purchase_retries_post_once(inventory_api_state):
+    """تنتظر محاولات الفاتورة المتزامنة قفل idempotency وتنفذ مرة واحدة."""
+    client, engine, _, data = inventory_api_state
+    supplier = _create_supplier(client, data).json()
+    payload = _purchase_payload(data, supplier["id"])
+    url = f"/v1/pharmacies/{data['pharmacy']}/purchases"
+    barrier = Barrier(2)
+
+    def submit_purchase():
+        barrier.wait()
+        return client.post(url, json=payload)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(lambda _: submit_purchase(), range(2)))
+    assert [response.status_code for response in responses] == [201, 201]
+    assert sorted(response.json()["replayed"] for response in responses) == [
+        False,
+        True,
+    ]
+    assert responses[0].json()["id"] == responses[1].json()["id"]
+    with engine.connect() as connection:
+        assert connection.execute(
+            select(func.count()).select_from(purchase_rows).where(
+                purchase_rows.c.idempotency_key == payload["idempotency_key"]
+            )
+        ).scalar_one() == 1
+        assert connection.execute(
+            select(func.count()).select_from(movements).where(
+                movements.c.pharmacy_id == data["pharmacy"],
+                movements.c.idempotency_key == payload["idempotency_key"],
+            )
+        ).scalar_one() == 1
+
+
+def test_concurrent_duplicate_supplier_invoice_posts_once(inventory_api_state):
+    """يمنع قفل رقم الفاتورة تكرار استلام مفتاحي طلب مختلفين."""
+    client, engine, _, data = inventory_api_state
+    supplier = _create_supplier(client, data).json()
+    payloads = [
+        _purchase_payload(
+            data,
+            supplier["id"],
+            idempotency_key=str(uuid4()),
+            supplier_invoice_number="CONCURRENT-INVOICE-01",
+        )
+        for _ in range(2)
+    ]
+    url = f"/v1/pharmacies/{data['pharmacy']}/purchases"
+    barrier = Barrier(2)
+
+    def submit_purchase(payload):
+        barrier.wait()
+        return client.post(url, json=payload)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(submit_purchase, payloads))
+    assert sorted(response.status_code for response in responses) == [201, 409]
+    with engine.connect() as connection:
+        assert connection.execute(
+            select(func.count()).select_from(purchase_rows).where(
+                purchase_rows.c.pharmacy_id == data["pharmacy"],
+                purchase_rows.c.supplier_invoice_number == "CONCURRENT-INVOICE-01",
+            )
+        ).scalar_one() == 1

@@ -428,4 +428,91 @@ ALTER TABLE stock_transfer_items ADD CONSTRAINT ck_stock_transfer_item_position_
 
 UPDATE alembic_version SET version_num='20261218_05' WHERE alembic_version.version_num = '20261218_04';
 
+-- Running upgrade 20261218_05 -> 20261218_06
+
+CREATE TABLE suppliers (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    company_name VARCHAR(200) NOT NULL,
+    contact_name VARCHAR(200),
+    phone VARCHAR(40),
+    email VARCHAR(254),
+    address VARCHAR(500),
+    payment_terms VARCHAR(500),
+    notes VARCHAR(1000),
+    is_active BOOLEAN DEFAULT true NOT NULL,
+    created_by UUID NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_suppliers_id_pharmacy UNIQUE (id, pharmacy_id),
+    CONSTRAINT fk_suppliers_pharmacy FOREIGN KEY(pharmacy_id) REFERENCES pharmacies (id) ON DELETE RESTRICT,
+    CONSTRAINT fk_suppliers_created_by FOREIGN KEY(created_by) REFERENCES profiles (id) ON DELETE RESTRICT,
+    CONSTRAINT ck_supplier_company_name CHECK (length(btrim(company_name)) > 0)
+);
+
+COMMENT ON TABLE suppliers IS 'Supplier contact and payment terms are private to the owning pharmacy.';
+
+CREATE INDEX ix_suppliers_pharmacy_active_name ON suppliers (pharmacy_id, is_active, company_name);
+
+CREATE TABLE supplier_categories (
+    pharmacy_id UUID NOT NULL,
+    supplier_id UUID NOT NULL,
+    category_id UUID NOT NULL,
+    CONSTRAINT pk_supplier_categories PRIMARY KEY (pharmacy_id, supplier_id, category_id),
+    CONSTRAINT fk_supplier_categories_supplier_same_pharmacy FOREIGN KEY(supplier_id, pharmacy_id) REFERENCES suppliers (id, pharmacy_id) ON DELETE CASCADE,
+    CONSTRAINT fk_supplier_categories_category_same_pharmacy FOREIGN KEY(category_id, pharmacy_id) REFERENCES categories (id, pharmacy_id) ON DELETE RESTRICT
+);
+
+CREATE TABLE purchases (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    supplier_id UUID NOT NULL,
+    supplier_invoice_number VARCHAR(120) NOT NULL,
+    purchase_date DATE NOT NULL,
+    location_id UUID NOT NULL,
+    idempotency_key UUID NOT NULL,
+    request_hash VARCHAR(64) NOT NULL,
+    subtotal NUMERIC(14, 2) NOT NULL,
+    created_by UUID NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_purchases_id_pharmacy_location UNIQUE (id, pharmacy_id, location_id),
+    CONSTRAINT uq_purchases_idempotency UNIQUE (pharmacy_id, idempotency_key),
+    CONSTRAINT fk_purchases_supplier_same_pharmacy FOREIGN KEY(supplier_id, pharmacy_id) REFERENCES suppliers (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_purchases_location_same_pharmacy FOREIGN KEY(location_id, pharmacy_id) REFERENCES stock_locations (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_purchases_created_by FOREIGN KEY(created_by) REFERENCES profiles (id) ON DELETE RESTRICT,
+    CONSTRAINT ck_purchase_invoice_number CHECK (length(btrim(supplier_invoice_number)) > 0),
+    CONSTRAINT ck_purchase_subtotal CHECK (subtotal >= 0)
+);
+
+COMMENT ON TABLE purchases IS 'Posted purchase totals and idempotency are immutable financial history.';
+
+CREATE INDEX ix_purchases_pharmacy_date ON purchases (pharmacy_id, purchase_date, created_at);
+
+CREATE UNIQUE INDEX uq_purchase_supplier_invoice_lower ON purchases (pharmacy_id, supplier_id, lower(supplier_invoice_number));
+
+CREATE TABLE purchase_items (
+    purchase_id UUID NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    location_id UUID NOT NULL,
+    line_number INTEGER NOT NULL,
+    batch_id UUID NOT NULL,
+    storage_position_id UUID,
+    quantity INTEGER NOT NULL,
+    unit_cost NUMERIC(12, 2) NOT NULL,
+    line_total NUMERIC(14, 2) NOT NULL,
+    CONSTRAINT pk_purchase_items PRIMARY KEY (purchase_id, line_number),
+    CONSTRAINT uq_purchase_item_batch UNIQUE (pharmacy_id, batch_id),
+    CONSTRAINT fk_purchase_items_purchase_context FOREIGN KEY(purchase_id, pharmacy_id, location_id) REFERENCES purchases (id, pharmacy_id, location_id) ON DELETE CASCADE,
+    CONSTRAINT fk_purchase_items_batch_same_pharmacy FOREIGN KEY(batch_id, pharmacy_id) REFERENCES inventory_batches (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_purchase_items_position_same_location FOREIGN KEY(storage_position_id, pharmacy_id, location_id) REFERENCES storage_positions (id, pharmacy_id, location_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_purchase_item_line_number CHECK (line_number >= 0),
+    CONSTRAINT ck_purchase_item_quantity CHECK (quantity > 0),
+    CONSTRAINT ck_purchase_item_unit_cost CHECK (unit_cost >= 0),
+    CONSTRAINT ck_purchase_item_exact_line_total CHECK (line_total = quantity * unit_cost)
+);
+
+UPDATE alembic_version SET version_num='20261218_06' WHERE alembic_version.version_num = '20261218_05';
+
 COMMIT;

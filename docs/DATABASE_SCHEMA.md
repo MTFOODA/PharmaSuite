@@ -1,6 +1,6 @@
 # Database schema
 
-Alembic revisions `20261218_01` through `20261218_05` define the implemented tables
+Alembic revisions `20261218_01` through `20261218_06` define the implemented tables
 below. They were tested only in disposable databases; migrations are not
 automatically applied on startup. The remaining entities in
 `REQUEST_MASTER.md`, section 31, are planned. Alembic is authoritative.
@@ -14,7 +14,8 @@ automatically applied on startup. The remaining entities in
 Revision `20261218_02` adds tenant-scoped catalog and inventory foundations;
 revision `20261218_03` adjusts batch identity to preserve each receipt cost;
 revision `20261218_04` adds location-specific minimum-stock overrides; revision
-`20261218_05` adds position-level balances and auditable transfer allocations:
+`20261218_05` adds position-level balances and auditable transfer allocations;
+revision `20261218_06` adds tenant-scoped supplier and purchase records:
 
 | Table | Purpose and invariants |
 | --- | --- |
@@ -27,6 +28,8 @@ revision `20261218_04` adds location-specific minimum-stock overrides; revision
 | `stock_transfers` / `stock_transfer_items` | Tenant-scoped idempotent transfer headers and batch allocation lines, including source/destination locations and positions, note, actor, and positive quantity. A composite foreign key keeps every line attached to its header's actual endpoints. |
 | `stock_alerts` | Tenant/product/location-scoped alert history with an active-condition partial unique index. Reconciliation creates low/out/expiry alerts from live balances, deduplicates active conditions, and resolves conditions that disappear. |
 | `product_location_thresholds` | Optional per-product/per-location nonnegative minimum-stock override. Alert calculations fall back to `pharmacy_products.minimum_stock` when no override exists. |
+| `suppliers` / `supplier_categories` | Private supplier contact/payment terms and normalized product-category relationships, restricted to the owning pharmacy. Suppliers are archived through `is_active`, not deleted. |
+| `purchases` / `purchase_items` | Posted supplier invoices with pharmacy-scoped idempotency and supplier-invoice uniqueness. Each line links its exact unit cost/total to a received batch and the actual location/storage position. Downgrade is refused after purchase history exists. |
 
 The five allowed staff roles are owner, pharmacist, cashier,
 warehouse employee and delivery employee. Customer profiles do not acquire a
@@ -34,9 +37,10 @@ staff membership merely by registration. The API can provision a profile for
 the verified token subject, checks active membership for its pharmacy endpoints,
 restricts catalog operations to owners and pharmacists, and supports authorized
 receiving, read-only FEFO availability, storage-position listing/creation,
-location thresholds, alert reconciliation, and atomic location/position
-transfers. Inventory adjustments, reservations, membership administration,
-and scheduled alert delivery remain unimplemented.
+location thresholds, alert reconciliation, atomic location/position transfers,
+supplier management, and transactional purchase receiving. Inventory
+adjustments, reservations, membership administration, discounts/taxes, invoice
+attachments, and scheduled alert delivery remain unimplemented.
 `database/database_full_migration.sql` is generated from the complete ordered
 Alembic history and checked against its output in tests. Inventory receiving
 FEFO availability and transfer APIs exist; seed categories, RLS policy, and

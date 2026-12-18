@@ -6,12 +6,17 @@
   verified local-reference catalog APIs, transactional batch receiving,
   read-only FEFO availability, storage-position listing/creation, per-location
   stock thresholds, manual low/out/expiry alert reconciliation, and atomic
-  location/position transfers. Flutter
+  location/position transfers, supplier CRUD/category links, and transactional
+  purchase receiving/history. Flutter
   sign-in, profile editing, membership administration, inventory
   adjustments/reservations, scheduled alert delivery, transfer UI/cancellation,
-  and remaining
+  purchase screens, and remaining
   business modules do not exist. Those remaining stock and financial mutations
   require implementation and tests.
+- Supplier/purchase API scope is partial: discount/tax configuration, invoice
+  attachments, supplier-payment settlement and reporting are not implemented.
+  Purchase screens and frontend/backend integration remain absent. The
+  purchase subtotal must not be presented as a tax-inclusive payable amount.
 - JWT verification has been tested with generated keys, not a real user token.
   HS256 and online session-revocation checks are not implemented; confirm the
   active Supabase signing method and required revocation policy before release.

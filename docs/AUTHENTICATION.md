@@ -21,8 +21,11 @@ Local JWT verification does not check whether a session was subsequently
 revoked; define and test the required revocation policy before production.
 See [Supabase JWT verification](https://supabase.com/docs/guides/auth/jwts).
 
-Email registration/verification, login, reset, logout, session restoration and
-refresh remain unimplemented. Read-only pharmacy endpoints now look up active
+At the project owner's direction, unfinished account workflows are temporarily
+deferred until core business features are functional: email
+registration/verification, login, reset, logout, session restoration, refresh,
+account linking, and live-provider verification. Preserve all existing
+authentication and authorization code. Read-only pharmacy endpoints now look up active
 business-database memberships using the verified subject. Their reusable
 role guard requires an explicit allowlist, but operational permissions and
 membership administration are not yet implemented. A customer cannot

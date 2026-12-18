@@ -101,6 +101,22 @@ source/destination locations and a line number. Downgrade is intentionally
 refused once transfer history or split position balances exist. Discard all
 transfer test databases after use.
 
+The supplier/purchase checkpoint added migration `20261218_06`, normalized
+supplier category links, tenant-scoped supplier APIs, and idempotent purchase
+posting. On a newly migrated disposable PostgreSQL 17 database, the full
+backend suite passed **109 tests with 1 intentional SQLite-only concurrency
+skip**. Coverage includes supplier role/category isolation, exact monetary
+totals, purchase retry and payload mismatch, case-insensitive invoice
+deduplication, concurrent same-key retries, concurrent duplicate invoice
+posting, batch/position balance and movement writes, low/near-expiry alert
+updates, invalid tenant references, expired stock rejection, and rollback when
+ledger insertion fails. The generated full SQL artifact matched Alembic output;
+Python compilation and Pylance diagnostics passed. Migration upgrade,
+downgrade to `20261218_05`, and re-upgrade passed on an empty disposable
+database. Downgrade after purchase history was confirmed to fail without
+removing the records. The databases contain only synthetic test data and must
+be discarded after use.
+
 `.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
 suite on GitHub Actions with fictional service credentials and read-only
 repository permissions. Its YAML structure was parsed and checked locally.
