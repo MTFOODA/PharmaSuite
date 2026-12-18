@@ -1,0 +1,13 @@
+# Known issues and blockers
+
+- The application, backend, database migrations and automated tests do not yet
+  exist. This repository is not production-ready.
+- Flutter doctor reports missing Android command-line tools and unaccepted or
+  unknown licenses, and missing Visual Studio C++ build components. Chrome was
+  not detected; Edge is available. iOS builds require macOS.
+- The prototype was audited across all main screens and representative dialogs,
+  but not every dialog state, keyboard path, animation or tablet viewport.
+- Supabase public client configuration, Google OAuth setup, secure backend
+  deployment, payment provider access, and legal/clinical review are pending.
+- No production deployment, DNS change, live payment, prescription workflow,
+  security audit or physical-device validation has been performed.
