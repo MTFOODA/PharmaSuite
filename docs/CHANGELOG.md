@@ -2,6 +2,16 @@
 
 ## 2026-12-18
 
+- Fixed the inventory location selector so users can return to all locations
+  and a pending search cannot revert a newer location selection. Flutter
+  analysis and all 9 widget tests passed, including focused regression cases.
+  The web build succeeded with the existing icon-font and Wasm warnings.
+- Created a Windows-account-encrypted PostgreSQL archive in the owner's chosen
+  private directory over verified TLS. The archive table of contents and full
+  offline decoding passed, a checksum was recorded, and a read-only comparison
+  matched all 40 source ordinary tables to archive data entries. No restore
+  test or hosted migration has run; Supabase-managed services and Vault-key
+  recovery remain unverified.
 - The owner confirmed that no verified hosted backup exists and requested
   backup and isolated-restore verification before migration. Read-only
   metadata identified Supabase Vault in the hosted database; the local

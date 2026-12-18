@@ -164,23 +164,28 @@ class _InventoryViewState extends State<_InventoryView> {
                               ),
                               const SizedBox(height: 12),
                               DropdownButtonFormField<String>(
-                                initialValue: state.locationId,
+                                initialValue: state.locationId ?? '',
                                 decoration: InputDecoration(
                                   labelText: strings.stockLocation,
                                   border: const OutlineInputBorder(),
                                 ),
-                                hint: Text(strings.allLocations),
-                                items: locations
-                                    .map(
-                                      (location) => DropdownMenuItem(
-                                        value: location.id,
-                                        child: Text(location.name),
-                                      ),
-                                    )
-                                    .toList(growable: false),
-                                onChanged: (id) => context
-                                    .read<InventoryCubit>()
-                                    .load(search: _query, locationId: id),
+                                items: [
+                                  DropdownMenuItem(
+                                    value: '',
+                                    child: Text(strings.allLocations),
+                                  ),
+                                  ...locations.map(
+                                    (location) => DropdownMenuItem(
+                                      value: location.id,
+                                      child: Text(location.name),
+                                    ),
+                                  ),
+                                ],
+                                onChanged: (id) =>
+                                    context.read<InventoryCubit>().load(
+                                      search: _query,
+                                      locationId: id == '' ? null : id,
+                                    ),
                               ),
                               const SizedBox(height: 12),
                               TextField(
@@ -194,7 +199,10 @@ class _InventoryViewState extends State<_InventoryView> {
                                       if (mounted) {
                                         context.read<InventoryCubit>().load(
                                           search: _query,
-                                          locationId: state.locationId,
+                                          locationId: context
+                                              .read<InventoryCubit>()
+                                              .state
+                                              .locationId,
                                         );
                                       }
                                     },

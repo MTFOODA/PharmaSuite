@@ -1,5 +1,22 @@
 # Testing
 
+The inventory location-filter increment reproduced two widget failures before
+the fix: an unavailable all-locations selection and a debounced search
+reverting the selected location. After the fix, `flutter analyze` reported no
+issues, `flutter test --reporter expanded` passed **9 tests**, and targeted
+Dart formatting checks passed. `flutter build web` succeeded with the existing
+CupertinoIcons font-asset and Wasm dry-run warnings. The widget tests use a
+fake repository; no live client/server inventory workflow was verified.
+
+An encrypted PostgreSQL archive was created in a private Windows EFS directory.
+`pg_restore` successfully read its table of contents and decoded the complete
+archive to a discard sink; a SHA-256 checksum was recorded inside the
+encrypted directory. A read-only follow-up comparison matched all 40 source
+ordinary tables to archive data entries. These checks do not execute a restore
+and do not verify Supabase Vault keys, provider-managed configuration,
+database-global roles or Storage objects. A compatible isolated restore
+environment is still needed.
+
 On 2026-12-18, a read-only verified-TLS connection to the supplied Supabase
 session pooler succeeded. A temporary loopback FastAPI server returned HTTP
 200 for liveness and readiness with development sessions disabled. Read-only

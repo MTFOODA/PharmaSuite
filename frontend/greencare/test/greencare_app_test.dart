@@ -216,6 +216,71 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('inventory location filter can return to all locations', (
+    tester,
+  ) async {
+    final inventory = _FakeInventoryRepository();
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: _FakeCatalogRepository(),
+        inventoryRepository: inventory,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy owner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inventory').last);
+    await tester.pumpAndSettle();
+    await _selectDropdown(tester, 0, 'Main store');
+    expect(inventory.lastLocationId, 'store-id');
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    await tester.pumpAndSettle();
+    final allLocations = find.byWidgetPredicate(
+      (widget) => widget is DropdownMenuItem<String> && widget.value == '',
+    );
+    expect(allLocations, findsWidgets);
+    await tester.tap(find.text('All locations').last);
+    await tester.pumpAndSettle();
+    expect(inventory.lastLocationId, isNull);
+  });
+
+  testWidgets('pending inventory search uses the latest location', (
+    tester,
+  ) async {
+    final inventory = _FakeInventoryRepository();
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: _FakeCatalogRepository(),
+        inventoryRepository: inventory,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy owner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inventory').last);
+    await tester.pumpAndSettle();
+    await _selectDropdown(tester, 0, 'Main store');
+
+    await tester.enterText(find.byType(TextField).last, 'LOT-INV-001');
+    await tester.pump();
+    tester
+        .widget<DropdownButtonFormField<String>>(
+          find.byType(DropdownButtonFormField<String>).first,
+        )
+        .onChanged!('warehouse-id');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(inventory.lastLocationId, 'warehouse-id');
+    expect(inventory.lastSearch, 'LOT-INV-001');
+  });
+
   testWidgets('warehouse can read inventory but cannot add catalog products', (
     tester,
   ) async {

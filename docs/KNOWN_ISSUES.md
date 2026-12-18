@@ -6,10 +6,11 @@
   part of the full atomic migration after verified recovery readiness and
   review. The development-session flag alone does not ensure a private
   network; keep it disabled on publicly reachable servers.
-- The owner reports no verified backup. The hosted database contains Supabase
-  Vault, absent from the local PostgreSQL installation. Secure encrypted
-  backup storage and a compatible isolated restore environment must be
-  established before claiming recovery readiness.
+- The hosted database contains Supabase Vault, absent from the available local
+  tooling. A private Windows-account-encrypted PostgreSQL archive was created
+  and decoded successfully, but no compatible isolated restore environment is
+  available. Archive readability does not prove complete recovery, including
+  managed roles, external storage or Vault keys.
 - The Flutter client has debug-only session selection, supplier/purchase
   workflows, product/category catalog, and a read-only batch/location inventory
   list. These screens are widget-tested with fake repositories only; no live
@@ -27,6 +28,9 @@
   local-only fictional development sessions. Scheduled alert delivery,
   transfer cancellation, and remaining stock and financial mutations require
   implementation and tests.
+- Inventory location-type chips currently filter the location selector, not
+  inventory rows when no specific location is selected. Server-side type
+  filtering and its pagination semantics remain to be implemented.
 - Supplier/purchase API and UI scope is partial: the UI supports supplier
   listing/creation, purchase history and receiving, but is tested only with
   fakes and is not live-integration verified. Supplier editing/archive,

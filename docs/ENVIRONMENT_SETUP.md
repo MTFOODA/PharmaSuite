@@ -87,6 +87,15 @@ application database. Tests reject URL connection-target overrides and the
 `PGHOSTADDR`/`PGSERVICE` environment variables, but a name prefix alone does
 not prove that a database is disposable.
 
+The owner selected Windows-account-bound encryption for a database archive in a
+private directory outside the repository. Windows EFS and restrictive file
+permissions protect the archive and checksum; access depends on the account's
+EFS keys. Copying an EFS file to an unencrypted destination can remove that
+protection. Archive decoding and a metadata comparison passed, but no isolated
+restore has been run; provider-managed roles, configuration, Storage objects,
+and Vault-key recovery are not verified. Do not copy backup contents into Git,
+logs, shared locations, or external systems.
+
 ## Local Compose
 
 Copy `.env.example` to `.env` and set a strong, local-only

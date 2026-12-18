@@ -2,14 +2,21 @@
 
 ## Current checkpoint
 
-- The owner confirmed no verified hosted backup exists and requested a secure
-  backup and isolated restore test before migration. Read-only metadata shows
-  the database includes Supabase Vault; the local PostgreSQL installation
-  lacks that extension. No backup or restore has been created. Obtain an
-  approved private encrypted-backup destination and a compatible isolated
-  restore environment before proceeding. Never put dumps, real records, vault
-  contents, keys or credentials in Git, logs, shared temporary locations, or
-  external systems.
+- The owner requested a secure backup and isolated restore test before
+  migration. An account-encrypted Windows EFS PostgreSQL archive was created
+  in the owner's private backup directory; its table of contents and full
+  offline decoding succeeded and a checksum was recorded. A follow-up
+  metadata comparison found data entries for all 40 source ordinary tables.
+  No restore has been performed. The source includes Supabase Vault; a
+  compatible isolated restore environment is unavailable. EFS recovery
+  depends on the Windows account's
+  encryption keys. Never put dumps, real records, vault contents, keys or
+  credentials in Git, logs, shared temporary locations, or external systems.
+- Independent UI checkpoint: inventory location filters can now return to
+  all locations, and a pending search uses the latest selected location.
+  `flutter analyze`, all 9 widget tests and the web build passed; the build
+  retained icon-font and Wasm warnings. Tests use a fake repository and do not
+  verify a live client/server workflow.
 - The owner requested a Supabase-only redesign; the existing FastAPI backend
   remains in place and no functional parity or migration is claimed.
 - The supplied connection file had broad inherited filesystem permissions;
