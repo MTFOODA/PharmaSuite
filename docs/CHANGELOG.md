@@ -2,6 +2,17 @@
 
 ## 2026-12-18
 
+- Added backend/Alembic configuration for one hosted PostgreSQL URL with
+  verified TLS, a bounded connection pool and explicit rejection of unverified
+  transaction-pooler connections. Fixed a schema-test fixture that validated
+  the disposable URL but connected using unrelated application settings.
+  The complete backend suite passed 128 tests with one intentional SQLite
+  concurrency skip on disposable PostgreSQL with synthetic TLS; hostname
+  mismatch and ambiguous test-database overrides were rejected. No hosted
+  database was accessed or migrated.
+- Updated the owner-directed Supabase database priority and expanded the
+  preliminary catalog-source assessment. Egyptian provider authorization,
+  actual coverage and live integration remain unverified.
 - Cloned the existing repository and inspected the available development tools.
 - Inspected the GreenCare prototype, both navigation trees, representative
   dialogs, desktop/mobile, English/Arabic, and light/dark states.

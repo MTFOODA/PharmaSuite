@@ -8,6 +8,13 @@ requested product features. Both documents are part of the baseline and should
 be consulted for acceptance criteria rather than treating this summary as a
 replacement.
 
+The owner updated priorities on 2026-12-18: the existing Supabase project's
+hosted PostgreSQL is the current primary business database behind FastAPI;
+Docker PostgreSQL remains an alternative. Unfinished login, registration and
+OAuth flows are deferred, not removed. Preserve existing authentication and
+server authorization. This update overrides conflicting infrastructure and
+implementation priorities in the preserved specifications.
+
 ## Product scope
 
 - One secure, synchronized application with pharmacy-management and customer
@@ -21,8 +28,9 @@ replacement.
 
 ## Essential invariants
 
-- PostgreSQL is the authoritative business database. Flutter calls FastAPI over
-  HTTPS; Supabase provides authentication, not an independent stock database.
+- One PostgreSQL database is authoritative for each deployment. Flutter calls
+  FastAPI over HTTPS; the current target is Supabase-hosted PostgreSQL, not a
+  separate duplicate stock database.
 - Validate Supabase tokens and enforce tenant, membership, and role permissions
   at every relevant server boundary. Public registration cannot grant staff
   permissions. Private prescription files require authorized access.

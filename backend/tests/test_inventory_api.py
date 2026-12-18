@@ -35,6 +35,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import database, security
+from app.database import get_engine as configured_engine
 from app.main import app
 
 metadata = MetaData()
@@ -534,6 +535,55 @@ def test_concurrent_retries_create_one_receipt(inventory_api_state):
                 )
             ).all()
         ) == 1
+
+
+def test_configured_tls_pool_preserves_concurrent_receipt_idempotency(
+    inventory_api_state, monkeypatch
+):
+    """Verify real inventory retries through the configured TLS connection pool."""
+    url = os.environ.get("GREENCARE_TEST_DATABASE_URL", "")
+    if not url or make_url(url).query.get("sslmode") != "verify-full":
+        pytest.skip("Requires a disposable PostgreSQL test URL with verified TLS")
+
+    client, _, _, data = inventory_api_state
+    monkeypatch.setenv("GREENCARE_DATABASE_URL", url)
+    configured_engine.cache_clear()
+    monkeypatch.setattr(database, "get_engine", configured_engine)
+    engine = configured_engine()
+    try:
+        with engine.connect() as connection:
+            assert connection.execute(
+                text("SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()")
+            ).scalar_one() is True
+
+        payload = _receipt_payload(data)
+        path = f"/v1/pharmacies/{data['pharmacy']}/inventory/receipts"
+        barrier = Barrier(2)
+
+        def submit_receipt():
+            barrier.wait()
+            return client.post(path, json=payload)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(pool.map(lambda _: submit_receipt(), range(2)))
+        assert [response.status_code for response in responses] == [201, 201]
+        assert sorted(response.json()["replayed"] for response in responses) == [
+            False,
+            True,
+        ]
+        assert responses[0].json()["batch_id"] == responses[1].json()["batch_id"]
+        with engine.connect() as connection:
+            assert len(
+                connection.execute(
+                    select(movements.c.id).where(
+                        movements.c.pharmacy_id == data["pharmacy"],
+                        movements.c.idempotency_key == payload["idempotency_key"],
+                    )
+                ).all()
+            ) == 1
+    finally:
+        engine.dispose()
+        configured_engine.cache_clear()
 
 
 def test_receipt_movement_failure_rolls_back_batch_and_balance(inventory_api_state):

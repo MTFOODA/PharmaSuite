@@ -28,6 +28,56 @@ OAuth and provider credentials belong in secure server or platform
 configuration, never in source control. Example variable files will be added
 with their implementations and must contain no real secrets.
 
+## Hosted Supabase PostgreSQL (not yet connected)
+
+The target is the existing Supabase project, with one authoritative business
+database accessed only by FastAPI and Alembic. Obtain the database connection
+URI from the project's **Connect** dialog and configure it privately as
+`GREENCARE_DATABASE_URL` in the backend process/secret manager; do not paste it
+into Git, Flutter, chat, logs, or shell history. The project URL and public
+client key are not PostgreSQL credentials. The connection URI needs the correct
+host, port, database name, user and database password; percent-encode reserved
+characters in the password. Do not reset the password without authorization.
+
+For a persistent API, select a direct connection if the network supports its
+address family, or the shared **session** pooler for IPv4. Copy the actual
+pooler host and user from the dashboard rather than guessing them. Set
+`PGSSLROOTCERT` to a trusted CA file appropriate for that endpoint (or provide
+`sslrootcert` in the URI). The backend forces `sslmode=verify-full`, verifying
+both the certificate chain and hostname; weaker modes and connection-parameter
+overrides are rejected. Only `sslmode`, `sslrootcert`, and `application_name`
+URI query parameters are supported. Transaction-pooler port 6543 is rejected:
+its prepared-statement and session-state limitations have not been verified
+against this application. See [Supabase's connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres).
+
+`GREENCARE_DATABASE_URL` takes precedence over `POSTGRES_*` for both FastAPI and
+Alembic. Each API process can hold up to five pooled connections, so account
+for process count and the provider's connection limits. The existing Compose
+file is the separate **local Docker** alternative and does not inject the
+hosted URI; run a separately configured backend when using Supabase. Do not
+treat both databases as authoritative or seed development accounts into a
+shared application database. Keep development sessions disabled in any
+publicly accessible environment, and run fictional workspaces only against an
+isolated development database.
+
+Before any hosted migration, obtain authorized read-only access and inspect the
+existing schemas, tables, Alembic revision, constraints, roles and possible
+name conflicts. Agree on a non-destructive migration plan and verified backup
+with the owner before running migrations using an appropriately authorized
+migration role. Never stamp, reset, downgrade, or blindly apply the generated
+fresh-install SQL to an existing database. Existing hosted schema, records,
+TLS and pooler behavior have **not** been inspected or verified.
+
+PostgreSQL integration tests commit fictional data and require a separately
+provisioned, disposable database whose name begins `greencare_test_`, not
+merely a different environment variable pointing at existing application
+data. The current test harness does not support isolated schemas as a
+substitute. Use a separate test project/database and credentials, confirm its
+identity before migrating it, and never run tests against the hosted
+application database. Tests reject URL connection-target overrides and the
+`PGHOSTADDR`/`PGSERVICE` environment variables, but a name prefix alone does
+not prove that a database is disposable.
+
 ## Local Compose
 
 Copy `.env.example` to `.env` and set a strong, local-only

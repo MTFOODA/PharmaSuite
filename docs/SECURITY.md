@@ -5,6 +5,19 @@ real customer records, prescriptions, database backups and payment details out
 of Git. Never trust roles, identity, prices, eligibility, delivery coverage or
 payment success provided by the client.
 
+Hosted database URLs are backend-only and require certificate and hostname
+verification (`sslmode=verify-full`). Supply a trusted root certificate for
+the actual endpoint and use separate least-privilege application, migration and
+disposable-test credentials. URL configuration errors and database failures
+produce sanitized readiness responses. The development `POSTGRES_*` alternative
+does not itself enforce TLS and must not be used as a hosted connection
+shortcut. Do not expose development sessions publicly or seed them into a
+shared application database.
+The development-session flag does not independently prove a network is private;
+loopback binding and network restrictions must be enforced by deployment
+configuration. Further hardening is needed before using this mode outside the
+documented local Compose setup.
+
 Verify Supabase tokens and enforce tenant-scoped authorization server-side.
 Public registration must not grant staff roles. Restrict PostgreSQL to private
 network access and use least-privilege database roles. Store prescription files

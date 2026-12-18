@@ -6,10 +6,17 @@ Resume existing work; never replace it with a new scaffold without checking.
 Update the status, handover, changelog, and affected documentation as work
 progresses. Record real verification results and blockers, not assumptions.
 
-The supplement in `docs/REQUEST_SUPPLEMENT.md` overrides conflicting
-architecture requirements in `docs/REQUEST_MASTER.md`. Business data belongs
-in the authoritative PostgreSQL database behind FastAPI; Supabase is primarily
-the identity provider. The client must not hold privileged credentials.
+The owner's 2026-12-18 priorities supersede conflicting database and
+implementation priorities in the preserved specifications: use the existing
+Supabase project's hosted PostgreSQL as the current primary business database,
+behind FastAPI. Docker PostgreSQL remains an alternative, not a second
+authority. Preserve authentication and authorization while deferring unfinished
+login flows. The client must not hold privileged credentials.
+
+Never inspect or migrate an existing hosted database without the required
+credentials and a reviewed, non-destructive schema/migration plan. Run tests
+only against a separately provisioned disposable database, never application
+data. Document actual access and verification blockers.
 
 Use feature-first Clean Architecture and server-enforced permissions. Critical
 inventory, ordering, payment, and financial changes require tested, auditable,

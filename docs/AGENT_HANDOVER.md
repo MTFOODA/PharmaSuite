@@ -2,6 +2,29 @@
 
 ## Current checkpoint
 
+- Owner priority update: use the existing Supabase project's hosted PostgreSQL
+  as the current single authoritative business database behind FastAPI; retain
+  Docker PostgreSQL as an alternative. Authentication flows remain deferred.
+- PH02-T005 is blocked on hosted access: `GREENCARE_DATABASE_URL` now supports
+  verified TLS using the trusted endpoint CA and a bounded pool; Docker remains
+  an alternative. The schema-test fixture now connects to its validated test
+  URL, not unrelated application settings. Disposable PostgreSQL 17 with
+  synthetic TLS: 128 passed, 1 intentional SQLite-only concurrency skip;
+  concurrent receipt idempotency, hostname rejection, Alembic current and SQL
+  artifact checks passed. The hosted schema and pooler remain unverified.
+  Obtain a private direct/session URI, endpoint CA, a separate disposable test
+  database and an approved, non-destructive inspection/migration plan; never
+  print or commit credentials. See `ENVIRONMENT_SETUP.md`.
+- Development session issuance and tokens are disabled in production, but
+  their environment flag cannot prove the server is private. Treat PH02-T004
+  as in progress: do not expose development mode publicly or seed a shared
+  application database; harden and verify deployment isolation.
+- The catalog-source assessment now identifies EDA's human-facing
+  registered-product search and other candidates but no authorized provider
+  adapter. EDA search has a CAPTCHA; no scraping or bypass is authorized.
+- Next: obtain hosted connection access privately; otherwise continue the
+  independent Smart Shelves, Stock Alerts and transfer UI/API integration.
+  Do not mark the application complete without real end-to-end verification.
 - Current phase: PH05 pharmacy operations.
 - Last completed backend task: PH05-T001 supplier and purchase APIs.
 - Current active work: a read-only inventory listing API and Flutter inventory

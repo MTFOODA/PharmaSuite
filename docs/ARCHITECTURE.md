@@ -10,6 +10,10 @@ for securely authorized files; it must not become a second business database.
 Backend-controlled realtime events require an authoritative refresh on
 reconnect. Cloudflare hosts compiled static Flutter Web assets; a separate
 container-capable service hosts FastAPI and privately connects to PostgreSQL.
+For the current development stage the intended primary business database is
+the existing Supabase project's hosted PostgreSQL. Docker PostgreSQL is an
+alternative deployment, not a synchronized second authority. Hosted database
+access and any data migration are not yet verified.
 
 ## Repository
 
@@ -19,9 +23,9 @@ migration-consistent fresh-install artifact; `docs` holds project continuity.
 The Flutter scaffold, FastAPI health and asymmetric-token identity checks,
 self-profile provisioning, read-only active pharmacy membership authorization,
 local Compose PostgreSQL stack, and identity plus tenant-scoped catalog and
-inventory foundations exist. The first business schema does not yet expose
-operational APIs; authentication sign-in, feature APIs, transaction services,
-and remaining business schema remain planned.
+inventory foundations and catalog, inventory, supplier, purchase, shelf,
+alert and transfer APIs exist. Authentication sign-in, other feature APIs and
+the remaining business schema remain incomplete.
 
 ## Boundaries
 
@@ -36,6 +40,14 @@ may directly mutate business tables or decide payment success.
 Alembic is the migration authority. A complete generated SQL installation
 artifact must be kept synchronized and checked against the migration history.
 Implementation details and tables are proposed until migrations actually exist.
+
+The backend and Alembic share `GREENCARE_DATABASE_URL` when supplied. It uses
+Psycopg with `sslmode=verify-full` and a bounded SQLAlchemy pool (five
+connections per process, no overflow). Direct connections and the Supabase
+session pooler are the intended modes; transaction pooler port 6543 is
+rejected pending compatibility verification. The legacy `POSTGRES_*` settings
+remain for the local Compose alternative. See `ENVIRONMENT_SETUP.md` for
+certificate, isolation and migration precautions.
 
 The current local stack binds the API to loopback and does not publish the
 PostgreSQL port. The API process runs as a non-root container user. Its

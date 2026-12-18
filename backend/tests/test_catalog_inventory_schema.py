@@ -17,6 +17,7 @@ from sqlalchemy import (
     String,
     Table,
     Uuid,
+    create_engine,
     insert,
     select,
     text,
@@ -24,8 +25,6 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Connection, make_url
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-
-from app.database import get_engine
 
 NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
 metadata = MetaData()
@@ -173,17 +172,20 @@ def inventory_fixture():
         or not parsed.database.startswith("greencare_test_")
     ):
         pytest.fail("Schema tests require a greencare_test_ PostgreSQL database")
-    engine = get_engine()
-    with engine.connect() as connection:
-        transaction = connection.begin()
-        try:
-            revision = connection.execute(
-                text("SELECT version_num FROM alembic_version")
-            ).scalar_one()
-            assert revision == "20261218_06"
-            yield connection, _seed(connection)
-        finally:
-            transaction.rollback()
+    engine = create_engine(parsed)
+    try:
+        with engine.connect() as connection:
+            transaction = connection.begin()
+            try:
+                revision = connection.execute(
+                    text("SELECT version_num FROM alembic_version")
+                ).scalar_one()
+                assert revision == "20261218_06"
+                yield connection, _seed(connection)
+            finally:
+                transaction.rollback()
+    finally:
+        engine.dispose()
 
 
 def _seed(connection: Connection) -> dict[str, object]:

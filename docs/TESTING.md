@@ -1,5 +1,18 @@
 # Testing
 
+The Supabase connection configuration checkpoint was verified using a newly
+created, disposable PostgreSQL 17 container with a short-lived synthetic TLS
+certificate: the full backend suite passed **128 tests, 1 intentional SQLite
+concurrency skip**. The suite included concurrent, idempotent inventory
+receipts through the actual configured verified-TLS SQLAlchemy pool; a
+hostname mismatch produced a sanitized 503. Alembic `current` connected using
+the same URL and reported `20261218_06`; the full SQL artifact comparison
+passed. The schema-test fixture was separately run with the application
+database settings deliberately pointing to a nonexistent database: all
+targeted tests passed using only the explicitly configured test URL. Tests also
+reject connection-target overrides in the test URL and libpq environment.
+This proves neither connectivity to Supabase nor Supavisor compatibility.
+
 Verified on 2026-12-18: `flutter --version`, `flutter doctor -v`, `docker
 version`, `flutter pub get`, `flutter gen-l10n`, `flutter analyze` and three
 widget tests. `flutter build web`, `flutter build apk --debug` and `flutter
