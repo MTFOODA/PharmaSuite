@@ -43,8 +43,10 @@ compilation passed. No live Supabase account or real personal data was used.
 `.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
 suite on GitHub Actions with fictional service credentials and read-only
 repository permissions. Its YAML structure was parsed and checked locally.
-GitHub run `50322437095` succeeded at `634d28c`; after a Node 20 deprecation
-warning, action versions were updated to Node 24 and need another remote run.
+[GitHub run 50322746304](https://github.com/MTFOODA/Pharmacy-Suite/actions/runs/50322746304)
+succeeded at `17e6e08`: **71 passed, 1 skipped**, including the PostgreSQL
+concurrency case. The skip was its SQLite variant. Node 24 action versions were
+used after an earlier run warned about Node 20.
 
 For PostgreSQL cases, provision a **separate disposable** database whose name
 starts with `greencare_test_`, apply `alembic upgrade head`, and set

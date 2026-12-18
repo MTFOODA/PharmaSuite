@@ -31,5 +31,6 @@
   concurrency skip, including PostgreSQL concurrent retries and commit
   failures. No account registration or membership creation was added.
 - Added a backend GitHub Actions workflow using an isolated PostgreSQL service
-  and no production credentials. GitHub run `50322437095` succeeded at
-  `634d28c`; updated Node 24 action versions await another remote run.
+  and no production credentials. GitHub run `50322746304` succeeded at
+  `17e6e08` with 71 tests passed and one intentional SQLite skip; the
+  updated actions run on Node 24.

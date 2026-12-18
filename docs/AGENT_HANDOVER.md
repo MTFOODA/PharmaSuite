@@ -2,8 +2,12 @@
 
 ## Current checkpoint
 
-- Phase: PH03, authentication and authorization.
-- Last verified subtask: PH03-T001B. The authenticated subject can create and
+- Phases: PH03 authentication and authorization; PH08 backend CI.
+- Last verified subtask: PH08-T001A. GitHub Actions run `50322746304`
+  succeeded at `17e6e08`: 71 tests passed, with one intentional SQLite
+  concurrency skip. It migrated a disposable PostgreSQL database and used
+  pinned Node 24 actions. This does not verify platform builds or release.
+- Previously verified: PH03-T001B. The authenticated subject can create and
   read only its own profile. Creation is idempotent, commits before success,
   rejects unexpected fields and creates no membership. Concurrent PostgreSQL
   retries and transaction/commit failures were tested. Profile editing and
@@ -24,7 +28,7 @@
 - The API exposes liveness, database-readiness, verified identity, self-profile
   provisioning and read-only active membership discovery. Remaining business
   schema, sign-in and operational authorization are not implemented. Backend
-  CI has been authored but its first GitHub run is not yet verified. Disposable test
+  CI has passed remotely. Disposable test
   databases and volumes were created for verification and removed afterwards.
   The latest run passed 71 backend tests with one intentional SQLite-only
   concurrency skip, using SQLite and disposable PostgreSQL; Python compilation
@@ -42,13 +46,13 @@
 ## Next action
 
 PH08-T001A started from clean `main` at
-`b600219d6bb3f4dc5485c1465cce79295c18d392`. The backend-only GitHub Actions
-workflow is authored and its YAML parsed locally. GitHub run `50322437095`
-succeeded at `634d28c`, but warned that its actions targeted Node 20. The
-workflow was updated to pinned Node 24 action versions; push and verify the
-updated remote run before marking this subtask complete. It uses a disposable
-PostgreSQL service and no production credentials. Do not infer platform or
-release readiness.
+`b600219d6bb3f4dc5485c1465cce79295c18d392` and passed GitHub run
+`50322746304` at `17e6e08255052e2f34493b55f5736005723f78d3`. Use
+`git log -1` for the latest checkpoint. Next, continue PH03-T001 with real
+Supabase email authentication and session handling using the official Flutter
+SDK; add a task checkpoint and tests first. The public Supabase client key,
+allowed redirects and a controlled test account are needed for live
+verification. Do not infer platform or release readiness.
 
 PH03-T001B started from clean `main` at
 `2296d992564296792ec5ce8f5d83d15fadfea393`. It has no schema changes; see
