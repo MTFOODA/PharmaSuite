@@ -20,6 +20,24 @@ invalid tokens return 401; missing configuration or key-discovery failures
 return 503. It does not create a profile, verify a current session against
 Supabase, authorize a pharmacy membership, or expose business data.
 
+## Local fictional development sessions
+
+Only the local Compose development environment enables
+`POST /v1/dev/sessions`. It returns short-lived synthetic customer, owner,
+pharmacist, cashier, and warehouse employee bearer tokens plus their fixed
+fictional user/pharmacy UUIDs. The route seeds fictional profiles and active
+staff memberships idempotently; the customer has no staff membership. All
+protected operations continue to authorize the token subject against current
+database memberships and explicit role allowlists.
+
+The development verifier accepts only HS256 tokens with the dedicated local
+issuer, audience, key ID, and `dev: true` claim while both `APP_ENV=development`
+and `GREENCARE_DEV_SESSIONS_ENABLED=true`. The API is published only on
+`127.0.0.1` by the local Compose file. Outside that exact development
+configuration the route returns `404` and development tokens return `401`.
+Production deployments must not use local Compose settings or enable this
+flag. Supabase ES256/RS256 verification is unchanged.
+
 ## Profile provisioning
 
 `GET /v1/me/profile` returns the verified subject's `user_id` and nullable

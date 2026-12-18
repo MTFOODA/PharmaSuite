@@ -7,7 +7,8 @@
   read-only FEFO availability, storage-position listing/creation, per-location
   stock thresholds, manual low/out/expiry alert reconciliation, and atomic
   location/position transfers, supplier CRUD/category links, and transactional
-  purchase receiving/history. Flutter
+  purchase receiving/history, plus local-only fictional development sessions.
+  Flutter
   sign-in, profile editing, membership administration, inventory
   adjustments/reservations, scheduled alert delivery, transfer UI/cancellation,
   purchase screens, and remaining

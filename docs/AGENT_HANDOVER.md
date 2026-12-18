@@ -4,7 +4,7 @@
 
 - Current phase: PH05 pharmacy operations.
 - Last completed task: PH04-T004 stock transfers.
-- Current active task: PH05-T001 suppliers and purchases.
+- Current active task: PH01-T005 Flutter application foundation.
 - Latest verified checkpoint: `bf103011324ca61936e0baa8dcc170011a479f98`
   pushed to `origin/main`; worktree was clean after verification.
 - Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),

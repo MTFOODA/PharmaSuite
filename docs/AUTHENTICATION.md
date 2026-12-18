@@ -14,12 +14,24 @@ generated test keys, not live accounts.
 
 The configured project's public JWKS advertised an ES256 key on 2026-12-18.
 That observation does not establish which key signs active user sessions.
-HS256 tokens are currently rejected; Supabase recommends server-side Auth
+Supabase HS256 tokens remain rejected; Supabase recommends server-side Auth
 verification for shared-secret tokens. Verify the project's actual signing
 configuration and test a real access token before relying on this endpoint.
 Local JWT verification does not check whether a session was subsequently
 revoked; define and test the required revocation policy before production.
 See [Supabase JWT verification](https://supabase.com/docs/guides/auth/jwts).
+
+Local development has a separate HS256-only path. It is enabled only when
+`APP_ENV=development` and `GREENCARE_DEV_SESSIONS_ENABLED=true`; its issuer,
+audience, key ID and required `dev` claim differ from Supabase tokens. The
+development API issues one-hour synthetic customer, owner, pharmacist, cashier,
+and warehouse sessions from `POST /v1/dev/sessions`. It creates deterministic
+fictional profiles and an isolated demo pharmacy; staff permissions still
+come from active database memberships and the normal backend role guards.
+Local Compose binds the API to `127.0.0.1`. Outside development, the endpoint
+returns 404 and the token verifier rejects these tokens; unset or use
+`APP_ENV=production` and disable the feature for production. An unset
+development secret is generated in process memory and is not logged or stored.
 
 At the project owner's direction, unfinished account workflows are temporarily
 deferred until core business features are functional: email

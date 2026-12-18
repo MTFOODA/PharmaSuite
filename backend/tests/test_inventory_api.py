@@ -1505,3 +1505,102 @@ def test_concurrent_duplicate_supplier_invoice_posts_once(inventory_api_state):
                 purchase_rows.c.supplier_invoice_number == "CONCURRENT-INVOICE-01",
             )
         ).scalar_one() == 1
+
+
+def test_local_development_sessions_are_fictional_and_role_authorized(
+    inventory_api_state,
+    monkeypatch,
+):
+    """يصدر هويات خيالية محلية مع استمرار تفويض الأدوار من قاعدة البيانات."""
+    client, engine, _, _ = inventory_api_state
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("GREENCARE_DEV_SESSIONS_ENABLED", "true")
+    monkeypatch.setenv("GREENCARE_DEV_SESSION_SECRET", "")
+    response = client.post("/v1/dev/sessions")
+    assert response.status_code == 200
+    sessions = {entry["role"]: entry for entry in response.json()}
+    assert set(sessions) == {
+        "customer",
+        "owner",
+        "pharmacist",
+        "cashier",
+        "warehouse_employee",
+    }
+    assert all(entry["expires_in"] == 3600 for entry in sessions.values())
+
+    original_override = app.dependency_overrides.pop(security.authenticated_subject)
+    try:
+        owner_headers = {
+            "Authorization": f"Bearer {sessions['owner']['access_token']}"
+        }
+        owner = client.get("/v1/me", headers=owner_headers)
+        assert owner.status_code == 200
+        assert owner.json()["user_id"] == sessions["owner"]["user_id"]
+        memberships_response = client.get("/v1/pharmacies", headers=owner_headers)
+        assert memberships_response.status_code == 200
+        assert memberships_response.json()[0]["role"] == "owner"
+        assert memberships_response.json()[0]["pharmacy_id"] == sessions["owner"][
+            "pharmacy_id"
+        ]
+        assert client.get(
+            f"/v1/pharmacies/{sessions['owner']['pharmacy_id']}/suppliers",
+            headers={"Authorization": f"Bearer {sessions['cashier']['access_token']}"},
+        ).status_code == 403
+        assert client.get(
+            "/v1/pharmacies",
+            headers={
+                "Authorization": f"Bearer {sessions['customer']['access_token']}"
+            },
+        ).json() == []
+    finally:
+        app.dependency_overrides[security.authenticated_subject] = original_override
+
+    session_ids = [UUID(entry["user_id"]) for entry in sessions.values()]
+    with engine.connect() as connection:
+        assert connection.execute(
+            select(func.count())
+            .select_from(profiles)
+            .where(profiles.c.id.in_(session_ids))
+        ).scalar_one() == 5
+        assert connection.execute(
+            select(func.count()).select_from(memberships).where(
+                memberships.c.pharmacy_id == UUID(sessions["owner"]["pharmacy_id"])
+            )
+        ).scalar_one() == 4
+    repeated = client.post("/v1/dev/sessions")
+    assert repeated.status_code == 200
+    assert {
+        entry["role"]: entry["user_id"] for entry in repeated.json()
+    } == {
+        role: entry["user_id"] for role, entry in sessions.items()
+    }
+
+
+def test_local_development_sessions_and_tokens_are_disabled_in_production(
+    inventory_api_state,
+    monkeypatch,
+):
+    """يرفض إصدار الجلسات والتحقق من رموزها عندما لا تكون البيئة محلية."""
+    client, _, _, _ = inventory_api_state
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("GREENCARE_DEV_SESSIONS_ENABLED", "true")
+    monkeypatch.setenv("GREENCARE_DEV_SESSION_SECRET", "synthetic-secret-for-tests-only-0001")
+    issued = client.post("/v1/dev/sessions")
+    assert issued.status_code == 200
+    owner_token = next(
+        entry["access_token"]
+        for entry in issued.json()
+        if entry["role"] == "owner"
+    )
+
+    original_override = app.dependency_overrides.pop(security.authenticated_subject)
+    monkeypatch.setenv("APP_ENV", "production")
+    try:
+        assert client.post("/v1/dev/sessions").status_code == 404
+        protected = client.get(
+            "/v1/me",
+            headers={"Authorization": f"Bearer {owner_token}"},
+        )
+        assert protected.status_code == 401
+    finally:
+        app.dependency_overrides[security.authenticated_subject] = original_override

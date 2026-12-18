@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.catalog import router as catalog_router
 from app.database import get_engine
+from app.dev_sessions import router as dev_sessions_router
 from app.inventory import router as inventory_router
 from app.pharmacies import router as pharmacies_router
 from app.profiles import router as profiles_router
@@ -30,6 +31,7 @@ app.include_router(shelves_alerts_router)
 app.include_router(transfers_router)
 app.include_router(suppliers_router)
 app.include_router(purchases_router)
+app.include_router(dev_sessions_router)
 
 
 class HealthStatus(BaseModel):

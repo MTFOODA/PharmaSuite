@@ -78,3 +78,11 @@
   with one intentional SQLite-only skip; migration downgrade protections and
   SQL artifact synchronization passed. Flutter UI/integration, discounts,
   taxes, and invoice attachments remain incomplete.
+- Added local-only fictional customer, owner, pharmacist, cashier, and warehouse
+  sessions. The API seeds deterministic synthetic profiles and staff
+  memberships, issues one-hour development tokens, and continues to enforce
+  database role authorization. Development HS256 verification is guarded by
+  explicit environment settings and is rejected outside development; local
+  Compose binds to loopback. Full PostgreSQL suite passed 111 tests with one
+  intentional SQLite-only skip. Account login/registration and OAuth remain
+  deferred.

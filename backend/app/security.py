@@ -2,6 +2,7 @@
 
 import logging
 import os
+import secrets
 from functools import lru_cache
 from json import JSONDecodeError
 from typing import Annotated
@@ -24,6 +25,11 @@ from jwt.exceptions import (
 logger = logging.getLogger(__name__)
 bearer = HTTPBearer(auto_error=False)
 ALGORITHMS = ("ES256", "RS256")
+DEV_ALGORITHM = "HS256"
+DEV_KID = "greencare-local-dev-v1"
+DEV_ISSUER = "greencare-local-dev"
+DEV_AUDIENCE = "greencare-dev"
+DEV_TOKEN_LIFETIME_SECONDS = 3600
 
 
 def _unauthorized() -> HTTPException:
@@ -39,6 +45,46 @@ def _unavailable() -> HTTPException:
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         detail="Authentication service unavailable or misconfigured",
     )
+
+
+def _development_secret() -> str:
+    """اقبل مفتاح التطوير فقط عند تفعيل بيئة محلية صريحة."""
+    if (
+        os.environ.get("APP_ENV") != "development"
+        or os.environ.get("GREENCARE_DEV_SESSIONS_ENABLED") != "true"
+    ):
+        raise _unauthorized()
+    secret = os.environ.get("GREENCARE_DEV_SESSION_SECRET", "")
+    if not secret:
+        global _generated_development_secret
+        if _generated_development_secret is None:
+            _generated_development_secret = secrets.token_urlsafe(48)
+        secret = _generated_development_secret
+    if len(secret) < 32:
+        logger.error("Development session secret is missing or too short")
+        raise _unavailable()
+    return secret
+
+
+_generated_development_secret: str | None = None
+
+
+def _development_subject(token: str, header: dict[str, object]) -> UUID:
+    """تحقق من رمز محلي قصير الأجل دون تحويله إلى اعتماد إنتاجي."""
+    if header.get("kid") != DEV_KID:
+        raise _unauthorized()
+    secret = _development_secret()
+    claims = jwt.decode(
+        token,
+        secret,
+        algorithms=[DEV_ALGORITHM],
+        issuer=DEV_ISSUER,
+        audience=DEV_AUDIENCE,
+        options={"require": ["exp", "iat", "iss", "aud", "sub", "role", "dev"]},
+    )
+    if claims["role"] != "authenticated" or claims["dev"] is not True:
+        raise _unauthorized()
+    return UUID(claims["sub"])
 
 
 @lru_cache(maxsize=1)
@@ -81,6 +127,8 @@ def authenticated_subject(
         header = jwt.get_unverified_header(token)
         algorithm = header.get("alg")
         key_id = header.get("kid")
+        if algorithm == DEV_ALGORITHM:
+            return _development_subject(token, header)
         if (
             algorithm not in ALGORITHMS
             or not isinstance(key_id, str)

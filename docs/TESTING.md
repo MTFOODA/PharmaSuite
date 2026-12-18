@@ -117,6 +117,16 @@ database. Downgrade after purchase history was confirmed to fail without
 removing the records. The databases contain only synthetic test data and must
 be discarded after use.
 
+The local fictional-session checkpoint was verified on a newly migrated
+disposable PostgreSQL 17 database. The complete backend suite passed **111
+tests with 1 intentional SQLite-only concurrency skip**. Tests verify all five
+synthetic roles, idempotent demo identity seeding, active membership
+authorization, cashier denial from supplier operations, customer membership
+absence, and production rejection of both the session endpoint and issued
+tokens. `docker compose config --quiet`, Python `compileall`, and Pylance
+diagnostics passed. The local Compose API port is loopback-only; the test
+container was removed after verification.
+
 `.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
 suite on GitHub Actions with fictional service credentials and read-only
 repository permissions. Its YAML structure was parsed and checked locally.

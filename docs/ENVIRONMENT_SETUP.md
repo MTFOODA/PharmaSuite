@@ -55,6 +55,16 @@ The named volume persists across ordinary `down` and restarts. Do not use
 `down --volumes` on data you need to keep. Changing `.env` after database
 initialization does not rotate existing PostgreSQL credentials.
 
+The local Compose file defaults to `APP_ENV=development` and enables fictional
+sessions, while publishing the API only on localhost. `POST /v1/dev/sessions`
+returns one-hour synthetic customer, owner, pharmacist, cashier, and warehouse
+bearer tokens for the seeded demo pharmacy. The signing key is generated in
+process memory when `GREENCARE_DEV_SESSION_SECRET` is blank; it is not logged
+or persisted. Setting `APP_ENV=production` disables both token verification
+and session issuance even if the feature flag is accidentally left enabled.
+Never use these local settings or synthetic accounts in a production
+deployment.
+
 The local database is `pharmacy_suite_db`. The test database name
 `pharmacy_suite_test_db` is not automatically created. PostgreSQL integration
 tests require a separate, newly created database whose name begins
@@ -64,11 +74,12 @@ rows. Inventory tests intentionally retain fictional ledger rows because the
 movement table is append-only; discard the entire disposable test database
 after the suite. Never point tests at the local development database or an
 existing user database. Revisions
-`20261218_01` through `20261218_05` create identity, tenancy, catalog and
-inventory foundations. Category, custom-product, listing-state, barcode, and local
+`20261218_01` through `20261218_06` create identity, tenancy, catalog,
+inventory, supplier, and purchase foundations. Category, custom-product, listing-state, barcode, and local
 verified-reference catalog endpoints are implemented, as are transactional
 inventory receiving, expiry-safe availability, storage positions, location
-thresholds, manual alert reconciliation, and atomic stock transfers. Stock
+thresholds, manual alert reconciliation, atomic stock transfers, suppliers,
+and purchase receiving. Stock
 adjustments, reservations, transfer UI, and scheduled alert delivery are not.
 Never downgrade a database with split position balances or transfer history;
 migration `20261218_05` refuses those data-losing downgrades. Never run
