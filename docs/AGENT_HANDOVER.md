@@ -4,11 +4,13 @@
 
 - Current phase: PH04, catalog and inventory.
 - Last completed task: PH04-T002 inventory receiving and availability API.
-- Next task: PH04-T003 smart shelves and stock alerts; it is not started.
-- Current branch: `main`. Catalog checkpoint `216e6f57484dade6a9d5ed0f1d30ab747bc4d421`
-  and docs follow-up `dfa2f783606d0f54e4f6e8ed766d73215ff4bfa9` are pushed.
-  Inventory implementation commit `3fe479c55fda195d2e1879e4511defbdce47f933`
-  is local; confirm its push before assuming it exists remotely.
+- Current active task: PH04-T003 smart shelves and stock alerts.
+- Progress: reviewed the alert/shelf requirements and existing schema. The
+  specification requires per-product/per-location thresholds but the current
+  schema only has a product-level minimum. Add a scoped override and build
+  position/alert APIs; no PH04-T003 code has been changed yet.
+- Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
+  inventory (`3fe479c`), and inventory docs (`844ad0f`) are pushed.
 - Alembic head: `20261218_03`. Migration upgrade/downgrade/re-upgrade and the
   generated SQL artifact were verified on disposable PostgreSQL 17.
 
@@ -59,13 +61,16 @@ on the inventory API or tests. Inventory API test rows are fictional and remain 
 because the movement ledger is append-only. The test database was dropped
 after the full-suite run; discard each database after the run.
 
-## Next recommended action
+## Active task next action
 
-Implement PH04-T003 smart shelf API and stock alerts from real batches, balances,
-and storage positions: tenant-scoped position management, low/out-of-stock and
-expiry alerts, deduplication/resolution, scheduler-safe idempotency, and tests
-for multiple batches and locations. Keep UI status explicit; do not make a
-prototype look live before it uses these APIs.
+Implement PH04-T003: add a migration for per-product/per-location minimum
+threshold overrides (fall back to the product-level minimum), tenant-scoped
+storage-position CRUD, and a reconciliation service/API for low/out-of-stock
+and batch-level near-expiry/expired alerts. Deduplicate active conditions and
+resolve stale ones transactionally. Verify on disposable PostgreSQL with
+multiple batches/locations, reserved and expired stock, repeated reconciliation,
+threshold changes, and tenant/role denial. Do not claim scheduled delivery is
+live until a scheduler is configured.
 
 Then continue PH04 smart shelves, alert generation, and transfers. Suppliers,
 purchases, POS, customer commerce, orders/delivery, reports, payments and
