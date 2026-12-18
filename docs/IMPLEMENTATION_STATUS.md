@@ -1,5 +1,58 @@
 # Implementation status
 
+## Active takeover checkpoint — 2026-12-18
+
+Previous task SB01-T001 was partially complete. SB01-T002/T003 remain blocked
+on isolated Supabase validation and real test identities. Official CLI login,
+project link and management read-only SQL are now verified; no direct psql
+retry was needed. Both application schemas and migration history are absent;
+there are no preview branches. See `SUPABASE_INSPECTION.md`.
+
+`SB01-T001A` is COMPLETED for its offline acceptance criteria: a standalone,
+localized global catalog page supports bilingual query, manual barcode/type
+filters, bounded pagination, category/price/cost/minimum-stock configuration
+and draft selection through a token-free repository contract. Race/closure,
+failed-page preservation, repeated submit and Arabic 320px layout/price checks
+pass. Files: `global_catalog_repository.dart`, `global_catalog_cubit.dart`,
+`global_catalog_page.dart`, `global_catalog_test.dart`, repository and ARBs.
+The page has no app route or DI wiring pending real Supabase identity context;
+it is not a live provider integration or a completed catalog feature.
+
+Checks: formatting, Flutter analysis, all **20 tests**, web build, generated SQL
+sync/verify and diff whitespace checks passed. Web retains its known missing
+CupertinoIcons-font warning. Android/Windows/iOS builds and live integration
+were not run. The local, unapplied migration now qualifies category-policy
+outer columns and rejects NULL page bounds; SQL execution/RLS verification is
+still NEEDS_VERIFICATION. No hosted writes, Auth/Storage changes or backup
+deletion occurred. Exact next task: obtain approval for a temporary isolated
+branch and validate migration/RLS/RPC there before runtime wiring.
+
+## Owner-directed Supabase rebuild
+
+The owner replaced the FastAPI/Docker architecture with Flutter + Supabase on
+2026-12-18. Treat the older phase table below as a historical implementation
+record, not the current delivery plan. Existing Python services are retained
+temporarily as Git/worktree reference and are not the target architecture.
+Current rebuild task: `SB01-T001` — audit and scaffold the Supabase-native
+project; add the first isolated SQL migration and replace Flutter API wiring.
+Hosted writes remain blocked pending schema inspection and isolated test
+verification.
+
+On the latest connection attempt, the corrected local URL was parsed and its
+percent-encoded credentials decoded for `psql` with `sslmode=verify-full` and
+the local CA. PostgreSQL authentication was rejected again after the owner
+updated the connection file; no schema query or write succeeded. The host,
+session pooler port and project-suffixed username match the expected format,
+percent escapes are well formed and no placeholder was detected. The
+connection file remains ignored and untracked.
+
+Catalog refresh ignores stale responses and results arriving after closure.
+The catalog product form now selects its allowed types from the active
+repository: the existing HTTP API receives its supported product kinds, while
+the not-yet-wired Supabase repository retains its broader set. Flutter
+analysis and all 16 tests passed; the new compatibility test uses a fake
+repository and is not a live API test.
+
 Statuses: `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`, `BLOCKED`, `FAILED`,
 `NEEDS_VERIFICATION`, `DEFERRED`. `DEFERRED` means intentionally paused by the
 project owner and is not equivalent to completion. Do not mark a task complete
@@ -38,13 +91,32 @@ the latest known at the time of the entry; use `git log` for current history.
 | PH08 | PH08-T001 CI and release readiness | PH02-T003, PH05-T001, PH06-T002, PH07-T001 | IN_PROGRESS | Platform builds, integration/security tests, documented deployment and approvals verified. | Backend CI passed; no platform CI or deployment. iOS requires macOS and release verification remains incomplete. |
 | PH08 | PH08-T001A Backend CI | PH02-T002, PH03-T001B | COMPLETED | Run backend tests against migrated disposable PostgreSQL in GitHub Actions without production secrets, and verify an actual workflow run. | GitHub run `50322746304` succeeded on `17e6e08`: 71 passed, one intentional SQLite concurrency skip. Pinned Node 24 actions and disposable PostgreSQL; no production secrets or deployment. |
 
+## Supabase-native rebuild tracking (authoritative)
+
+| Phase | Task | Dependencies | Status | Acceptance criteria | Modified files / tests / commit / remaining issues |
+| --- | --- | --- | --- | --- | --- |
+| SB01 | SB01-T001 Supabase scaffold and first catalog migration | Repository and requirements audit | IN_PROGRESS | Establish Supabase CLI config and ordered SQL history; isolate application schema; add verified RLS/RPC catalog foundation; synchronize full SQL artifact; update architecture docs; retain Flutter testability. | Added isolated global product origin/market evidence, ingredients, variants, owner/pharmacist search RPC with bounded pagination and safe selection RPC that requires pharmacy price and creates a draft. `SupabaseCatalogRepository` calls global search/selection; HTTP-fake tests cover both request contracts. `flutter analyze` passed; all 16 Flutter tests passed; generated full SQL artifact synchronized and `git diff --check` passed. No PostgreSQL parser/integration, live database, RLS or RPC execution; catalog repository is not wired to the screen or DI, and provider adapters remain absent. |
+| SB01 | SB01-T002 Isolated Supabase migration validation | SB01-T001 | BLOCKED | Apply, RLS-test, RPC-test, rollback/reapply and inspect grants using a disposable Supabase branch/project only. | No isolated project/branch credentials or verified restore target available. Do not execute against the application database. |
+| SB01 | SB01-T003 Flutter Supabase runtime and identity context | SB01-T002 | BLOCKED | Initialize official SDK with public build-time config; use real isolated Auth test identities and active pharmacy memberships, with no development bypass. | Publishable key and isolated fictional Auth identities are not configured. Existing debug session flow issues legacy FastAPI tokens and cannot authorize Supabase requests. |
+| SB02 | Supabase inventory, suppliers and transaction RPCs | SB01-T002 | NOT_STARTED | Reimplement inventory ledger, batches/FEFO, thresholds, shelves, transfers, suppliers/purchases with RLS, atomic/idempotent RPCs and isolated concurrency tests. | Legacy Python behavior is reference only; no Supabase inventory schema/functions yet. |
+| SB03 | Remaining Supabase pharmacy and customer features | SB02 | NOT_STARTED | Deliver POS/returns, orders, storefront/cart/checkout, reports, staff/settings and notifications with verified authorization and transactions. | External providers/payments remain gated on authorization/credentials; no implementations yet. |
+| SB04 | Flutter repository migration and legacy retirement | SB01-T003, SB02, SB03 | NOT_STARTED | Replace every FastAPI-dependent data source and dev-session bypass; preserve feature behavior/tests; remove only exclusive obsolete backend/Docker/Python files after dependency audit. | Legacy backend and API routes remain in the worktree until replacements prevent breaking current clients. |
+| SB05 | Release and full-stack verification | SB04 | NOT_STARTED | Verify isolated Supabase integration, four Flutter targets, Cloudflare build/configuration, security and responsive EN/AR UI. | No live Supabase or Cloudflare test/deployment. |
+
 ## Current cross-layer tracking
 
 | Feature | Database | Backend | Frontend | Integration | Testing |
 | --- | --- | --- | --- | --- | --- |
-| Supabase business database | Hosted schema inspection complete; migration to `20261218_07` pending | Verified-TLS URL and pool implemented | Not applicable; no privileged credentials in client | Hosted session-pooler connection and API health verified; inventory transactions unverified | Disposable PostgreSQL RLS and regression tests passed; no hosted writes |
+| Supabase business database | New `greencare` schema migration not applied; hosted schema was not inspectable during this checkpoint | No Supabase business API runtime yet | No privileged credentials in client | Hosted connection and Flutter integration unverified | SQL artifact sync passed; no PostgreSQL/RLS/RPC execution |
 | Development sessions | Fictional rows require an isolated development database | Environment- and role-gated; public-network isolation not independently enforced | Existing debug workspace selector | Local Compose only; hosted development isolation unverified | Production disablement tested; public-network bypass not ruled out |
-| Global catalog and providers | Local schema exists; provider-specific coverage incomplete | Local catalog API exists; provider adapters absent | Initial catalog screen only | No authorized external integration | Local API/widget tests only; no provider end-to-end test |
+| Global catalog and providers | Local schema includes provenance, market evidence, ingredients, variants, barcodes, search and safe selection; not applied | Supabase RPC contracts and repository calls implemented; no provider adapters | Basic catalog screen remains legacy-wired; global search/configuration UI incomplete | No authorized external integration or live Supabase connection | Flutter fake-HTTP tests and analysis pass; database/RLS/provider end-to-end tests absent |
 | Inventory, shelves and transfers | Batch, movement and transfer schema exists | Existing APIs; no POS/reservations | Inventory read-only; location reset and search race fixed; shelf/transfer screens absent | Live Flutter/API/database flow unverified | PostgreSQL transactional tests passed; Flutter analysis and 9 widget tests passed; end-to-end absent |
 | Suppliers and purchases | Schema exists | Supplier/purchase APIs exist | Initial screens exist | Live Flutter/API/database flow unverified | PostgreSQL and fake-repository widget tests; no end-to-end test |
 | POS, customer shopping, orders, reports and payments | Incomplete | Incomplete | Incomplete | Not integrated | End-to-end not run |
+
+### Supabase rebuild cross-layer checkpoint
+
+| Slice | Database | Server/API | Frontend | Integration | Testing |
+| --- | --- | --- | --- | --- | --- |
+| Catalog identity and schema | One local, unexecuted migration; full SQL artifact synchronized | Four local catalog RPCs; RLS policies not live-tested | SDK dependency and search/selection repository methods added; catalog screen remains legacy-wired | No Supabase connection or real Auth identity | Flutter analyze and 16 tests passed; earlier web build passed; PostgreSQL/RLS/RPC remain unverified |
+| Legacy retirement | Not applicable | Legacy FastAPI still present | HTTP/Dio and debug session repositories still present | Existing widgets rely on fakes | Do not remove until replacement slices and references are verified |

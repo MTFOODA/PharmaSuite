@@ -1,59 +1,52 @@
 # GreenCare / Pharmacy Suite
 
-GreenCare is a planned pharmacy-management and customer-shopping system for
-Android, iOS, Windows, and Web. The intended architecture is Flutter, a FastAPI
-backend, PostgreSQL, and Supabase Authentication. It is not yet a production
-application: see [implementation status](docs/IMPLEMENTATION_STATUS.md).
+GreenCare is a Flutter pharmacy-management and customer-shopping application
+for Android, iOS, Windows and Web. The current owner-directed target is
+Flutter/Dart plus Supabase PostgreSQL, RLS, RPC, Edge Functions, Storage and
+Realtime. Login and registration UI remain deferred. The repository is in an
+incremental migration: existing screens still use legacy HTTP repositories;
+they are not yet Supabase-connected or production-ready.
 
-## Start here
+## Project guidance
 
-- [Project requirements](docs/PROJECT_REQUIREMENTS.md) and the two preserved
-  specification documents linked from it.
-- [Architecture](docs/ARCHITECTURE.md),
-  [design audit](docs/FIGMA_DESIGN_AUDIT.md), and
-  [implementation plan](docs/IMPLEMENTATION_PLAN.md).
-- [Environment setup](docs/ENVIRONMENT_SETUP.md),
-  [testing](docs/TESTING.md), and [handover](docs/AGENT_HANDOVER.md).
+- [Project requirements](docs/PROJECT_REQUIREMENTS.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md) and
+  [agent handover](docs/AGENT_HANDOVER.md)
+- [Architecture](docs/ARCHITECTURE.md) and
+  [Supabase migration plan](docs/SUPABASE_MIGRATION_PLAN.md)
+- [Security](docs/SECURITY.md), [testing](docs/TESTING.md), and
+  [known issues](docs/KNOWN_ISSUES.md)
 
-## Run the initial Flutter project
+## Flutter checks
 
-With the Flutter SDK installed:
+Install Flutter/Dart, then from `frontend\greencare`:
 
 ```powershell
-cd frontend\greencare
 flutter pub get
 flutter gen-l10n
-flutter run
+flutter analyze
+flutter test
 ```
 
-The current app displays a localized setup status only. The local API provides
-health checks, token-verified identity, self-profile provisioning, and
-read-only access to the authenticated user's active pharmacy memberships,
-plus tenant- and role-protected pharmacy catalog endpoints for categories,
-custom products, listing state, barcode lookup, and verified local reference
-search, transactional inventory receiving, and expiry-safe FEFO availability.
-Tenant-scoped storage positions, per-location stock thresholds, and
-reconcilable stock alerts and atomic stock transfers are also available through
-FastAPI. Alembic revisions `20261218_01` through `20261218_05` provide identity,
-catalog, and inventory schema. Flutter catalog/inventory UI, stock adjustments,
-reservations, transfer UI, scheduled alert delivery, sign-in, profile editing,
-and other pharmacy/customer features are not yet available.
+Supabase SDK dependency is present. The publishable client key is not
+configured in this repository; privileged database and service-role keys must
+never be passed to Flutter. Supabase-connected feature execution remains
+blocked until the client repositories, RLS/RPC integration and isolated test
+environment are implemented.
 
-## Local API and database
+## Database source
 
-Copy `.env.example` to `.env`, set a local-only PostgreSQL password, then:
+Ordered SQL migrations live in `supabase\migrations`. A dedicated
+`greencare` schema is configured in `supabase\config.toml`; the initial
+migration is local-only and has not been applied to the hosted project. The
+combined artifact is generated and verified with:
 
 ```powershell
-docker compose up -d --build
-docker compose ps
-docker compose run --rm --no-deps api alembic upgrade head
-Invoke-RestMethod http://127.0.0.1:8000/health/live
-Invoke-RestMethod http://127.0.0.1:8000/health/ready
-docker compose down
+.\scripts\sync_database_migration.ps1
+.\scripts\sync_database_migration.ps1 -Verify
 ```
 
-The database volume persists when stopped. This Compose configuration is for
-local development only; see [environment setup](docs/ENVIRONMENT_SETUP.md)
-before use. Do not use prototype figures, payment states, or sample data in
-production. Do not configure production credentials in the client or commit
-secrets. Deployment requires separate authorization.
+Do not run `supabase db push` against the application project. First establish
+an isolated Supabase branch/test project and verify recovery; see the
+[migration plan](docs/SUPABASE_MIGRATION_PLAN.md). No Docker, Python backend,
+local database or production deployment is part of the target architecture.

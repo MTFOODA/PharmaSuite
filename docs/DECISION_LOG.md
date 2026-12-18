@@ -1,47 +1,36 @@
 # Decision log
 
-## 2026-12-18: One business database
+## 2026-12-18: Supabase-native rebuild
 
-The supplementary specification overrides the original direct-Supabase data
-architecture. PostgreSQL behind FastAPI is the sole business-data authority;
-Supabase is primarily used for authentication. This avoids divergent stock
-and order sources of truth.
+The owner's latest direction supersedes the earlier FastAPI/Alembic/Compose
+architecture. The target is Flutter and Supabase only; business data is
+authoritative in Supabase PostgreSQL, with RLS and transactional RPC/Edge
+Functions. The prior backend is historical reference during the client/data
+migration and must not be extended or deleted before dependent functionality
+is accounted for.
 
-## 2026-12-18: Alembic migration authority
+## 2026-12-18: Isolated application schema
 
-Use Alembic as the ordered migration history. A generated complete SQL
-installation artifact must be verified against that history, not edited as a
-second independently maintained schema.
+Create a new `greencare` schema rather than replacing `public` objects or
+touching Supabase-managed schemas. Every table must enable RLS, deny unintended
+direct writes and use tenant-scoped policies. The first migration is local and
+has not been applied to the hosted database.
 
-## 2026-12-18: Prototype is not an operational backend
+## 2026-12-18: Preserve pharmacy-specific fields
 
-The inspected prototype explicitly simulates scanner, checkout and login.
-Its visual structure is a reference only; never treat its financial figures,
-products, identities or successful demo actions as production truth.
+External catalog metadata is separate from pharmacy selling prices, purchase
+cost and stock. Custom and imported listings default to draft/unverified;
+medicine publication requires verification and compliance approval.
 
-## 2026-12-18: Preserve cost per receipt batch
+## 2026-12-18: Authentication UI deferred, no authorization bypass
 
-The user selected separate receipt batches when the same product, manufacturer
-lot, and expiry date are received again. Each receipt must retain its exact
-unit cost and its own idempotency/audit record; do not merge costs with a
-weighted average. Migration `20261218_03` removes the lot uniqueness constraint.
-Downgrading to `20261218_02` can restore that constraint only when repeated
-product/lot/expiry combinations are absent; never merge or discard their costs.
+Do not implement sign-in flows in this stage. Feature tests must use an
+isolated Supabase environment and fictional Auth users; no anonymous
+management permissions or production RLS weakening are acceptable.
 
-## 2026-12-18: Per-location stock thresholds
+## Historical decisions
 
-Stock-alert reconciliation uses an optional pharmacy/product/location threshold
-and falls back to the product-level minimum when no override exists. It derives
-alerts from available database balances, including expiry at the batch/location
-level; staff can trigger reconciliation manually, but no scheduler or
-notification delivery is configured.
-
-## 2026-12-18: Atomic stock-transfer confirmation
-
-Transfers commit source and destination balances, allocation details and both
-ledger legs in one transaction. Confirmation is immediate (`received`); no
-partially posted in-transit state is exposed. Batch balances are keyed by
-location and optional storage position so a batch can be split across shelves.
-Migration `20261218_05` refuses downgrade after transfer history exists or a
-batch has multiple position balances rather than silently discarding audit or
-stock detail.
+Previously committed decisions about cost-preserving receipt batches,
+location thresholds and atomic stock transfers describe the legacy
+FastAPI/Alembic implementation. Reimplement those invariants in Supabase SQL
+and verify them before claiming feature parity.

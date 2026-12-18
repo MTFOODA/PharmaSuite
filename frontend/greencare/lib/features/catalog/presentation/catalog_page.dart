@@ -8,6 +8,25 @@ import '../data/catalog_repository.dart';
 import '../domain/catalog.dart';
 import 'catalog_cubit.dart';
 
+String _productKindLabel(String kind, AppLocalizations strings) =>
+    switch (kind) {
+      'medicine' => strings.kindMedicine,
+      'health_product' => strings.kindHealthProduct,
+      'vitamin' => strings.kindVitamin,
+      'skincare' => strings.kindSkincare,
+      'haircare' => strings.kindHaircare,
+      'oral_care' => strings.kindOralCare,
+      'personal_hygiene' => strings.kindPersonalHygiene,
+      'baby_care' => strings.kindBabyCare,
+      'sweetener' => strings.kindSweetener,
+      'first_aid' => strings.kindFirstAid,
+      'medical_device' || 'device' => strings.kindDevice,
+      'orthopedic_support' => strings.kindOrthopedicSupport,
+      'medical_dressing' => strings.kindMedicalDressing,
+      'other' => strings.kindOther,
+      _ => kind,
+    };
+
 /// يعرض كتالوج الصيدلية مع إبقاء المنتجات المخصصة مسودات غير موثقة.
 class CatalogPage extends StatelessWidget {
   const CatalogPage({
@@ -261,7 +280,10 @@ class _CatalogViewState extends State<_CatalogView> {
     final strings = AppLocalizations.of(context)!;
     final payload = await showDialog<Map<String, Object?>>(
       context: context,
-      builder: (_) => _ProductFormDialog(categories: categories),
+      builder: (_) => _ProductFormDialog(
+        categories: categories,
+        productKinds: context.read<CatalogCubit>().supportedProductKinds,
+      ),
     );
     if (payload == null || !context.mounted) {
       return;
@@ -412,7 +434,9 @@ class _ProductCard extends StatelessWidget {
                     runSpacing: 4,
                     children: [
                       Chip(
-                        label: Text(_kindLabel(product.productKind, strings)),
+                        label: Text(
+                          _productKindLabel(product.productKind, strings),
+                        ),
                       ),
                       Chip(
                         label: Text(
@@ -438,13 +462,6 @@ class _ProductCard extends StatelessWidget {
       ),
     );
   }
-
-  String _kindLabel(String kind, AppLocalizations strings) => switch (kind) {
-    'medicine' => strings.kindMedicine,
-    'health_product' => strings.kindHealthProduct,
-    'device' => strings.kindDevice,
-    _ => kind,
-  };
 
   String _statusLabel(String status, AppLocalizations strings) =>
       switch (status) {
@@ -572,9 +589,13 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
 }
 
 class _ProductFormDialog extends StatefulWidget {
-  const _ProductFormDialog({required this.categories});
+  const _ProductFormDialog({
+    required this.categories,
+    required this.productKinds,
+  });
 
   final List<ProductCategory> categories;
+  final List<String> productKinds;
 
   @override
   State<_ProductFormDialog> createState() => _ProductFormDialogState();
@@ -588,7 +609,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   final _descriptionArabic = TextEditingController();
   final _sellingPrice = TextEditingController();
   final _minimumStock = TextEditingController(text: '0');
-  String _productKind = 'health_product';
+  late String _productKind = widget.productKinds.first;
   String? _categoryId;
 
   @override
@@ -628,18 +649,11 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   initialValue: _productKind,
                   decoration: InputDecoration(labelText: strings.productKind),
                   items: [
-                    DropdownMenuItem(
-                      value: 'medicine',
-                      child: Text(strings.kindMedicine),
-                    ),
-                    DropdownMenuItem(
-                      value: 'health_product',
-                      child: Text(strings.kindHealthProduct),
-                    ),
-                    DropdownMenuItem(
-                      value: 'device',
-                      child: Text(strings.kindDevice),
-                    ),
+                    for (final kind in widget.productKinds)
+                      DropdownMenuItem(
+                        value: kind,
+                        child: Text(_productKindLabel(kind, strings)),
+                      ),
                   ],
                   onChanged: (value) {
                     if (value != null) {

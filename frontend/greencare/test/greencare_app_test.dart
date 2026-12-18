@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:greencare/features/catalog/data/catalog_repository.dart';
@@ -182,6 +183,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(catalog.createdCategories, hasLength(1));
     expect(find.text('New category'), findsOneWidget);
+  });
+
+  testWidgets('catalog form offers only product kinds accepted by its API', (
+    tester,
+  ) async {
+    final catalog = _FakeCatalogRepository(
+      supportedProductKinds: HttpCatalogRepository(Dio()).supportedProductKinds,
+    );
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: catalog,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy owner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Product Catalog').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add custom product'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Health product'), findsOneWidget);
+    await _selectDropdown(tester, 0, 'Medical device');
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'Fictional device',
+    );
+    await tester.enterText(find.byType(TextFormField).at(4), '12.30');
+    await tester.tap(find.text('Save draft'));
+    await tester.pumpAndSettle();
+
+    expect(catalog.createdProducts.single['product_kind'], 'device');
   });
 
   testWidgets('loads and filters batch inventory by search and location', (
@@ -454,7 +490,7 @@ class _FakeSupplierRepository implements SupplierRepository {
       id: 'product-id',
       nameEnglish: 'Fictional Product',
       nameArabic: 'منتج خيالي',
-      productKind: 'health_product',
+      productKind: 'vitamin',
       verificationStatus: 'unverified',
       listingStatus: 'draft',
       sellingPrice: '1.00',
@@ -484,6 +520,11 @@ class _FakeSupplierRepository implements SupplierRepository {
 }
 
 class _FakeCatalogRepository implements CatalogRepository {
+  _FakeCatalogRepository({this.supportedProductKinds = const ['vitamin']});
+
+  @override
+  final List<String> supportedProductKinds;
+
   final List<Map<String, Object?>> createdProducts = [];
   final List<Map<String, Object?>> createdCategories = [];
 
@@ -541,7 +582,7 @@ class _FakeCatalogRepository implements CatalogRepository {
     const CatalogProduct(
       id: 'catalog-product-id',
       nameEnglish: 'Fictional Catalog Item',
-      productKind: 'health_product',
+      productKind: 'vitamin',
       verificationStatus: 'unverified',
       listingStatus: 'draft',
       sellingPrice: '3.50',

@@ -2,6 +2,56 @@
 
 ## 2026-12-18
 
+- SB01-T001A: continued the inherited rebuild with a standalone Arabic/English
+  global catalog page and token-free repository contract. Added query/barcode/
+  type filters, bounded pages, explicit local price/cost/category/minimum stock,
+  draft selection, stale-result handling and duplicate-submit protection.
+  Pinned Supabase Flutter to the already locked 2.18.5; offline dependency
+  resolution passed without changing package versions.
+  Formatting, analysis, all 20 Flutter tests and Web build passed; known icon
+  font warning remains. No runtime routing or live provider integration yet.
+- Verified official Supabase CLI login/link and read-only management SQL on
+  the requested project. Added reproducible metadata inspection and documented
+  absent app schemas/history, empty public tables, broad default grants, and
+  absence of preview branches. Fixed outer-column qualification and NULL page
+  bounds in the local unapplied SQL; regenerated/verified the full artifact.
+  No hosted writes or database integration tests; isolated branch approval is
+  the next gate. Existing uncommitted rebuild work was preserved.
+
+- Retried the owner-updated connection with `verify-full` and URL-decoded
+  credentials. The Supabase session pooler again rejected password
+  authentication; format checks found the expected host/port/username shape
+  and no placeholder. No query or database write ran. Updated the catalog
+  form to use the active repository's supported product kinds, preventing
+  incompatible HTTP API submissions while retaining the Supabase choices.
+  Flutter analysis and all 16 tests passed; the compatibility test uses a
+  fake repository.
+- Retried read-only hosted PostgreSQL inspection using the corrected local
+  connection file, URL-decoded credentials and `verify-full`; database
+  authentication was rejected before any query or write. A subsequent
+  sanitized check confirmed well-formed percent escapes, matching password
+  decoding, and a session-pooler password-authentication error. Hardened
+  catalog refresh against stale results and closure during a pending load;
+  Flutter analysis and all 15 tests passed.
+- Expanded the local Supabase catalog migration with provider-linked origin and
+  Egyptian-market evidence, ingredients, variants, owner/pharmacist global
+  search, and draft-only pharmacy selection using explicit local prices.
+  Added corresponding repository methods and focused fake-HTTP tests. Flutter
+  analysis passed and all 13 Flutter tests passed. The full SQL artifact was
+  regenerated and synchronized. No SQL parser, live Supabase connection,
+  database write, provider API or RLS/RPC integration test was run.
+- Began the owner-directed Supabase-native rebuild: replaced active architecture
+  and setup guidance, added a `greencare`/`greencare_private` CLI project config
+  and first local-only identity/catalog SQL migration with RLS and draft-only
+  creation RPCs. Added the official Flutter SDK dependency and deterministic
+  combined-migration sync/verify script. Flutter analyze passed, all 9 widget
+  tests passed, and the Web build succeeded with CupertinoIcons/Wasm warnings.
+  Migration syntax, RLS behavior and RPCs are not yet database-tested; no
+  hosted writes were made. `flutter pub add` returned a Windows plugin
+  symlink-support error after dependency files were updated; follow-up
+  analysis, widget tests and Web build passed. See
+  `docs/SUPABASE_MIGRATION_PLAN.md`. Supabase CLI 3.7.0 validated the local
+  project config; no remote connection or database migration was attempted.
 - Fixed the inventory location selector so users can return to all locations
   and a pending search cannot revert a newer location selection. Flutter
   analysis and all 9 widget tests passed, including focused regression cases.

@@ -55,3 +55,47 @@ class CatalogProduct {
     nameArabic: json['name_ar'] as String?,
   );
 }
+
+/// يمثّل منتجاً مرجعياً مع مصدره وحالة التحقق دون اعتباره دواءً مسجلاً.
+class GlobalCatalogProduct {
+  const GlobalCatalogProduct({
+    required this.id,
+    required this.nameEnglish,
+    required this.productKind,
+    required this.verificationStatus,
+    required this.marketStatus,
+    required this.originClassification,
+    this.nameArabic,
+    this.brand,
+    this.manufacturer,
+    this.countryOfOrigin,
+    this.imageUrl,
+  });
+
+  final String id;
+  final String nameEnglish;
+  final String productKind;
+  final String verificationStatus;
+  final String marketStatus;
+  final String originClassification;
+  final String? nameArabic;
+  final String? brand;
+  final String? manufacturer;
+  final String? countryOfOrigin;
+  final String? imageUrl;
+
+  factory GlobalCatalogProduct.fromJson(Map<String, Object?> json) =>
+      GlobalCatalogProduct(
+        id: json['id']! as String,
+        nameEnglish: json['name_en']! as String,
+        productKind: json['product_kind']! as String,
+        verificationStatus: json['verification_status']! as String,
+        marketStatus: json['egyptian_market_status']! as String,
+        originClassification: json['origin_classification']! as String,
+        nameArabic: json['name_ar'] as String?,
+        brand: json['brand'] as String?,
+        manufacturer: json['manufacturer'] as String?,
+        countryOfOrigin: json['country_of_origin'] as String?,
+        imageUrl: json['image_url'] as String?,
+      );
+}

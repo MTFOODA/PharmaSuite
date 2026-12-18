@@ -1,37 +1,47 @@
-# Agent instructions
+# GreenCare agent instructions
 
-Read `docs/IMPLEMENTATION_STATUS.md`, `docs/AGENT_HANDOVER.md`, the relevant
-requirements, and the current Git status before modifying this repository.
-Resume existing work; never replace it with a new scaffold without checking.
-Update the status, handover, changelog, and affected documentation as work
-progresses. Record real verification results and blockers, not assumptions.
+Before each task, read this file, `docs/IMPLEMENTATION_STATUS.md`,
+`docs/AGENT_HANDOVER.md`, the relevant requirements and Git status. Continue
+from the first incomplete task. Preserve useful work and user files. Record
+actual checks, blockers and next steps in the status, handover and changelog.
 
-The owner's 2026-12-18 priorities supersede conflicting database and
-implementation priorities in the preserved specifications: use the existing
-Supabase project's hosted PostgreSQL as the current primary business database,
-behind FastAPI. Docker PostgreSQL remains an alternative, not a second
-authority. Preserve authentication and authorization while deferring unfinished
-login flows. The client must not hold privileged credentials.
+## Architecture
 
-Never inspect or migrate an existing hosted database without the required
-credentials and a reviewed, non-destructive schema/migration plan. Run tests
-only against a separately provisioned disposable database, never application
-data. Document actual access and verification blockers.
+The owner's 2026-12-18 rebuild decision supersedes all earlier backend
+architecture requirements: Flutter/Dart with Supabase Flutter, Supabase
+PostgreSQL/Data API/RPC/Edge Functions/Storage/Realtime/RLS, and Cloudflare
+static web hosting. Do not add, extend or rely on FastAPI, Python, Docker,
+Alembic or a separate backend service. Existing backend code is historical
+reference only until its exclusive files are removed as part of this migration.
+Use feature-first Clean Architecture, BLoC/Cubit, GoRouter, GetIt, and the
+approved design. Authentication UI remains deferred; never weaken production
+RLS or invent anonymous management access for development.
 
-Use feature-first Clean Architecture and server-enforced permissions. Critical
-inventory, ordering, payment, and financial changes require tested, auditable,
-idempotent transactions. Never invent provider integrations or represent demos
-as live functionality. Do not ship unverified medicine ordering or payments.
+## Database and security
 
-Preserve the audited GreenCare design, English/Arabic localization, RTL,
-accessibility, and all four target platforms. Important Dart documentation
-comments should be meaningful Arabic; use clear Python docstrings and SQL
-comments for non-obvious invariants. Test relevant behavior, preserve existing
-work, and never expose secrets, patient data, backups, or real customer records.
-Do not reset a database, rewrite history, force-push, deploy, change DNS, or
-purchase services without the required authorization.
+Use the existing Supabase project only. Inspect it before writes. Keep new
+application objects in a dedicated `greencare` schema and do not touch
+Supabase-managed schemas, unrelated records, roles, Auth, Vault or Storage.
+The project has broad default grants in `public`; every application table must
+enable RLS, use tenant-scoped policies, and revoke unintended direct writes.
+Transactional inventory, purchasing, order and financial mutations belong in
+audited, idempotent PostgreSQL functions with safe `search_path`, narrow
+execution grants and server-derived identity. Never put database credentials,
+service-role keys, test bypasses or private data in Flutter or Git.
 
-Supabase's `public` schema has broad default grants to its API roles. Every
-new business table must enable RLS and revoke direct API-role and PUBLIC
-privileges in the same migration transaction; backend authorization remains
-mandatory. Never broaden access to Supabase-managed schemas.
+Do not reset or destructively change the hosted project. Never migrate until
+the current database state, migration plan and grants are verified. Run
+destructive tests only against an isolated Supabase branch or test project.
+The owner explicitly authorized deleting only the identified EFS archive and
+checksum after the new Supabase configuration is verified, despite no
+alternate full backup. Do not delete before that end-to-end verification or
+delete any other backup.
+
+## Engineering
+
+Keep English/Arabic, RTL/LTR, accessibility, light/dark and all four Flutter
+platforms. Add meaningful Arabic Dart documentation and SQL comments for
+non-obvious invariants. Use existing tooling. Do not represent static fixtures,
+mock API providers, simulated payments, or unverified medicine data as live.
+Do not rewrite Git history, force-push, deploy, change DNS or purchase
+infrastructure without explicit authorization.

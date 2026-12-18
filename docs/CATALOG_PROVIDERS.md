@@ -18,7 +18,7 @@ search site is an authorized source.
 ## Provider evaluation required before integration
 
 Checked 2026-12-18; this is a partial assessment, not an exhaustive provider
-survey. None of the following sources has been integrated or contractually
+survey. None of the sources below has been integrated or contractually
 approved. Absence of public documentation is not proof that no private API
 exists.
 
@@ -28,15 +28,22 @@ exists.
 | EDA medical-device services | [Official service portal](https://medevice.edaegypt.gov.eg/) | Lists device registration/import services, not an evidenced public product catalog. Egyptian device coverage is unverified. | Request authorized product-data access; no API, license or rate limits verified. |
 | EDA cosmetics portal | [EgyCosm](https://egycosma.edaegypt.gov.eg/), linked from EDA. | The retrieved page is an application shell; product coverage, APIs and terms could not be verified. | No adapter; request documented access and reuse terms. |
 | GS1 Egypt | [GS1 Egypt](https://gs1eg.org/) | Describes pharmacy location identifiers and pharmaceutical traceability; barcode assignment alone does not establish medicine registration or availability. | Ask GS1 about licensed product-data access, Egyptian coverage, fees, limits and API terms; none verified here. |
+| Ibnsina Pharma | [Official distributor site](https://ibnsina-pharma.com/) and [customer services](https://ibnsina-pharma.com/services-categories/customer-services/) | Egyptian pharmaceutical/cosmetics distributor with pharmacy ordering services and claimed nationwide coverage; supplier roster includes multinational manufacturers. No public catalog API/feed, data reuse license, credentials or limits were verified. Verify relevant establishment license through [EDA license search](https://eservices.edaegypt.gov.eg/EDASearch/SearchLicences.aspx). | Strong supplier-feed candidate, not an independently verified national registry. Negotiate a licensed feed and confirm SKU coverage, Arabic fields, price/image rights, updates and redistribution terms. |
 | Supplier/manufacturer catalog | Provider must supply its official integration guide and agreement. | May establish a supplier's own products but does not independently establish national registration or a pharmacy's legal dispensing authority. | Support a controlled, attributable import only after license, fields, update rules, and retention rights are reviewed. |
 | Licensed pharmaceutical-data provider | Provider must supply official API documentation and a contract. | Coverage and regulatory authority vary and must be independently assessed for Egypt. | No provider selected; request Arabic/barcode coverage, source provenance, allowed use, costs, and update guarantees. |
-| Open Food Facts | [API documentation](https://openfoodfacts.github.io/openfoodfacts-server/api/), [data and reuse terms](https://world.openfoodfacts.org/data). | Community food data, not an authoritative Egyptian drug registry. The Egypt country page returned HTTP 503; actual current Egyptian coverage was not verified. | Read API needs an identifying User-Agent; documentation states 15 product lookups and 10 searches per minute per IP, and cautions against search-as-you-type. ODbL/DbCL data and CC-BY-SA images require review and attribution/share-alike compliance. Not integrated or used for medicine verification. |
-| Open Beauty Facts | [Official data page](https://world.openbeautyfacts.org/data) | Cosmetics candidate; the page was inaccessible due to a transport failure during this check. Egyptian coverage is unknown. | API, current license, limits and permitted use remain unverified; no adapter. |
+| Open Food Facts | [API documentation](https://openfoodfacts.github.io/openfoodfacts-server/api/), [data and reuse terms](https://world.openfoodfacts.org/data), [Egypt country page](https://eg.openfoodfacts.org/). | At research time, the Egypt site displayed **4,942 products**. Arabic UI exists; completeness of Arabic product fields varies. Community food data, not an authoritative medicine registry. Read calls require a descriptive User-Agent; documented limits are 15 product lookups/minute/IP and 10 searches/minute/IP. Bulk exports are available. | Practical supplementary food/sweetener candidate without a read API key. ODbL/DbCL database obligations and CC-BY-SA image attribution/share-alike apply; third-party image rights may differ. No medicine registration inference. Integration still requires an enforceable rate limiter, attribution, and legal review. |
+| Open Beauty Facts | [Data and exports](https://world.openbeautyfacts.org/data), [Egypt country facet](https://world.openbeautyfacts.org/facets/countries/Egypt). | At research time, the Egypt facet displayed **258 products**. Arabic field completeness is unknown. Supplementary cosmetics data only. | ODbL/DbCL and CC-BY-SA image terms apply; deployment-specific API limits and current API behavior were not independently verified. No adapter. |
+| Barcode Lookup | [API docs](https://www.barcodelookup.com/api), [terms](https://www.barcodelookup.com/terms-and-conditions). | Paid API; pricing starts at 5,000 calls/month. Terms cap usage at 100 calls/minute without written consent. May provide product name, brand, ingredients, images and prices; actual Egyptian/Arabic coverage not verified. | No credentials or contract. Terms require returned data, caches and backups to be deleted on termination; no third-party rights to images/descriptions are granted. Not suitable for persistence/display until contract and rights are reviewed. |
+| UPCitemdb | [API docs](https://www.upcitemdb.com/wp/docs/main/development/getting-started/), [terms](https://www.upcitemdb.com/terms). | GTIN lookup API; free Explorer allows 100 combined requests/day, paid plans use credentials and plan-specific burst limits. Egyptian coverage and Arabic support are unknown. | No credentials or redistribution approval. Terms limit the service license to the customer’s operations and make the customer responsible for third-party IP; obtain explicit SaaS redistribution/image rights first. |
 
-Supplier-specific licensed datasets, food/supplement barcodes, orthopedic
-supports, glucometers and other devices still need a practical Egyptian-market
-coverage and field-level assessment. No availability, medicine verification,
-Arabic support or image rights are inferred from a barcode alone.
+**Integration status: no provider adapter is currently functional.** EDA is
+the authoritative medicine-registration lead but has no verified public API.
+Ibnsina and other licensed distributors/manufacturers are the priority for
+operational Egyptian SKU feeds. Open Food Facts and Open Beauty Facts offer
+measured supplementary Egypt coverage for food/sweeteners and cosmetics, not
+medicine-registration evidence. Barcode Lookup and UPCitemdb require licensing
+and Egyptian coverage checks before use. No availability, medicine
+verification, Arabic support or image rights are inferred from a barcode alone.
 
 ## Adapter acceptance criteria
 

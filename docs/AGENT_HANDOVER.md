@@ -1,208 +1,111 @@
 # Agent handover
 
+## Latest takeover checkpoint — authoritative
+
+- Previous SB01-T001 was partial; it remains IN_PROGRESS. New subtask
+  SB01-T001A (standalone global catalog UI) is COMPLETED for offline criteria.
+- Official CLI login works and local project link matches `ughstqmynlougwlwsbgm`.
+  Management `db query --remote=... --read-only` succeeded, avoiding the failed
+  direct database/password route. The dashboard name is `Pharmacy's Project`.
+  Both GreenCare schemas and migration-history table are absent; `public` has
+  no ordinary tables and broad default API grants. Branch listing is empty.
+  See `SUPABASE_INSPECTION.md` and `database/inspect_supabase.sql`.
+- Added token-free `GlobalCatalogRepository`, implemented by the existing
+  Supabase repository, plus standalone `GlobalCatalogPage`/Cubit. Supports
+  bilingual search, manual barcode/type filters, 25-row pages, explicit exact
+  decimal price/cost, optional local category, minimum stock, draft selection,
+  loading/error/retry, stale-response rejection and duplicate-submit guards.
+  No route or DI registration was added. Never supply legacy dev-session
+  tokens to Supabase. This is testable UI, not live Egyptian catalog access.
+- Local SQL review fixed category-policy outer-column binding and NULL
+  pagination bypass; full artifact regenerated. No hosted DDL or data writes,
+  Auth/Storage mutations, provider imports or backup deletions were performed.
+  These SQL corrections still require real PostgreSQL/RLS/RPC verification.
+- Actual checks: Dart format; Flutter analyze (no issues); full suite **20
+  passed**; web build passed with existing CupertinoIcons warning; generated
+  SQL sync/verify and git diff whitespace checks passed. The four added tests
+  use a fake repository and cover races, pagination failure, closure/double
+  submit and Arabic compact price-validation/save behavior. No new Android,
+  Windows, iOS, integration or database execution checks were run.
+- Exact next action: obtain explicit authorization for a temporary isolated
+  Supabase branch (including usage charges and deletion of that new branch),
+  then validate the existing migration, grants, constraints, RLS and RPCs with
+  fictional tenant identities, including category isolation and NULL bounds.
+  Never use the other projects visible to the CLI login. Do not upgrade plans.
+  Branch compute starts at USD 0.01344/hour plus usage; see inspection doc.
+- After database checks, replace legacy identity context and wire this page
+  and Supabase repositories. Core business RPCs and provider agreements remain
+  unfinished; final auth UI stays deferred. The full project is not complete.
+
+The section below is the inherited checkpoint, retained for historical details;
+its connectivity blocker, test count and exact-next-action are superseded above.
+
 ## Current checkpoint
 
-- The owner requested a secure backup and isolated restore test before
-  migration. An account-encrypted Windows EFS PostgreSQL archive was created
-  in the owner's private backup directory; its table of contents and full
-  offline decoding succeeded and a checksum was recorded. A follow-up
-  metadata comparison found data entries for all 40 source ordinary tables.
-  No restore has been performed. The source includes Supabase Vault; a
-  compatible isolated restore environment is unavailable. EFS recovery
-  depends on the Windows account's
-  encryption keys. Never put dumps, real records, vault contents, keys or
-  credentials in Git, logs, shared temporary locations, or external systems.
-- Independent UI checkpoint: inventory location filters can now return to
-  all locations, and a pending search uses the latest selected location.
-  `flutter analyze`, all 9 widget tests and the web build passed; the build
-  retained icon-font and Wasm warnings. Tests use a fake repository and do not
-  verify a live client/server workflow.
-- The owner requested a Supabase-only redesign; the existing FastAPI backend
-  remains in place and no functional parity or migration is claimed.
-- The supplied connection file had broad inherited filesystem permissions;
-  its ACL was restricted to the current Windows user, system and
-  administrators. The file remains ignored by Git.
-- 2026-12-18 resumed PH02-T005: the owner provided local connection and CA
-  files, now ignored by Git. A local scan of reachable historical blobs found
-  no matches for the supplied credential candidates or selected common secret
-  patterns. Read-only verified-TLS inspection found an empty `public` schema
-  for GreenCare and no Alembic revision, but the current role grants broad
-  table privileges by default to Supabase `anon` and `authenticated` roles.
-  The RLS/revocation migration is implemented and tested locally; confirm
-  recovery readiness before hosted writes. Never run application-data tests on
-  the hosted database.
-- Owner priority update: use the existing Supabase project's hosted PostgreSQL
-  as the current single authoritative business database behind FastAPI; retain
-  Docker PostgreSQL as an alternative. Authentication flows remain deferred.
-- `GREENCARE_DATABASE_URL` and `PGSSLROOTCERT` were supplied privately to a
-  temporary process; verified TLS and loopback FastAPI health checks succeeded.
-  They are not persisted in the backend process environment. Locally tested
-  revision `20261218_07` enables RLS and revokes direct API-role privileges;
-  the SQL artifact is synchronized. Fresh PostgreSQL 17 regression: 130
-  passed, 2 intentional skips. Obtain confirmation of a verified restorable
-  backup and isolated restore, then apply revisions through `20261218_07`
-  atomically and verify
-  table security without reading private records. Do not seed or test against
-  the hosted application database; use a separate disposable database.
-- Development session issuance and tokens are disabled in production, but
-  their environment flag cannot prove the server is private. Treat PH02-T004
-  as in progress: do not expose development mode publicly or seed a shared
-  application database; harden and verify deployment isolation.
-- The catalog-source assessment now identifies EDA's human-facing
-  registered-product search and other candidates but no authorized provider
-  adapter. EDA search has a CAPTCHA; no scraping or bypass is authorized.
-- Next: confirm hosted recovery readiness, then perform the reviewed atomic
-  migration; continue independent Smart Shelves, Stock Alerts and transfer UI
-  work while external dependencies remain blocked.
-  Do not mark the application complete without real end-to-end verification.
-- Current phase: PH05 pharmacy operations.
-- Last completed backend task: PH05-T001 supplier and purchase APIs.
-- Current active work: a read-only inventory listing API and Flutter inventory
-  screen have been implemented, verified and pushed. Continue with shelves,
-  alerts and transfers. PH01-T005,
-  PH04-T005 and PH05-T001 remain in progress because live client/API behavior
-  is not verified.
-- Latest pushed checkpoint before the current work: `cf52c6b` (`feat: configure
-  verified hosted PostgreSQL connections`). See `git log` for the latest
-  checkpoint.
-- Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
-  inventory (`3fe479c`), inventory docs (`844ad0f`), and shelf/alert APIs
-  (`9dc922d`) and stock transfers (`34b3e52`) are pushed.
-- Alembic head: `20261218_07`; migration upgrade/downgrade/re-upgrade and the
-  generated SQL artifact were verified on disposable PostgreSQL 17. The hosted
-  database has not been migrated.
+- **Current phase/task:** SB01 / `SB01-T001` Supabase scaffold and first
+  catalog migration; `IN_PROGRESS`.
+- **Last completed Supabase task:** none yet. The initial local foundation is
+  implemented but PostgreSQL/RLS/RPC verification is blocked.
+- **Owner direction:** Flutter + Supabase only; authentication UI remains
+  deferred. Do not extend FastAPI/Python/Docker or create a development auth
+  bypass. Existing legacy files are historical reference during incremental
+  replacement and are not the target architecture.
+- **Implemented:** `supabase/config.toml` exposes the isolated `greencare`
+  schema; migration `202612180001_catalog_foundation.sql` defines identity,
+  pharmacy membership, provider provenance, global catalog origin and market
+  evidence, ingredients/variants/barcodes, custom categories/products, RLS,
+  bounded owner/pharmacist search, draft-safe selection, and draft creation
+  RPCs. Flutter's `SupabaseCatalogRepository` includes global search/selection
+  calls, but is not registered in DI or connected to the catalog UI. The
+  generated full SQL artifact is synchronized.
+- **Documentation:** architecture, setup, schema, API/security, requirements,
+  status, plan, changelog, known issues and handover now describe the rebuild.
+- **Validation:** `flutter analyze` passed with no issues; the full
+  `frontend/greencare` suite passed **16 tests**, including four
+  Supabase-repository HTTP-fake tests; `flutter build web` succeeded with existing
+  CupertinoIcons-font and Wasm dry-run warnings; SQL artifact generation and
+  `-Verify` passed; `npx --yes supabase@latest config validate` passed using
+  Supabase CLI 3.7.0; `git diff --check` passed. `flutter pub add` returned 1
+  after updating dependencies due to Windows plugin symlink support. Follow-up
+  Flutter checks succeeded.
+- **Database:** no migration has been applied. Local SQL has not been parsed or run
+  against PostgreSQL. There is no isolated Supabase branch/test project,
+  publishable key, Auth test user, RLS/RPC result or live Flutter integration.
+  Local CLI validation checks TOML shape only.
+  Earlier verified-TLS read-only inspection was on the existing project and
+  does not verify this migration or current schema state.
+- **Latest connection attempt:** after the owner updated the ignored URL, it
+  was parsed with percent-decoded credentials and `psql` configured for
+  `verify-full` using the local CA. The session pooler again rejected password
+  authentication; no schema query or write succeeded. The host, port and
+  project-suffixed username have the expected format, percent escapes are well
+  formed and no password placeholder was detected. Confirm the database
+  password and pooler settings through the provider's secure configuration;
+  never paste credentials into chat.
+- **Latest catalog verification:** stale catalog refreshes and results after
+  closure are ignored. The product form uses the active repository's accepted
+  kinds, avoiding the HTTP API's rejection of the new Supabase-only kinds.
+  `flutter analyze` and all 16 Flutter tests passed; the new compatibility
+  widget test uses a fake repository, not a live API.
+- **Legacy:** `backend/`, Docker/Compose, Alembic, API workflows and HTTP/Dio
+  repositories still exist. Replace their dependent feature slices and
+  document parity before deleting them; do not claim they are part of the
+  target.
+- **Git:** branch `main`, latest commit
+  `e0f15a17f25fe3832ed651297b6e347cbdbe0bab`; current work is uncommitted.
+- **External configuration:** an isolated Supabase branch/test project, public
+  publishable key, and fictional Auth identities with pharmacy memberships are
+  still needed for live integration. Never request or print service-role keys
+  or secrets in chat.
+- **Exact next action:** continue the catalog UI with global search, filters,
+  pagination and explicit price/cost setup, using the repository methods
+  already tested. Do not wire it to legacy development tokens. Validate the
+  migration, RLS and RPC permissions against an isolated Supabase project
+  before any hosted writes.
 
-## Completed catalog API
+## Previous implementation history
 
-`backend/app/authorization.py` performs transaction-scoped active membership
-and role authorization, locking membership rows while each operation runs.
-`backend/app/catalog.py` is registered by `backend/app/main.py`; it implements
-category listing/creation, pharmacy product search/create/update/publish/
-unpublish, barcode attachment and lookup, and verified-only local global
-catalog search. Only owners and pharmacists can access these routes. Custom
-products start as unverified drafts, and medicine publishing is rejected
-until an authorized verification workflow exists. The first Flutter catalog
-slice now lists categories/products, filters products by text/category, and
-creates categories and unverified draft products; it does not edit/archive or
-publish products. External provider integration remains blocked.
-
-`backend/tests/test_catalog_api.py` uses a newly migrated disposable
-PostgreSQL database, fictional profiles and pharmacies, and targeted cleanup.
-The full backend suite passed **92 tests, 1 intentional SQLite-only concurrency
-skip**; `compileall` passed and Pylance reported no diagnostics on the changed
-API and test files. EAN-13, EAN-8, UPC-A, UPC-E, Code 128 and GS1 vectors are
-covered. No existing database was modified.
-
-Catalog checkpoint files: `backend/app/authorization.py`,
-`backend/app/catalog.py`, `backend/app/main.py`,
-`backend/tests/test_catalog_api.py`, `README.md`, and API/schema/security/
-testing/setup/status/plan/changelog/known-issues/handover documentation.
-
-## Completed inventory API
-
-The user chose distinct receipt batches when product, manufacturer lot, and
-expiry repeat so each purchase cost remains exact. Migration `20261218_03`
-removes the previous lot uniqueness rule; downgrading to `20261218_02` is safe
-only if duplicate product/lot/expiry combinations do not exist.
-
-`backend/app/inventory.py` is registered in `backend/app/main.py`. Receipt
-operations authorize owner, pharmacist, or warehouse roles in-transaction,
-lock idempotency keys, and atomically write batch, balance, and append-only
-movement rows. Exact payload retries replay the original batch; changed
-payloads conflict. Expired stock cannot be received into sellable inventory.
-Availability computes on-hand less reserved, excludes expired and inactive-
-location rows, and returns batches in FEFO order. The new
-`GET /inventory/products` endpoint returns paginated product/batch/location
-rows for active locations, including zero-stock pairs, location threshold
-overrides, exact batch costs, and expired physical stock with zero sellable
-availability. It supports authorized owner, pharmacist, and warehouse reads,
-search by product name/lot/barcode, and an optional active location filter.
-Transfers and alerts are implemented in separate modules. Stock decrements,
-adjustments, reservations, and shelf/alert/transfer UI remain absent; the
-current inventory screen is read-only.
-
-Earlier migration upgrade/downgrade/re-upgrade and the inventory API tests
-passed on disposable PostgreSQL. The current implementation adds no schema
-change; Alembic head remains `20261218_06`. The full suite passed **114 tests
-with 1 intentional SQLite-only concurrency skip** on fresh PostgreSQL 17. The
-inventory API suite passed **21 tests**, including the new listing endpoint's
-tenant/role/location filtering, zero-stock rows, threshold override, expiry
-semantics, barcode search, and exact cost. Each disposable test database and
-container was removed after testing.
-
-## Active task progress and next action
-
-The local fictional-session backend is verified and pushed as `d6780b0`.
-The pushed Flutter work in `2b6db49` adds shared responsive management
-navigation, catalog listing/category/custom-draft forms, and supplier/purchase
-screens. The inventory checkpoint `44396b7` adds `GET /inventory/products`,
-`InventoryItemResponse`, PostgreSQL API coverage, and feature-first Flutter
-inventory model/repository/Cubit/screen. The inventory screen shows batch and
-location data, on-hand/reserved/available counts, cost, expiry and thresholds;
-it supports location type/location/search filters, pagination, refresh, and an
-authorized link to catalog creation. Owner, pharmacist, and warehouse roles
-can read; only owner/pharmacist see the catalog action. Backend authorization
-remains authoritative.
-
-Verification on this worktree: `flutter gen-l10n`, `dart format`,
-`flutter analyze` (no issues), `flutter test` (**7 passed**) and
-`flutter build web` (succeeded; CupertinoIcons font-asset and Wasm dry-run
-warnings). The narrow 320x480 Arabic inventory view was checked and its banner
-action now stacks responsively without overflow. The full backend suite passed
-**114 tests, 1 intentional
-SQLite-only concurrency skip** on fresh PostgreSQL 17; the targeted inventory
-API suite passed **21 tests**, including tenant/role scoping, zero-stock
-location rows, exact batch costs, threshold override, expired availability,
-and barcode search. No migration was added; Alembic head remains
-`20261218_06`. The disposable database/container was removed. Flutter widgets
-use fake repositories; no running Flutter-to-FastAPI request was verified.
-
-Next: continue PH04-T005 with Smart Shelves, Stock Alerts and transfer UI using
-their existing APIs. Catalog edit/archive/verification remain outstanding.
-Keep PH01-T005,
-PH04-T005 and PH05-T001 `IN_PROGRESS` until applicable client/server acceptance
-criteria are met. Preserve backend membership checks and the
-production-disabled development-session gate. Do not enable unverified
-medicine ordering or payments.
-
-The project owner has deferred unfinished login/registration flows and Google
-OAuth until core business functionality is implemented. Preserve existing
-token verification and server authorization. Fictional development sessions
-remain a separately tracked task; they must be explicitly local-development
-only, production-disabled, and must not bypass protected API authorization.
-
-PH04-T003 is pushed as `9dc922d`: migration `20261218_04`, position
-create/list, per-product/location threshold override with product-level
-fallback, and pharmacy-locked reconciliation/listing for low, out-of-stock,
-near-expiry, and expired conditions. Fresh PostgreSQL full suite: 98 passed,
-one intentional SQLite-only concurrency skip. Migration downgrade/re-upgrade,
-`compileall`, and generated SQL artifact checks passed. Scheduled delivery,
-notifications, and Flutter shelf/alert screens remain unimplemented. Suppliers,
-purchases, POS, customer commerce, orders/delivery, reports, payments and
-remaining modules are not implemented. Do not enable unverified medicine
-ordering or payments.
-
-## Verification commands and blockers
-
-For backend tests on Windows, use:
-
-```powershell
-backend\.venv\Scripts\python -m pytest backend\tests -q -rs
-```
-
-PostgreSQL API/schema tests require a **new disposable** PostgreSQL database
-whose name begins `greencare_test_`, migrated with
-`backend\.venv\Scripts\python -m alembic -c backend\alembic.ini upgrade head`,
-and selected via `GREENCARE_TEST_DATABASE_URL`. Never point this variable at
-the local development or a production database. Remove only the specifically
-created temporary test container/database after verification.
-
-External catalog integration remains blocked on a licensed and documented
-Egyptian catalog source, authorized access terms, and any required credentials;
-see `docs/CATALOG_PROVIDERS.md`. Google OAuth requires approved Google Cloud
-client configuration and Supabase redirect setup. Live Supabase verification
-needs owner-provided public configuration and a controlled test account.
-Android SDK components and Visual Studio C++ tooling are missing on the
-recorded host; iOS build verification requires macOS. The Android release
-artifact is unsigned and must not be distributed. No production deployment,
-payments, or legal/clinical approval has been completed.
+Older PH task rows and the historical sections of the changelog record
+FastAPI/Alembic functionality completed before the architecture pivot. They
+are not evidence of Supabase feature parity. The prior Flutter widget tests
+use fake repositories and do not establish live service behavior.
