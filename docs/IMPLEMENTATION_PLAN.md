@@ -42,8 +42,12 @@ providers, secure infrastructure, and explicit deployment approval.
   idempotent movements, FEFO availability and concurrency controls. API
   vertical slice implemented and PostgreSQL-tested; full inventory UI,
   adjustments, reservations and movement workflows remain.
-- PH04-T003/T004: stock alerts, smart shelves and transfers; each depends on
-  verified inventory operations.
+- PH04-T003: per-location thresholds, storage-position listing/creation, and
+  transactional low/out/expiry alert reconciliation; implemented and tested.
+- PH04-T004: transactional location and same-location shelf transfers with
+  explicit batch or FEFO allocation, idempotency and paired movement history;
+  implemented and tested. Transfer UI, cancellation and offline behavior
+  remain out of scope until separately implemented.
 
 The database schema alone is not a product feature. Do not expose a workflow
 until its backend authorization, transaction semantics, API tests, and client

@@ -2,13 +2,13 @@
 
 ## Current checkpoint
 
-- Current phase: PH04, catalog and inventory.
-- Last completed task: PH04-T002 inventory receiving and availability API.
-- Current active task: PH04-T004 stock transfers; PH04-T003 has been
-  implemented, verified, documented, and is ready to checkpoint.
+- Current phase: PH04 complete for implemented backend slices; PH05 next.
+- Last completed task: PH04-T004 stock transfers.
+- Next task: PH05-T001 suppliers and purchases.
 - Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
-  inventory (`3fe479c`), and inventory docs (`844ad0f`) are pushed.
-- Alembic head: `20261218_04`; migration upgrade/downgrade/re-upgrade and the
+  inventory (`3fe479c`), inventory docs (`844ad0f`), and shelf/alert APIs
+  (`9dc922d`) are pushed.
+- Alembic head: `20261218_05`; migration upgrade/downgrade/re-upgrade and the
   generated SQL artifact were verified on disposable PostgreSQL 17.
 
 ## Completed catalog API
@@ -48,8 +48,9 @@ lock idempotency keys, and atomically write batch, balance, and append-only
 movement rows. Exact payload retries replay the original batch; changed
 payloads conflict. Expired stock cannot be received into sellable inventory.
 Availability computes on-hand less reserved, excludes expired and inactive-
-location rows, and returns batches in FEFO order. Stock decrements, adjustments,
-reservations, transfers, alerts, and Flutter inventory screens remain absent.
+location rows, and returns batches in FEFO order. Transfers and alerts are
+implemented in separate modules. Stock decrements, adjustments, reservations,
+and Flutter inventory screens remain absent.
 
 Migration upgrade/downgrade/re-upgrade passed on a new disposable PostgreSQL
 database. The full backend suite passed **97 tests and 1 intentional
@@ -60,19 +61,25 @@ after the full-suite run; discard each database after the run.
 
 ## Active task next action
 
-Commit and push the verified PH04-T003 changes. The implementation is migration
-`20261218_04`, position create/list, per-product/location threshold override
-with product-level fallback, and pharmacy-locked reconciliation/listing for
-low, out-of-stock, near-expiry, and expired conditions. On a newly migrated
-disposable PostgreSQL 17 database, the full suite passed 98 tests with one
-intentional SQLite-only skip. `compileall`, migration upgrade/downgrade/
-re-upgrade, and generated SQL artifact checks passed. Scheduled delivery,
-notifications, and Flutter shelves/alerts remain unimplemented.
+PH04-T004 is implemented and verified. Migration `20261218_05` enables
+NULL-safe position-level balances and detailed transfer lines;
+`backend/app/transfers.py` confirms the full transfer transactionally, supports
+explicit batch or FEFO allocation, preserves reserved stock, and writes paired
+append-only ledger movements. Deterministic sorted endpoint locks prevent
+cross-location deadlocks. The final fresh PostgreSQL suite passed 103 tests
+with one intentional SQLite-only concurrency skip; `compileall`, generated SQL
+comparison, migration downgrade/re-upgrade, historical-row backfill, downgrade
+guard, and Pylance checks passed. Commit/push this checkpoint, then start
+PH05-T001 suppliers and purchases. Do not enable unverified medicine ordering
+or payments.
 
-Then implement PH04-T004 stock transfers using the existing transfer schema:
-lock/authorize and post source/destination batch balances atomically,
-idempotently, with append-only movement audit. Do not treat header/item rows as
-a completed workflow. Suppliers,
+PH04-T003 is pushed as `9dc922d`: migration `20261218_04`, position
+create/list, per-product/location threshold override with product-level
+fallback, and pharmacy-locked reconciliation/listing for low, out-of-stock,
+near-expiry, and expired conditions. Fresh PostgreSQL full suite: 98 passed,
+one intentional SQLite-only concurrency skip. Migration downgrade/re-upgrade,
+`compileall`, and generated SQL artifact checks passed. Scheduled delivery,
+notifications, and Flutter shelf/alert screens remain unimplemented. Suppliers,
 purchases, POS, customer commerce, orders/delivery, reports, payments and
 remaining modules are not implemented. Do not enable unverified medicine
 ordering or payments.

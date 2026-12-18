@@ -44,6 +44,10 @@ threshold, and alert routes enforce tenant membership; reconciliation is
 transaction-locked and derives conditions from database balances. Alert
 delivery is manual, and no notification credentials or scheduler are
 configured. No real product, batch, or customer data has been loaded.
+Stock transfers authorize owner, pharmacist, or warehouse roles in-transaction,
+lock the idempotency key and endpoint locations in a deterministic order,
+exclude expired/reserved stock, and atomically update position balances with
+paired append-only movement rows.
 
 Use atomic, audited and idempotent stock/financial operations; exact monetary
 values; provider-verified webhook signatures; and explicit error responses.

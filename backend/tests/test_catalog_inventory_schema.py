@@ -180,7 +180,7 @@ def inventory_fixture():
             revision = connection.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-            assert revision == "20261218_04"
+            assert revision == "20261218_05"
             yield connection, _seed(connection)
         finally:
             transaction.rollback()
@@ -409,6 +409,46 @@ def test_inventory_checks_and_position_tenant_location_scope(inventory_fixture):
         update(balances)
         .where(balances.c.batch_id == data["batch"])
         .values(quantity_on_hand=-1, quantity_reserved=0),
+    )
+
+
+def test_batch_balances_are_unique_per_storage_position(inventory_fixture):
+    """يحفظ الرصيد المنقسم على الرفوف ويرفض تكرار موضع الدفعة نفسه."""
+    connection, data = inventory_fixture
+    second_shelf = uuid4()
+    connection.execute(
+        insert(positions).values(
+            id=second_shelf,
+            pharmacy_id=data["pharmacy"],
+            location_id=data["warehouse"],
+            code="A2",
+            description=None,
+            is_active=True,
+        )
+    )
+    second_balance = {
+        "id": uuid4(),
+        "pharmacy_id": data["pharmacy"],
+        "batch_id": data["batch"],
+        "location_id": data["warehouse"],
+        "storage_position_id": second_shelf,
+        "quantity_on_hand": 2,
+        "quantity_reserved": 0,
+        "updated_at": NOW,
+    }
+    connection.execute(insert(balances).values(**second_balance))
+    _integrity_error(
+        connection,
+        insert(balances).values(**{**second_balance, "id": uuid4()}),
+    )
+
+    unassigned = {**second_balance, "id": uuid4(), "storage_position_id": None}
+    connection.execute(insert(balances).values(**unassigned))
+    _integrity_error(
+        connection,
+        insert(balances).values(
+            **{**unassigned, "id": uuid4(), "quantity_on_hand": 1}
+        ),
     )
 
 

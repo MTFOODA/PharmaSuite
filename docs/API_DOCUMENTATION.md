@@ -49,7 +49,8 @@ Each membership contains `pharmacy_id`, `name_en`, nullable `name_ar`, and the
 caller's `role`. A reusable backend dependency can restrict endpoints to
 explicitly permitted staff roles, returning `403` for an active member with an
 insufficient role. Membership administration and business operations beyond
-the catalog, inventory, and alert APIs documented below remain unimplemented.
+the catalog, inventory, transfer, and alert APIs documented below remain
+unimplemented.
 Mutations keep authorization and changes in a transaction with appropriate
 locking and audit controls.
 
@@ -117,7 +118,43 @@ unit.
 Availability is calculated as `quantity_on_hand - quantity_reserved`, excludes
 expired and zero-available balances, and orders finite expiries earliest first.
 It is a read operation only; sale reservations, stock decrements, adjustments,
-and transfers are not implemented.
+and adjustments are not implemented.
+
+## Stock transfers
+
+Transfer routes require an active `owner`, `pharmacist`, or
+`warehouse_employee` membership. Authorization, balance updates, transfer
+records, and append-only movement entries run in the same PostgreSQL
+transaction.
+
+| Method and path | Behavior |
+| --- | --- |
+| `POST /v1/pharmacies/{pharmacy_id}/inventory/transfers` | Confirm a location or storage-position transfer. |
+| `GET /v1/pharmacies/{pharmacy_id}/inventory/transfers/{transfer_id}` | Read the authorized pharmacy's transfer and allocated batch/position lines. |
+
+The POST body contains `source_location_id`, `destination_location_id`, a
+nonempty `items` array (up to 100 requested lines), a UUID
+`idempotency_key`, and an optional `note` (up to 500 characters). Each item
+contains `product_id`, positive `quantity`, optional `batch_id`,
+`source_storage_position_id`, and `destination_storage_position_id`. Omit
+`batch_id` for automatic FEFO allocation. Source stock must be available
+(`quantity_on_hand - quantity_reserved`) and unexpired. A same-location shelf
+move requires two distinct active positions. Locations and positions must be
+active and belong to the authorized pharmacy.
+
+Confirmation moves source and destination balances atomically and immediately
+returns status `received`; there is no separately committed in-transit state.
+The response lists each batch allocation and both location/position endpoints.
+Each allocation writes paired negative/positive `transfer` ledger entries that
+reference its transfer line, preserving total stock. Repeating the same key,
+actor, and request replays the original response; a changed payload, actor, or
+key already used by another stock operation returns `409`. Insufficient,
+reserved-only, or expired stock returns `409`; inaccessible products,
+locations, batches, or positions return `404`.
+
+Transfer history does not expose purchase costs. Transfer create/detail APIs
+are backend-only; no Flutter confirmation, cancellation, draft, or offline
+workflow exists.
 
 ## Smart shelves and stock alerts
 
@@ -141,12 +178,11 @@ resolves conditions that no longer exist. Repeated and concurrent runs are
 safe.
 
 `alerts/reconcile` is currently a staff-triggered backend operation. No periodic
-scheduler, push notification delivery, shelf drag-and-drop UI, position
-reassignment, stock movement to another position, or alert restocking action
-has been configured.
+scheduler, push notification delivery, shelf drag-and-drop UI, quick position
+reassignment, or alert restocking action has been configured.
 
-Planned resources include remaining inventory adjustments/reservations/transfers,
-smart-shelf management and Flutter screens, suppliers/purchases, POS/sales/returns, carts/orders/delivery,
+Planned resources include remaining inventory adjustments/reservations, smart
+shelf management and Flutter screens, suppliers/purchases, POS/sales/returns, carts/orders/delivery,
 prescriptions, payments/webhooks, reports, staff, settings and notifications.
 Sensitive endpoints must verify
 Supabase access-token signature, issuer, audience, expiration and subject,

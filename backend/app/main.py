@@ -16,6 +16,7 @@ from app.pharmacies import router as pharmacies_router
 from app.profiles import router as profiles_router
 from app.security import authenticated_subject
 from app.shelves_alerts import router as shelves_alerts_router
+from app.transfers import router as transfers_router
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="GreenCare API", version="0.1.0")
@@ -24,6 +25,7 @@ app.include_router(profiles_router)
 app.include_router(catalog_router)
 app.include_router(inventory_router)
 app.include_router(shelves_alerts_router)
+app.include_router(transfers_router)
 
 
 class HealthStatus(BaseModel):

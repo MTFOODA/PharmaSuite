@@ -355,4 +355,77 @@ CREATE INDEX ix_product_location_threshold_location ON product_location_threshol
 
 UPDATE alembic_version SET version_num='20261218_04' WHERE alembic_version.version_num = '20261218_03';
 
+-- Running upgrade 20261218_04 -> 20261218_05
+
+ALTER TABLE inventory_balances DROP CONSTRAINT uq_inventory_balance_batch_location;
+
+ALTER TABLE inventory_balances ADD CONSTRAINT uq_inventory_balance_batch_location_position UNIQUE NULLS NOT DISTINCT (pharmacy_id, batch_id, location_id, storage_position_id);
+
+ALTER TABLE stock_transfers DROP CONSTRAINT ck_stock_transfer_distinct_locations;
+
+ALTER TABLE stock_transfers ADD COLUMN note VARCHAR(500);
+
+ALTER TABLE stock_transfers ADD COLUMN request_hash VARCHAR(64);
+
+ALTER TABLE stock_transfers ADD CONSTRAINT uq_stock_transfers_transfer_context UNIQUE (id, pharmacy_id, source_location_id, destination_location_id);
+
+ALTER TABLE stock_transfer_items ADD COLUMN line_number INTEGER;
+
+ALTER TABLE stock_transfer_items ADD COLUMN source_location_id UUID;
+
+ALTER TABLE stock_transfer_items ADD COLUMN destination_location_id UUID;
+
+ALTER TABLE stock_transfer_items ADD COLUMN source_storage_position_id UUID;
+
+ALTER TABLE stock_transfer_items ADD COLUMN destination_storage_position_id UUID;
+
+WITH numbered AS (
+                SELECT transfer_id, pharmacy_id, batch_id,
+                       row_number() OVER (
+                           PARTITION BY transfer_id ORDER BY batch_id
+                       ) - 1 AS line_number
+                FROM stock_transfer_items
+            )
+            UPDATE stock_transfer_items AS item
+            SET line_number = numbered.line_number,
+                source_location_id = transfer.source_location_id,
+                destination_location_id = transfer.destination_location_id
+            FROM numbered
+            JOIN stock_transfers AS transfer
+              ON transfer.id = numbered.transfer_id
+             AND transfer.pharmacy_id = numbered.pharmacy_id
+            WHERE item.transfer_id = numbered.transfer_id
+              AND item.batch_id = numbered.batch_id;
+
+ALTER TABLE stock_transfer_items ALTER COLUMN line_number SET NOT NULL;
+
+ALTER TABLE stock_transfer_items ALTER COLUMN source_location_id SET NOT NULL;
+
+ALTER TABLE stock_transfer_items ALTER COLUMN destination_location_id SET NOT NULL;
+
+ALTER TABLE stock_transfer_items DROP CONSTRAINT stock_transfer_items_pkey;
+
+ALTER TABLE stock_transfer_items ADD CONSTRAINT stock_transfer_items_pkey PRIMARY KEY (transfer_id, line_number);
+
+ALTER TABLE stock_transfer_items DROP CONSTRAINT fk_stock_transfer_items_transfer_same_tenant;
+
+ALTER TABLE stock_transfer_items ADD CONSTRAINT fk_stock_transfer_items_transfer_context FOREIGN KEY(transfer_id, pharmacy_id, source_location_id, destination_location_id) REFERENCES stock_transfers (id, pharmacy_id, source_location_id, destination_location_id) ON DELETE CASCADE;
+
+ALTER TABLE stock_transfer_items ADD CONSTRAINT fk_stock_transfer_items_source_position FOREIGN KEY(source_storage_position_id, pharmacy_id, source_location_id) REFERENCES storage_positions (id, pharmacy_id, location_id) ON DELETE RESTRICT;
+
+ALTER TABLE stock_transfer_items ADD CONSTRAINT fk_stock_transfer_items_destination_position FOREIGN KEY(destination_storage_position_id, pharmacy_id, destination_location_id) REFERENCES storage_positions (id, pharmacy_id, location_id) ON DELETE RESTRICT;
+
+ALTER TABLE stock_transfer_items ADD CONSTRAINT ck_stock_transfer_item_line_number_nonnegative CHECK (line_number >= 0);
+
+ALTER TABLE stock_transfer_items ADD CONSTRAINT ck_stock_transfer_item_position_move_distinct CHECK (
+        source_location_id <> destination_location_id
+        OR (
+            source_storage_position_id IS NOT NULL
+            AND destination_storage_position_id IS NOT NULL
+            AND source_storage_position_id <> destination_storage_position_id
+        )
+        );
+
+UPDATE alembic_version SET version_num='20261218_05' WHERE alembic_version.version_num = '20261218_04';
+
 COMMIT;

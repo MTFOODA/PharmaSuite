@@ -59,3 +59,10 @@
   upgrade/downgrade/re-upgrade, generated SQL, and Python compilation passed.
   Alert reconciliation is currently manual; scheduler, notification delivery
   and Flutter shelf/alert screens remain unimplemented.
+- Added `20261218_05` and backend stock-transfer confirmation between locations
+  or shelf positions, with manual batch or FEFO allocation, reserved/expired
+  stock exclusion, idempotent retries, atomic paired movements, source/destination
+  audit and rollback protection. The fresh PostgreSQL 17 backend suite passed
+  103 tests with one intentional SQLite-only concurrency skip. Upgrade and
+  downgrade/re-upgrade passed on an empty disposable database; existing transfer
+  history backfill was verified. Flutter transfer UI remains unimplemented.

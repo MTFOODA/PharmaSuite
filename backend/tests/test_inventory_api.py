@@ -6,8 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from threading import Barrier
-from threading import Barrier
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from alembic.config import Config
@@ -26,6 +25,7 @@ from sqlalchemy import (
     Uuid,
     create_engine,
     event,
+    func,
     insert,
     select,
     text,
@@ -157,6 +157,34 @@ movements = Table(
     Column("reference", String(120)),
     Column("created_at", DateTime(timezone=True), nullable=False),
 )
+stock_transfers = Table(
+    "stock_transfers",
+    metadata,
+    Column("id", Uuid(), primary_key=True),
+    Column("pharmacy_id", Uuid(), nullable=False),
+    Column("source_location_id", Uuid(), nullable=False),
+    Column("destination_location_id", Uuid(), nullable=False),
+    Column("status", String(20), nullable=False),
+    Column("idempotency_key", Uuid(), nullable=False),
+    Column("created_by", Uuid(), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("received_at", DateTime(timezone=True)),
+    Column("note", String(500)),
+    Column("request_hash", String(64)),
+)
+stock_transfer_items = Table(
+    "stock_transfer_items",
+    metadata,
+    Column("pharmacy_id", Uuid(), nullable=False),
+    Column("transfer_id", Uuid(), primary_key=True),
+    Column("line_number", Integer(), primary_key=True),
+    Column("batch_id", Uuid(), nullable=False),
+    Column("source_location_id", Uuid(), nullable=False),
+    Column("destination_location_id", Uuid(), nullable=False),
+    Column("source_storage_position_id", Uuid()),
+    Column("destination_storage_position_id", Uuid()),
+    Column("quantity", Integer(), nullable=False),
+)
 
 
 @pytest.fixture
@@ -178,7 +206,8 @@ def inventory_api_state(monkeypatch):
     pharmacy, other_pharmacy = uuid4(), uuid4()
     product, other_product = uuid4(), uuid4()
     location, other_location = uuid4(), uuid4()
-    position = uuid4()
+    store_location = uuid4()
+    position, second_position, destination_position = uuid4(), uuid4(), uuid4()
     now = date.today()
     created_at = datetime.now(timezone.utc)
     with engine.begin() as connection:
@@ -187,7 +216,7 @@ def inventory_api_state(monkeypatch):
         revision = connection.execute(
             text("SELECT version_num FROM alembic_version")
         ).scalar_one()
-        assert revision == head == "20261218_04"
+        assert revision == head == "20261218_05"
         connection.execute(
             insert(profiles),
             [{"id": user} for user in (owner, warehouse_user, cashier, other_owner)],
@@ -248,16 +277,17 @@ def inventory_api_state(monkeypatch):
                     updated_at=created_at,
                 )
             )
-        for location_id, pharmacy_id, name in (
-            (location, pharmacy, "Main"),
-            (other_location, other_pharmacy, "Other"),
+        for location_id, pharmacy_id, name, location_type in (
+            (location, pharmacy, "Main", "warehouse"),
+            (store_location, pharmacy, "Retail", "store"),
+            (other_location, other_pharmacy, "Other", "warehouse"),
         ):
             connection.execute(
                 insert(locations).values(
                     id=location_id,
                     pharmacy_id=pharmacy_id,
                     name=name,
-                    location_type="warehouse",
+                    location_type=location_type,
                     is_active=True,
                     created_at=created_at,
                 )
@@ -272,6 +302,20 @@ def inventory_api_state(monkeypatch):
                 is_active=True,
             )
         )
+        for position_id, location_id, code in (
+            (second_position, location, "A-2"),
+            (destination_position, store_location, "S-1"),
+        ):
+            connection.execute(
+                insert(positions).values(
+                    id=position_id,
+                    pharmacy_id=pharmacy,
+                    location_id=location_id,
+                    code=code,
+                    description=None,
+                    is_active=True,
+                )
+            )
 
     monkeypatch.setattr(database, "get_engine", lambda: engine)
     subject = {"id": owner}
@@ -288,8 +332,11 @@ def inventory_api_state(monkeypatch):
                 "product": product,
                 "other_product": other_product,
                 "location": location,
+                "store_location": store_location,
                 "other_location": other_location,
                 "position": position,
+                "second_position": second_position,
+                "destination_position": destination_position,
                 "created_at": created_at,
                 "today": now,
             }
@@ -536,7 +583,7 @@ def test_shelves_thresholds_and_alert_reconciliation_are_tenant_scoped(
     )
     assert {
         row["code"] for row in client.get(positions_url).json()
-    } == {"A-1", "B-2"}
+    } == {"A-1", "A-2", "B-2"}
     assert client.post(
         position_url,
         json={"location_id": str(data["location"]), "code": "B-2"},
@@ -615,16 +662,17 @@ def test_shelves_thresholds_and_alert_reconciliation_are_tenant_scoped(
     with ThreadPoolExecutor(max_workers=2) as pool:
         responses = list(pool.map(lambda _: reconcile(), range(2)))
     assert [response.status_code for response in responses] == [200, 200]
-    assert sorted(response.json()["created"] for response in responses) == [0, 3]
-    assert all(response.json()["active"] == 3 for response in responses)
+    assert sorted(response.json()["created"] for response in responses) == [0, 4]
+    assert all(response.json()["active"] == 4 for response in responses)
     repeated = client.post(reconcile_url)
-    assert repeated.json() == {"created": 0, "resolved": 0, "active": 3}
+    assert repeated.json() == {"created": 0, "resolved": 0, "active": 4}
     current = client.get(f"/v1/pharmacies/{pharmacy_id}/alerts")
     assert current.status_code == 200
     assert {row["alert_type"] for row in current.json()} == {
         "low_stock",
         "near_expiry",
         "expired",
+        "out_of_stock",
     }
 
     with engine.begin() as connection:
@@ -644,10 +692,376 @@ def test_shelves_thresholds_and_alert_reconciliation_are_tenant_scoped(
             .values(quantity_on_hand=0)
         )
     resolved = client.post(reconcile_url)
-    assert resolved.json() == {"created": 0, "resolved": 3, "active": 0}
-    assert client.get(f"/v1/pharmacies/{pharmacy_id}/alerts").json() == []
+    assert resolved.json() == {"created": 0, "resolved": 3, "active": 1}
+    assert {
+        row["alert_type"]
+        for row in client.get(f"/v1/pharmacies/{pharmacy_id}/alerts").json()
+    } == {"out_of_stock"}
     assert len(
         client.get(
             f"/v1/pharmacies/{pharmacy_id}/alerts", params={"active_only": "false"}
         ).json()
-    ) == 3
+    ) == 4
+
+
+def _transfer_payload(data, **overrides):
+    """أعد طلب تحويل اصطناعياً صالحاً بمفتاح فريد."""
+    result = {
+        "source_location_id": str(data["location"]),
+        "destination_location_id": str(data["store_location"]),
+        "items": [
+            {
+                "product_id": str(data["product"]),
+                "quantity": 1,
+                "destination_storage_position_id": str(
+                    data["destination_position"]
+                ),
+            }
+        ],
+        "idempotency_key": str(uuid4()),
+        "note": "Fictional stock movement",
+    }
+    result.update(overrides)
+    return result
+
+
+def _receive_transfer_batch(client, data, lot, quantity, expires_on):
+    """أدخل دفعة اختبارية إلى رف المصدر عبر واجهة الاستلام الفعلية."""
+    payload = _receipt_payload(
+        data,
+        lot_number=lot,
+        quantity=quantity,
+        expires_on=expires_on.isoformat() if expires_on else None,
+        idempotency_key=str(uuid4()),
+    )
+    response = client.post(
+        f"/v1/pharmacies/{data['pharmacy']}/inventory/receipts",
+        json=payload,
+    )
+    assert response.status_code == 201
+    return UUID(response.json()["batch_id"])
+
+
+def test_transfer_posts_fefo_stock_atomically_and_replays(inventory_api_state):
+    """ينقل FEFO عبر موقعين ويحفظ الكمية والتدقيق وإعادة الطلب."""
+    client, engine, subject, data = inventory_api_state
+    subject["id"] = data["warehouse_user"]
+    today = data["today"]
+    near_batch = _receive_transfer_batch(
+        client, data, "TRANSFER-NEAR", 3, today + timedelta(days=4)
+    )
+    far_batch = _receive_transfer_batch(
+        client, data, "TRANSFER-FAR", 6, today + timedelta(days=20)
+    )
+    url = f"/v1/pharmacies/{data['pharmacy']}/inventory/transfers"
+    payload = _transfer_payload(
+        data,
+        items=[
+            {
+                "product_id": str(data["product"]),
+                "quantity": 7,
+                "destination_storage_position_id": str(
+                    data["destination_position"]
+                ),
+            }
+        ],
+    )
+    response = client.post(url, json=payload)
+    assert response.status_code == 201
+    result = response.json()
+    assert result["status"] == "received"
+    assert result["replayed"] is False
+    assert result["note"] == payload["note"]
+    assert [row["batch_id"] for row in result["items"]] == [
+        str(near_batch),
+        str(far_batch),
+    ]
+    assert [row["quantity"] for row in result["items"]] == [3, 4]
+    assert all(
+        row["source_storage_position_id"] == str(data["position"])
+        for row in result["items"]
+    )
+    replay = client.post(url, json=payload)
+    assert replay.status_code == 201
+    assert replay.json()["replayed"] is True
+    assert replay.json()["transfer_id"] == result["transfer_id"]
+    assert (
+        client.post(url, json={**payload, "note": "Different transfer"}).status_code
+        == 409
+    )
+    detail = client.get(f"{url}/{result['transfer_id']}")
+    assert detail.status_code == 200
+    assert detail.json()["items"] == result["items"]
+
+    with engine.connect() as connection:
+        source_and_destination = connection.execute(
+            select(
+                balances.c.location_id,
+                func.sum(balances.c.quantity_on_hand).label("on_hand"),
+            )
+            .where(
+                balances.c.pharmacy_id == data["pharmacy"],
+                balances.c.batch_id.in_([near_batch, far_batch]),
+            )
+            .group_by(balances.c.location_id)
+        ).mappings().all()
+        assert {
+            row["location_id"]: row["on_hand"] for row in source_and_destination
+        } == {
+            data["location"]: 2,
+            data["store_location"]: 7,
+        }
+        movement_rows = connection.execute(
+            select(movements.c.quantity_delta).where(
+                movements.c.pharmacy_id == data["pharmacy"],
+                movements.c.idempotency_key == payload["idempotency_key"],
+            )
+        ).scalars().all()
+        assert sorted(movement_rows) == [-4, -3, 3, 4]
+        assert sum(movement_rows) == 0
+        assert connection.execute(
+            select(func.count()).select_from(stock_transfers).where(
+                stock_transfers.c.idempotency_key == payload["idempotency_key"]
+            )
+        ).scalar_one() == 1
+
+
+def test_transfer_between_positions_preserves_total_stock(inventory_api_state):
+    """ينقل جزءاً من دفعة بين رفّين في الموقع نفسه دون تغيير الإجمالي."""
+    client, engine, _, data = inventory_api_state
+    batch = _receive_transfer_batch(
+        client,
+        data,
+        "POSITION-TRANSFER",
+        5,
+        data["today"] + timedelta(days=30),
+    )
+    url = f"/v1/pharmacies/{data['pharmacy']}/inventory/transfers"
+    payload = _transfer_payload(
+        data,
+        destination_location_id=str(data["location"]),
+        items=[
+            {
+                "product_id": str(data["product"]),
+                "batch_id": str(batch),
+                "quantity": 3,
+                "source_storage_position_id": str(data["position"]),
+                "destination_storage_position_id": str(data["second_position"]),
+            }
+        ],
+    )
+    response = client.post(url, json=payload)
+    assert response.status_code == 201
+    line = response.json()["items"][0]
+    assert line["source_storage_position_id"] == str(data["position"])
+    assert line["destination_storage_position_id"] == str(data["second_position"])
+    with engine.connect() as connection:
+        stock = connection.execute(
+            select(
+                balances.c.storage_position_id,
+                balances.c.quantity_on_hand,
+            ).where(
+                balances.c.pharmacy_id == data["pharmacy"],
+                balances.c.batch_id == batch,
+                balances.c.location_id == data["location"],
+            )
+        ).all()
+    assert {(row.storage_position_id, row.quantity_on_hand) for row in stock} == {
+        (data["position"], 2),
+        (data["second_position"], 3),
+    }
+    assert sum(row.quantity_on_hand for row in stock) == 5
+
+
+def test_concurrent_transfers_cannot_oversell_and_rollback_is_atomic(
+    inventory_api_state,
+):
+    """يسلسل النقل المتزامن ويعيد كل الجداول عند فشل تسجيل الحركة."""
+    client, engine, _, data = inventory_api_state
+    batch = _receive_transfer_batch(
+        client,
+        data,
+        "CONCURRENT-TRANSFER",
+        5,
+        data["today"] + timedelta(days=30),
+    )
+    url = f"/v1/pharmacies/{data['pharmacy']}/inventory/transfers"
+    payloads = [
+        _transfer_payload(
+            data,
+            items=[
+                {
+                    "product_id": str(data["product"]),
+                    "batch_id": str(batch),
+                    "quantity": 4,
+                    "destination_storage_position_id": str(
+                        data["destination_position"]
+                    ),
+                }
+            ],
+        )
+        for _ in range(2)
+    ]
+    barrier = Barrier(2)
+
+    def submit(payload):
+        barrier.wait(timeout=10)
+        return client.post(url, json=payload)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(submit, payloads))
+    assert sorted(response.status_code for response in responses) == [201, 409]
+    with engine.connect() as connection:
+        source_quantity = connection.execute(
+            select(balances.c.quantity_on_hand).where(
+                balances.c.pharmacy_id == data["pharmacy"],
+                balances.c.batch_id == batch,
+                balances.c.location_id == data["location"],
+            )
+        ).scalar_one()
+        destination_quantity = connection.execute(
+            select(func.sum(balances.c.quantity_on_hand)).where(
+                balances.c.pharmacy_id == data["pharmacy"],
+                balances.c.batch_id == batch,
+                balances.c.location_id == data["store_location"],
+            )
+        ).scalar_one()
+        assert source_quantity + destination_quantity == 5
+        assert destination_quantity == 4
+
+    failing_payload = _transfer_payload(
+        data,
+        items=[
+            {
+                "product_id": str(data["product"]),
+                "batch_id": str(batch),
+                "quantity": 1,
+                "destination_storage_position_id": str(
+                    data["destination_position"]
+                ),
+            }
+        ],
+    )
+
+    def fail_transfer_movement(*args: object) -> None:
+        statement = args[2]
+        if isinstance(statement, str) and statement.lstrip().upper().startswith(
+            "INSERT INTO STOCK_MOVEMENTS"
+        ):
+            raise SQLAlchemyError("injected transfer ledger failure")
+
+    event.listen(engine, "before_cursor_execute", fail_transfer_movement)
+    try:
+        failed = client.post(url, json=failing_payload)
+    finally:
+        event.remove(engine, "before_cursor_execute", fail_transfer_movement)
+    assert failed.status_code == 503
+    with engine.connect() as connection:
+        assert connection.execute(
+            select(stock_transfers.c.id).where(
+                stock_transfers.c.idempotency_key
+                == failing_payload["idempotency_key"]
+            )
+        ).first() is None
+        assert connection.execute(
+            select(func.sum(balances.c.quantity_on_hand)).where(
+                balances.c.pharmacy_id == data["pharmacy"],
+                balances.c.batch_id == batch,
+            )
+        ).scalar_one() == 5
+
+
+def test_transfer_rejects_unauthorized_invalid_and_insufficient_stock(
+    inventory_api_state,
+):
+    """يرفض الأدوار والمراجع غير المخولة والنقل إلى رف غير صالح."""
+    client, engine, subject, data = inventory_api_state
+    batch = _receive_transfer_batch(
+        client,
+        data,
+        "REJECTED-TRANSFER",
+        2,
+        data["today"] + timedelta(days=30),
+    )
+    url = f"/v1/pharmacies/{data['pharmacy']}/inventory/transfers"
+    payload = _transfer_payload(
+        data,
+        items=[
+            {
+                "product_id": str(data["product"]),
+                "batch_id": str(batch),
+                "quantity": 1,
+                "destination_storage_position_id": str(
+                    data["destination_position"]
+                ),
+            }
+        ],
+    )
+    subject["id"] = data["cashier"]
+    assert client.post(url, json=payload).status_code == 403
+    subject["id"] = data["owner"]
+    assert client.post(
+        url,
+        json={**payload, "source_location_id": str(data["other_location"])},
+    ).status_code == 404
+    assert client.post(
+        url,
+        json={
+            **payload,
+            "items": [
+                {**payload["items"][0], "product_id": str(data["other_product"])}
+            ],
+        },
+    ).status_code == 404
+    assert client.post(
+        url,
+        json={
+            **payload,
+            "items": [
+                {
+                    **payload["items"][0],
+                    "destination_storage_position_id": str(data["position"]),
+                }
+            ],
+        },
+    ).status_code == 404
+    same_position = {
+        **payload,
+        "idempotency_key": str(uuid4()),
+        "destination_location_id": str(data["location"]),
+        "items": [
+            {
+                **payload["items"][0],
+                "source_storage_position_id": str(data["position"]),
+                "destination_storage_position_id": str(data["position"]),
+            }
+        ],
+    }
+    assert client.post(url, json=same_position).status_code == 422
+    insufficient = {
+        **payload,
+        "idempotency_key": str(uuid4()),
+        "items": [{**payload["items"][0], "quantity": 3}],
+    }
+    assert client.post(url, json=insufficient).status_code == 409
+    with engine.begin() as connection:
+        connection.execute(
+            update(balances)
+            .where(balances.c.batch_id == batch)
+            .values(quantity_reserved=2)
+        )
+    reserved = {**payload, "idempotency_key": str(uuid4())}
+    assert client.post(url, json=reserved).status_code == 409
+    with engine.begin() as connection:
+        connection.execute(
+            update(balances)
+            .where(balances.c.batch_id == batch)
+            .values(quantity_reserved=0)
+        )
+        connection.execute(
+            update(batches)
+            .where(batches.c.id == batch)
+            .values(expires_on=data["today"] - timedelta(days=1))
+        )
+    expired = {**payload, "idempotency_key": str(uuid4())}
+    assert client.post(url, json=expired).status_code == 409

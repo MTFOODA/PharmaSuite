@@ -5,9 +5,11 @@
   and owner/pharmacist-protected category, custom-product, listing, barcode,
   verified local-reference catalog APIs, transactional batch receiving,
   read-only FEFO availability, storage-position listing/creation, per-location
-  stock thresholds, and manual low/out/expiry alert reconciliation. Flutter
+  stock thresholds, manual low/out/expiry alert reconciliation, and atomic
+  location/position transfers. Flutter
   sign-in, profile editing, membership administration, inventory
-  adjustments/reservations/transfers, scheduled alert delivery, and remaining
+  adjustments/reservations, scheduled alert delivery, transfer UI/cancellation,
+  and remaining
   business modules do not exist. Those remaining stock and financial mutations
   require implementation and tests.
 - JWT verification has been tested with generated keys, not a real user token.

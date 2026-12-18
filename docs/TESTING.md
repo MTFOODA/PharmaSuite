@@ -87,6 +87,20 @@ passed. Migration downgrade/re-upgrade had also passed before the full suite.
 The disposable database contains only fictional test records and must be
 discarded after use.
 
+The transfer checkpoint added migration `20261218_05` and was verified on a
+newly migrated disposable PostgreSQL 17 database. The complete backend suite
+passed **103 tests with 1 intentional SQLite-only concurrency skip**; Python
+`compileall` and the generated SQL artifact test passed. Focused transfer tests
+cover FEFO allocation across batches, exact total-stock preservation,
+same-location position moves, idempotent replay/mismatch, concurrent attempts
+against the available balance, transaction rollback on movement failure,
+insufficient/reserved/expired stock, and tenant/role/position denial.
+Migration upgrade, downgrade to `20261218_04`, and re-upgrade passed on an
+empty disposable database. A pre-existing transfer row was backfilled with
+source/destination locations and a line number. Downgrade is intentionally
+refused once transfer history or split position balances exist. Discard all
+transfer test databases after use.
+
 `.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
 suite on GitHub Actions with fictional service credentials and read-only
 repository permissions. Its YAML structure was parsed and checked locally.
