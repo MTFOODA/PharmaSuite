@@ -12,11 +12,13 @@ class DemoDashboardPage extends StatefulWidget {
   const DemoDashboardPage({
     required this.session,
     required this.inventoryRepository,
+    this.operationsAvailable = false,
     super.key,
   });
 
   final DevSession session;
   final InventoryRepository inventoryRepository;
+  final bool operationsAvailable;
 
   @override
   State<DemoDashboardPage> createState() => _DemoDashboardPageState();
@@ -82,13 +84,38 @@ class _DemoDashboardPageState extends State<DemoDashboardPage> {
                         return ListView(
                           padding: const EdgeInsets.all(20),
                           children: [
-                            Text(
-                              strings.dashboardTitle,
-                              style: Theme.of(context).textTheme.headlineMedium
-                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              runSpacing: 12,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      strings.dashboardTitle,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(strings.dashboardSubtitle),
+                                  ],
+                                ),
+                                if (widget.operationsAvailable)
+                                  FilledButton.icon(
+                                    onPressed: () => context.go(
+                                      '/pos',
+                                      extra: widget.session,
+                                    ),
+                                    icon: const Icon(Icons.add),
+                                    label: Text(strings.newSale),
+                                  ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
-                            Text(strings.dashboardSubtitle),
                             const SizedBox(height: 20),
                             Container(
                               padding: const EdgeInsets.all(24),
@@ -202,6 +229,15 @@ class _DemoDashboardPageState extends State<DemoDashboardPage> {
                                   title: strings.dashboardRecentOrders,
                                   message: strings.dashboardUnavailable,
                                   icon: Icons.shopping_bag_outlined,
+                                  action: widget.operationsAvailable
+                                      ? TextButton(
+                                          onPressed: () => context.go(
+                                            '/orders',
+                                            extra: widget.session,
+                                          ),
+                                          child: Text(strings.ordersTitle),
+                                        )
+                                      : null,
                                 ),
                                 _DashboardPanel(
                                   width: panelWidth,

@@ -4,6 +4,26 @@
 
 ### UI-REBUILD-001 — 2026-12-19, in progress
 
+- From `6a5a0a0`, added preview-only POS and Orders routes, five-item mobile
+  navigation and dashboard links. POS searches isolated inventory and holds a
+  quantity-limited in-memory basket while navigating; exit disposes it. Orders
+  use anonymous fictional examples with status filtering and a detail dialog.
+  Purchases, payments, receipts, clinical approvals and order processing remain
+  unavailable; no hosted data or Supabase policies were modified. RTL labels
+  and narrow-screen navigation have focused widget coverage.
+- `flutter gen-l10n`, `flutter analyze` and 36 tests passed; two opt-in live
+  tests skipped. A running Web preview showed both screens on desktop; its POS
+  column-width issue was subsequently fixed and verified by a widget layout
+  assertion, not a second browser capture. Browser mobile capture remains
+  unreliable. Reference typography, illustration, dashboard charts, POS
+  scanner/payment interfaces and order workflows remain unfinished. The
+  17-screen checklist in `FIGMA_DESIGN_AUDIT.md` explicitly tracks partial
+  implementation; no screen is claimed visually complete.
+- Next: finish dashboard visual composition and meaningful unavailable-data
+  states, then complete POS/Orders presentation and reconstruct Inventory in
+  the owner's sequence. Continue remaining management and customer screens;
+  preserve live public catalog and avoid simulated production transactions.
+
 - The owner stopped exhaustive auditing and requested immediate reconstruction.
   Added shared theme tokens, adaptive management navigation and preview-only
   language, dark-mode and experience controls. Management preview now opens

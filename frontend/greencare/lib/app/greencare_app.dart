@@ -12,6 +12,7 @@ import '../features/dev_sessions/domain/dev_session.dart';
 import '../features/dev_sessions/presentation/dev_sessions_cubit.dart';
 import '../features/dev_sessions/presentation/dev_sessions_page.dart';
 import '../features/demo/presentation/demo_dashboard_page.dart';
+import '../features/demo/presentation/demo_operations_page.dart';
 import '../features/inventory/data/inventory_repository.dart';
 import '../features/inventory/presentation/inventory_page.dart';
 import '../features/suppliers/data/supplier_repository.dart';
@@ -38,6 +39,7 @@ class GreenCareApp extends StatefulWidget {
     this.onSwitchExperience,
     this.onToggleLanguage,
     this.onToggleTheme,
+    this.demoBasket,
   });
 
   final Locale? locale;
@@ -53,6 +55,7 @@ class GreenCareApp extends StatefulWidget {
   final VoidCallback? onSwitchExperience;
   final ValueChanged<Locale>? onToggleLanguage;
   final VoidCallback? onToggleTheme;
+  final DemoBasketCubit? demoBasket;
 
   @override
   State<GreenCareApp> createState() => _GreenCareAppState();
@@ -113,11 +116,46 @@ class _GreenCareAppState extends State<GreenCareApp> {
                 DemoDashboardPage(
                   session: session,
                   inventoryRepository: inventoryRepository,
+                  operationsAvailable: widget.demoBasket != null,
                 ),
               );
             },
           ),
         );
+        if (widget.demoBasket != null) {
+          routes.addAll([
+            GoRoute(
+              path: '/pos',
+              builder: (context, state) {
+                final session = state.extra;
+                if (session is! DevSession) {
+                  return const _AuthenticationDeferredPage();
+                }
+                return _withPreviewBanner(
+                  context,
+                  DemoPosPage(
+                    session: session,
+                    repository: inventoryRepository,
+                    basket: widget.demoBasket!,
+                  ),
+                );
+              },
+            ),
+            GoRoute(
+              path: '/orders',
+              builder: (context, state) {
+                final session = state.extra;
+                if (session is! DevSession) {
+                  return const _AuthenticationDeferredPage();
+                }
+                return _withPreviewBanner(
+                  context,
+                  DemoOrdersPage(session: session),
+                );
+              },
+            ),
+          ]);
+        }
       }
       routes
         ..add(

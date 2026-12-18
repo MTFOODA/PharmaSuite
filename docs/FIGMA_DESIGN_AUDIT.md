@@ -41,8 +41,8 @@ responsive columns do not establish parity.
 | Reference screen | Flutter route | Reference layout / material visual differences | Reference screenshots | Flutter screenshots | Responsive / status |
 | --- | --- | --- | --- | --- | --- |
 | Dashboard | `/dashboard` (demo) | Hero, four KPI cards and panels now exist; illustration, chart, detailed alerts/orders and reference typography remain missing. Values other than fictional inventory are explicitly unavailable. | Desktop/mobile captured; dimensions need review | Desktop inspected; mobile capture clipped | Partial; not visually verified |
-| Point of Sale | — | Product grid, scan/search, persistent sale basket and payment controls; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
-| Orders | — | Status filter, order cards, prescription-review panel and order dialog; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Point of Sale | `/pos` (demo) | Searchable fictional inventory, product cards and temporary basket; scanner, payment controls and receipts remain absent. | Desktop/mobile captured; dimensions need review | Desktop inspected before column-width correction | Partial; not visually verified |
+| Orders | `/orders` (demo) | Status filter, anonymous fictional orders, details dialog and prescription-review panel; processing unavailable. | Desktop/mobile captured; dimensions need review | Desktop inspected before breakpoint correction | Partial; not visually verified |
 | Inventory | `/inventory` (demo) | Reference location switch, organization/search and dense product rows differ from batch-oriented Flutter cards. | Desktop/mobile captured; dimensions need review | Before captures; dimensions need review | Present, not visually verified |
 | Smart Shelves | — | Location switch, search and A1–C3 position grid; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
 | Product Catalog | `/catalog` (demo) | Reference global preview plus store listings; Flutter has local catalog only. | Desktop/mobile captured; dimensions need review | Before captures; dimensions need review | Present, not visually verified |
@@ -65,6 +65,33 @@ The rebuilt management shell provides existing destinations, preview theme and
 language controls, experience switching and a mobile More sheet. It does not
 yet match the full five-item prototype navigation; unfinished routes are not
 presented as working. Customer preview remains a public reference catalog.
+
+### Reconstruction checklist
+
+The columns correspond to the requested statuses. "Partial" means work exists
+but does **not** satisfy that status; "Preview" means isolated demonstration
+behavior, not an authorized production connection. None is claimed complete
+or visually verified until direct desktop/mobile comparison is finished.
+
+| Screen | Not started | UI implemented | Responsive implementation completed | Visually verified | Functionally connected |
+| --- | --- | --- | --- | --- | --- |
+| Dashboard | No | Partial | No | No | Preview inventory only |
+| Point of Sale | No | Partial | No | No | Preview basket only |
+| Orders | No | Partial | No | No | Preview examples only |
+| Inventory | No | Partial | No | No | Preview / injected repository |
+| Smart Shelves | Yes | No | No | No | No |
+| Product Catalog | No | Partial | No | No | Preview / injected repository |
+| Stock Alerts | Yes | No | No | No | No |
+| Suppliers | No | Partial | No | No | Preview / injected repository |
+| Reports | Yes | No | No | No | No |
+| Staff | Yes | No | No | No | No |
+| Settings | Yes | No | No | No | No |
+| Shop | Yes | No | No | No | No |
+| Categories | Yes | No | No | No | No |
+| Favorites | Yes | No | No | No | No |
+| Cart | Yes | No | No | No | No |
+| My Orders | Yes | No | No | No | No |
+| Profile | Yes | No | No | No | No |
 
 The management prototype exposed global search, notifications, experience
 switcher, order detail, POS receipts/returns and scanner, inventory scan,

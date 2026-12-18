@@ -4,6 +4,7 @@ import '../../../app/greencare_app.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/domain/global_catalog_repository.dart';
 import '../data/demo_repositories.dart';
+import 'demo_operations_page.dart';
 
 enum _PreviewRole { management, customer }
 
@@ -21,6 +22,7 @@ class DemoPreviewApp extends StatefulWidget {
 class _DemoPreviewAppState extends State<DemoPreviewApp> {
   _PreviewRole? _role;
   DemoRepositories? _repositories;
+  DemoBasketCubit? _basket;
   Locale? _locale;
   ThemeMode _themeMode = ThemeMode.system;
 
@@ -37,6 +39,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
         _role = _PreviewRole.customer;
       } else {
         _repositories ??= DemoRepositories();
+        _basket ??= DemoBasketCubit();
         _role = _PreviewRole.management;
       }
     });
@@ -58,10 +61,18 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
   }
 
   void _exitPreview() {
+    _basket?.close();
     setState(() {
       _role = null;
       _repositories = null;
+      _basket = null;
     });
+  }
+
+  @override
+  void dispose() {
+    _basket?.close();
+    super.dispose();
   }
 
   @override
@@ -75,6 +86,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
         supplierRepository: repositories.suppliers,
         catalogRepository: repositories.catalog,
         inventoryRepository: repositories.inventory,
+        demoBasket: _basket,
         previewSession: DemoRepositories.session,
         onExitPreview: _exitPreview,
         themeMode: _themeMode,
@@ -127,6 +139,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
                       FilledButton.icon(
                         onPressed: () => setState(() {
                           _repositories = DemoRepositories();
+                          _basket = DemoBasketCubit();
                           _role = _PreviewRole.management;
                         }),
                         icon: const Icon(Icons.local_pharmacy_outlined),

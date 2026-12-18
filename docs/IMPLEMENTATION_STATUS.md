@@ -2,6 +2,22 @@
 
 ## UI reconstruction priority — 2026-12-19
 
+**Latest progress, base `6a5a0a0`:** management preview now includes POS and
+Orders routes and the five-item mobile navigation. POS searches fictional
+inventory and maintains a quantity-limited local basket across navigation;
+orders provide anonymous examples, status filters and a detail dialog.
+Exiting preview discards the basket. No sales, payments, reservations, order
+processing or clinical approvals are performed. The dashboard links to these
+screens but is still incomplete. The customer preview remains public catalog
+only. See the 17-screen status checklist in `FIGMA_DESIGN_AUDIT.md`.
+
+Localization generation, analysis and 36 local tests passed; two opt-in live
+tests were skipped. Desktop browser inspection showed both new screens and
+revealed a column-width issue subsequently fixed and covered by a widget test.
+The corrected final layout and mobile visual parity have not been compared
+against the reference in a running browser. No platform builds or database
+changes were performed.
+
 **Task `UI-REBUILD-001`: IN_PROGRESS.** Following the owner's instruction to
 stop exhaustive auditing, initial presentation reconstruction adds shared
 theme tokens, a responsive management shell, preview theme/language/experience

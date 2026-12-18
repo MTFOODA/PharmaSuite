@@ -6,7 +6,7 @@ import '../l10n/app_localizations.dart';
 import 'greencare_theme.dart';
 import 'preview_controls.dart';
 
-enum ManagementSection { dashboard, suppliers, catalog, inventory }
+enum ManagementSection { dashboard, pos, orders, suppliers, catalog, inventory }
 
 /// يوفر تنقلاً متجاوباً بين الوحدات المتاحة دون عرض مسارات غير منفذة.
 class ManagementNavigation extends StatelessWidget {
@@ -34,6 +34,13 @@ class ManagementNavigation extends StatelessWidget {
           icon: Icons.dashboard_outlined,
           label: strings.dashboardTitle,
         ),
+      if (preview != null)
+        _ManagementItem(
+          section: ManagementSection.pos,
+          path: '/pos',
+          icon: Icons.point_of_sale_outlined,
+          label: strings.posShort,
+        ),
       if (session.role == 'owner' ||
           session.role == 'pharmacist' ||
           session.role == 'warehouse_employee')
@@ -42,6 +49,13 @@ class ManagementNavigation extends StatelessWidget {
           path: '/inventory',
           icon: Icons.inventory_2_outlined,
           label: strings.inventoryTitle,
+        ),
+      if (preview != null)
+        _ManagementItem(
+          section: ManagementSection.orders,
+          path: '/orders',
+          icon: Icons.shopping_bag_outlined,
+          label: strings.ordersTitle,
         ),
       if (session.role == 'owner' || session.role == 'pharmacist')
         _ManagementItem(
@@ -178,7 +192,9 @@ class ManagementNavigation extends StatelessWidget {
         .where(
           (item) =>
               item.section == ManagementSection.dashboard ||
-              item.section == ManagementSection.inventory,
+              item.section == ManagementSection.pos ||
+              item.section == ManagementSection.inventory ||
+              item.section == ManagementSection.orders,
         )
         .toList();
     final isMore = !primary.any((item) => item.section == section);
@@ -203,23 +219,25 @@ class ManagementNavigation extends StatelessWidget {
           context: context,
           showDragHandle: true,
           builder: (sheetContext) => SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  strings.allDestinations,
-                  style: Theme.of(sheetContext).textTheme.titleLarge,
-                ),
-                for (final item in items)
-                  ListTile(
-                    leading: Icon(item.icon),
-                    title: Text(item.label),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      navigate(item);
-                    },
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    strings.allDestinations,
+                    style: Theme.of(sheetContext).textTheme.titleLarge,
                   ),
-              ],
+                  for (final item in items)
+                    ListTile(
+                      leading: Icon(item.icon),
+                      title: Text(item.label),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        navigate(item);
+                      },
+                    ),
+                ],
+              ),
             ),
           ),
         );

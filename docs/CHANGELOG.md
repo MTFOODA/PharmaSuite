@@ -2,6 +2,11 @@
 
 ## 2026-12-19
 
+- UI-REBUILD-001: added isolated POS basket/search and fictional order
+  filtering/details, five-destination mobile navigation and dashboard links.
+  No payment, stock or clinical writes. Analyzer and 36 local tests passed;
+  two live tests skipped. Desktop inspection preceded a tested column fix;
+  mobile and final visual parity remain unverified.
 - UI-REBUILD-001: introduced shared theme tokens, responsive management
   navigation, preview theme/language/experience switching and a partial
   dashboard using isolated fictional inventory. No simulated sales or orders.

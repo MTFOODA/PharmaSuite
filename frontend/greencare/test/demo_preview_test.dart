@@ -6,6 +6,103 @@ import 'package:greencare/features/demo/data/demo_repositories.dart';
 import 'package:greencare/features/demo/presentation/demo_preview_app.dart';
 
 void main() {
+  testWidgets('POS basket is limited, survives navigation and resets on exit', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1500, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DemoPreviewApp(locale: Locale('en')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy management'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New sale'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fictional sample item'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Sale basket')).dx,
+      greaterThan(tester.getTopLeft(find.text('Fictional sample item')).dx),
+    );
+    await tester.enterText(find.byType(TextField), 'no match');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('No fictional products match your search.'),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(TextField), 'sample');
+    await tester.pumpAndSettle();
+    expect(find.text('Fictional sample item'), findsOneWidget);
+    expect(
+      find.text('Payment and receipts are unavailable in preview'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Add to basket'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 7; i++) {
+      await tester.tap(find.byTooltip('Add one'));
+      await tester.pump();
+    }
+    expect(
+      tester
+          .widget<IconButton>(
+            find.byWidgetPredicate(
+              (widget) => widget is IconButton && widget.tooltip == 'Add one',
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.text('Orders').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('POS').first);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove one'), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.byWidgetPredicate(
+              (widget) => widget is IconButton && widget.tooltip == 'Add one',
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.byKey(const ValueKey('exit-preview')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy management'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New sale'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your basket is empty.'), findsOneWidget);
+  });
+
+  testWidgets('orders can be filtered and opened without processing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DemoPreviewApp(locale: Locale('en')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy management'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Orders'));
+    await tester.pumpAndSettle();
+    expect(find.text('Example order A'), findsOneWidget);
+    expect(find.text('Example order B'), findsOneWidget);
+    await tester.tap(find.text('All').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Preparing').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Example order A'), findsNothing);
+    await tester.tap(find.text('Example order B'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Order processing is unavailable in preview.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('management preview is isolated and discarded on exit', (
     tester,
   ) async {
@@ -25,6 +122,7 @@ void main() {
     expect(find.text('8'), findsOneWidget);
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Suppliers').last);
     await tester.tap(find.text('Suppliers').last);
     await tester.pumpAndSettle();
     expect(find.text('Fictional supplier'), findsOneWidget);
@@ -60,6 +158,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Suppliers').last);
     await tester.tap(find.text('Suppliers').last);
     await tester.pumpAndSettle();
     expect(find.text('Temporary supplier'), findsNothing);
@@ -136,6 +235,12 @@ void main() {
     await tester.tap(entry);
     await tester.pumpAndSettle();
     expect(find.textContaining('بيانات الإدارة خيالية ومؤقتة'), findsOneWidget);
+    await tester.tap(find.text('البيع'));
+    await tester.pumpAndSettle();
+    expect(find.text('نقطة البيع'), findsWidgets);
+    await tester.tap(find.text('الطلبات'));
+    await tester.pumpAndSettle();
+    expect(find.text('طلب تجريبي أ'), findsOneWidget);
   });
 
   test('demo repository rejects financial writes', () async {
