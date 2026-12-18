@@ -5,6 +5,8 @@
 - Current phase: PH05 pharmacy operations.
 - Last completed task: PH04-T004 stock transfers.
 - Current active task: PH05-T001 suppliers and purchases.
+- Latest verified checkpoint: `bf103011324ca61936e0baa8dcc170011a479f98`
+  pushed to `origin/main`; worktree was clean after verification.
 - Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
   inventory (`3fe479c`), inventory docs (`844ad0f`), and shelf/alert APIs
   (`9dc922d`) and stock transfers (`34b3e52`) are pushed.
