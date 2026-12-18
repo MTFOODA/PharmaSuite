@@ -4,6 +4,30 @@
 
 ### UI-REBUILD-001 — 2026-12-19, in progress
 
+- The owner stopped exhaustive auditing and requested immediate reconstruction.
+  Added shared theme tokens, adaptive management navigation and preview-only
+  language, dark-mode and experience controls. Management preview now opens
+  `/dashboard`, with fictional inventory from the isolated repository and
+  explicitly unavailable sales/order/alert data. The customer switch still
+  opens only the public reference catalog. No production authorization or
+  data access was changed. Demo data survives switching experiences but is
+  discarded on exit.
+- `flutter gen-l10n`, `flutter analyze` and the full local suite passed:
+  34 tests, two opt-in live tests skipped. Running debug Web preview rendered
+  the dashboard at desktop and a requested 390-pixel width. The capture tool
+  clipped the mobile page; no trustworthy mobile screenshot comparison or
+  pixel-level Figma parity is claimed. Desktop showed the new shell and KPI
+  cards, but lacks reference fonts/illustration and real chart content.
+  Android, iOS and Windows builds were not run.
+- Next: finish dashboard visual details and responsive comparison, then POS,
+  Orders, Inventory and remaining screens in the owner's stated order. The
+  navigation intentionally lists only implemented routes; mobile has Dashboard,
+  Inventory and More rather than the prototype's five items. Customer screens
+  and most management destinations remain unimplemented. Preserve isolated
+  preview repositories and avoid inventing financial or medical data.
+- Earlier audit history follows; its instruction to finish exhaustive auditing
+  before implementation has been superseded by the latest owner request.
+
 - The owner paused feature work and requires direct Figma audit before UI
   implementation. Opened the supplied interactive site and confirmed it is
   GreenCare. Inspected both role navigations, all 17 main destinations and

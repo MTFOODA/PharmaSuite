@@ -11,12 +11,15 @@ import '../features/dev_sessions/data/dev_session_repository.dart';
 import '../features/dev_sessions/domain/dev_session.dart';
 import '../features/dev_sessions/presentation/dev_sessions_cubit.dart';
 import '../features/dev_sessions/presentation/dev_sessions_page.dart';
+import '../features/demo/presentation/demo_dashboard_page.dart';
 import '../features/inventory/data/inventory_repository.dart';
 import '../features/inventory/presentation/inventory_page.dart';
 import '../features/suppliers/data/supplier_repository.dart';
 import '../features/suppliers/presentation/suppliers_page.dart';
 import '../l10n/app_localizations.dart';
 import 'dependencies.dart';
+import 'greencare_theme.dart';
+import 'preview_controls.dart';
 
 /// يهيئ مسارات التطبيق وسماته دون إتاحة جلسات التطوير في إصدارات الإنتاج.
 class GreenCareApp extends StatefulWidget {
@@ -31,6 +34,10 @@ class GreenCareApp extends StatefulWidget {
     this.previewSession,
     this.onExitPreview,
     this.previewCustomer = false,
+    this.themeMode = ThemeMode.system,
+    this.onSwitchExperience,
+    this.onToggleLanguage,
+    this.onToggleTheme,
   });
 
   final Locale? locale;
@@ -42,6 +49,10 @@ class GreenCareApp extends StatefulWidget {
   final DevSession? previewSession;
   final VoidCallback? onExitPreview;
   final bool previewCustomer;
+  final ThemeMode themeMode;
+  final VoidCallback? onSwitchExperience;
+  final ValueChanged<Locale>? onToggleLanguage;
+  final VoidCallback? onToggleTheme;
 
   @override
   State<GreenCareApp> createState() => _GreenCareAppState();
@@ -88,6 +99,26 @@ class _GreenCareAppState extends State<GreenCareApp> {
     final inventoryRepository = widget.inventoryRepository;
     final routes = <RouteBase>[];
     if (kDebugMode) {
+      if (widget.previewSession != null && inventoryRepository != null) {
+        routes.add(
+          GoRoute(
+            path: '/dashboard',
+            builder: (context, state) {
+              final session = state.extra;
+              if (session is! DevSession) {
+                return const _AuthenticationDeferredPage();
+              }
+              return _withPreviewBanner(
+                context,
+                DemoDashboardPage(
+                  session: session,
+                  inventoryRepository: inventoryRepository,
+                ),
+              );
+            },
+          ),
+        );
+      }
       routes
         ..add(
           GoRoute(
@@ -164,7 +195,11 @@ class _GreenCareAppState extends State<GreenCareApp> {
     );
     _router = GoRouter(
       initialLocation: kDebugMode
-          ? (widget.previewSession == null ? '/dev-sessions' : '/suppliers')
+          ? (widget.previewSession == null
+                ? '/dev-sessions'
+                : inventoryRepository == null
+                ? '/suppliers'
+                : '/dashboard')
           : '/authentication-deferred',
       initialExtra: kDebugMode ? widget.previewSession : null,
       routes: routes,
@@ -205,6 +240,29 @@ class _GreenCareAppState extends State<GreenCareApp> {
                     ),
                   ),
                 ),
+                if (widget.previewCustomer && widget.onToggleLanguage != null)
+                  TextButton(
+                    onPressed: () => widget.onToggleLanguage!(
+                      Localizations.localeOf(context),
+                    ),
+                    child: Text(
+                      Localizations.localeOf(context).languageCode == 'ar'
+                          ? 'EN'
+                          : 'عربي',
+                    ),
+                  ),
+                if (widget.previewCustomer && widget.onToggleTheme != null)
+                  IconButton(
+                    tooltip: strings.switchTheme,
+                    onPressed: widget.onToggleTheme,
+                    icon: const Icon(Icons.dark_mode_outlined),
+                  ),
+                if (widget.previewCustomer && widget.onSwitchExperience != null)
+                  IconButton(
+                    tooltip: strings.switchExperience,
+                    onPressed: widget.onSwitchExperience,
+                    icon: const Icon(Icons.swap_horiz),
+                  ),
                 Semantics(
                   label: strings.demoExit,
                   button: true,
@@ -228,39 +286,30 @@ class _GreenCareAppState extends State<GreenCareApp> {
 
   @override
   Widget build(BuildContext context) {
-    const seedColor = Color(0xFF096B4D);
-    final lightColors = ColorScheme.fromSeed(seedColor: seedColor);
-    final darkColors = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: Brightness.dark,
-    );
-
-    return MaterialApp.router(
+    final app = MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: widget.locale,
       debugShowCheckedModeBanner: widget.onExitPreview == null,
-      theme: ThemeData(
-        colorScheme: lightColors,
-        scaffoldBackgroundColor: const Color(0xFFF3F7F4),
-        useMaterial3: true,
-        cardTheme: const CardThemeData(
-          elevation: 0,
-          margin: EdgeInsets.only(bottom: 10),
-        ),
-      ),
-      darkTheme: ThemeData(
-        colorScheme: darkColors,
-        scaffoldBackgroundColor: const Color(0xFF0D2018),
-        useMaterial3: true,
-        cardTheme: const CardThemeData(
-          elevation: 0,
-          margin: EdgeInsets.only(bottom: 10),
-        ),
-      ),
+      theme: GreenCareTheme.create(Brightness.light),
+      darkTheme: GreenCareTheme.create(Brightness.dark),
+      themeMode: widget.themeMode,
       routerConfig: _router,
     );
+    if (kDebugMode &&
+        widget.previewSession != null &&
+        widget.onSwitchExperience != null &&
+        widget.onToggleLanguage != null &&
+        widget.onToggleTheme != null) {
+      return PreviewControls(
+        onSwitchExperience: widget.onSwitchExperience!,
+        onToggleLanguage: widget.onToggleLanguage!,
+        onToggleTheme: widget.onToggleTheme!,
+        child: app,
+      );
+    }
+    return app;
   }
 }
 

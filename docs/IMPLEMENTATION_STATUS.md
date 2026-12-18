@@ -2,14 +2,23 @@
 
 ## UI reconstruction priority — 2026-12-19
 
-**Task `UI-REBUILD-001`: IN_PROGRESS.** The owner paused unrelated feature
-development in favor of design reconstruction. Directly inspect the live
-GreenCare prototype and compare both experiences with the running Flutter
-preview before changing presentation. The prior preview checkpoint is
-complete for existing screens only; it is not Figma parity. Track direct
-observations, screenshots, unverified states and screen-by-screen gaps in
-`FIGMA_DESIGN_AUDIT.md`. Do not modify business logic or present demo data as
-live. Base commit: `79b01fa`.
+**Task `UI-REBUILD-001`: IN_PROGRESS.** Following the owner's instruction to
+stop exhaustive auditing, initial presentation reconstruction adds shared
+theme tokens, a responsive management shell, preview theme/language/experience
+switching and a dashboard. Dashboard inventory counts only the first 100
+fictional inventory rows; sales, alerts and orders are explicitly unavailable.
+The customer experience remains the public reference catalog, not a shop.
+No database, identity or business-transaction behavior was added.
+
+Localization generation and Flutter analysis passed. The full local suite
+passed 34 tests with two opt-in live tests skipped. A running debug web preview
+was inspected at desktop and a requested 390-pixel viewport; mobile screenshots
+were clipped by the browser capture, so responsive visual parity is not
+established. The dashboard lacks the reference illustration and functional
+charts, and the shell omits unfinished navigation destinations. Fonts and other
+screens remain unverified against the reference. Continue in the owner's
+specified order without claiming visual completion. See `FIGMA_DESIGN_AUDIT.md`
+and `AGENT_HANDOVER.md`. Base commit: `3c1bed9`.
 
 ## Preview checkpoint — 2026-12-19
 

@@ -2,6 +2,12 @@
 
 ## 2026-12-19
 
+- UI-REBUILD-001: introduced shared theme tokens, responsive management
+  navigation, preview theme/language/experience switching and a partial
+  dashboard using isolated fictional inventory. No simulated sales or orders.
+  Analysis and 34 local tests passed; two live tests skipped. Debug Web
+  inspected at desktop and requested mobile width, but mobile capture clipped.
+  Visual parity and most requested screens remain unfinished.
 - UI-REBUILD-001 (in progress): directly inspected the current GreenCare
   Figma site, both navigation sets and representative interactive states;
   documented measured shell values and per-screen implementation gaps. Some

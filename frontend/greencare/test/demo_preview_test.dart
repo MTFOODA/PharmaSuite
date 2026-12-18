@@ -21,6 +21,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('management data is fictional'), findsOneWidget);
+    expect(find.text('Welcome to GreenCare'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Suppliers').last);
+    await tester.pumpAndSettle();
     expect(find.text('Fictional supplier'), findsOneWidget);
     expect(find.byTooltip('Receive purchase'), findsNothing);
     expect(reference.searchCount, 0);
@@ -52,8 +58,47 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pharmacy management'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Suppliers').last);
+    await tester.pumpAndSettle();
     expect(find.text('Temporary supplier'), findsNothing);
     expect(find.text('Fictional supplier'), findsOneWidget);
+  });
+
+  testWidgets('preview switches theme, language and experience', (
+    tester,
+  ) async {
+    final reference = _ReferenceRepository();
+    await tester.pumpWidget(
+      DemoPreviewApp(
+        referenceRepository: reference,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy management'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Switch theme'));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.text('Welcome to GreenCare'))).brightness,
+      Brightness.dark,
+    );
+    await tester.tap(find.text('عربي'));
+    await tester.pumpAndSettle();
+    expect(find.text('مرحباً بك في جرين كير'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('مرحباً بك في جرين كير'))),
+      TextDirection.rtl,
+    );
+    await tester.tap(find.byTooltip('تبديل التجربة'));
+    await tester.pumpAndSettle();
+    expect(reference.searchCount, 1);
+    expect(find.text('Reference result for test'), findsOneWidget);
+    await tester.tap(find.byTooltip('تبديل التجربة'));
+    await tester.pumpAndSettle();
+    expect(find.text('مرحباً بك في جرين كير'), findsOneWidget);
   });
 
   testWidgets('customer entry uses the public reference repository only', (

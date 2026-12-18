@@ -40,7 +40,7 @@ responsive columns do not establish parity.
 
 | Reference screen | Flutter route | Reference layout / material visual differences | Reference screenshots | Flutter screenshots | Responsive / status |
 | --- | --- | --- | --- | --- | --- |
-| Dashboard | — | Hero, four KPI cards, chart, alerts, orders and activity; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Dashboard | `/dashboard` (demo) | Hero, four KPI cards and panels now exist; illustration, chart, detailed alerts/orders and reference typography remain missing. Values other than fictional inventory are explicitly unavailable. | Desktop/mobile captured; dimensions need review | Desktop inspected; mobile capture clipped | Partial; not visually verified |
 | Point of Sale | — | Product grid, scan/search, persistent sale basket and payment controls; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
 | Orders | — | Status filter, order cards, prescription-review panel and order dialog; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
 | Inventory | `/inventory` (demo) | Reference location switch, organization/search and dense product rows differ from batch-oriented Flutter cards. | Desktop/mobile captured; dimensions need review | Before captures; dimensions need review | Present, not visually verified |
@@ -60,6 +60,11 @@ responsive columns do not establish parity.
 | Public reference catalog | `/catalog` (normal runtime) | Live attributed reference browsing is not represented by the prototype's fictional shop. | — | Existing before-state only | Preserve behavior; not a shop |
 
 ### Interactions inspected
+
+The rebuilt management shell provides existing destinations, preview theme and
+language controls, experience switching and a mobile More sheet. It does not
+yet match the full five-item prototype navigation; unfinished routes are not
+presented as working. Customer preview remains a public reference catalog.
 
 The management prototype exposed global search, notifications, experience
 switcher, order detail, POS receipts/returns and scanner, inventory scan,

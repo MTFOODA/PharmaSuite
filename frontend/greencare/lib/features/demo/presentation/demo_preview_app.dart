@@ -21,6 +21,41 @@ class DemoPreviewApp extends StatefulWidget {
 class _DemoPreviewAppState extends State<DemoPreviewApp> {
   _PreviewRole? _role;
   DemoRepositories? _repositories;
+  Locale? _locale;
+  ThemeMode _themeMode = ThemeMode.system;
+
+  @override
+  void initState() {
+    super.initState();
+    _locale = widget.locale;
+  }
+
+  /// يبدّل الواجهة دون مشاركة بيانات المعاينة مع الكتالوج العام.
+  void _switchExperience() {
+    setState(() {
+      if (_role == _PreviewRole.management) {
+        _role = _PreviewRole.customer;
+      } else {
+        _repositories ??= DemoRepositories();
+        _role = _PreviewRole.management;
+      }
+    });
+  }
+
+  void _toggleLanguage(Locale current) {
+    setState(
+      () => _locale = Locale(current.languageCode == 'ar' ? 'en' : 'ar'),
+    );
+  }
+
+  void _toggleTheme() {
+    final isDark =
+        _themeMode == ThemeMode.dark ||
+        (_themeMode == ThemeMode.system &&
+            WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.dark);
+    setState(() => _themeMode = isDark ? ThemeMode.light : ThemeMode.dark);
+  }
 
   void _exitPreview() {
     setState(() {
@@ -35,26 +70,34 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
     if (_role == _PreviewRole.management && repositories != null) {
       return GreenCareApp(
         key: const ValueKey('demo-management'),
-        locale: widget.locale,
+        locale: _locale,
         devSessionRepository: repositories.sessions,
         supplierRepository: repositories.suppliers,
         catalogRepository: repositories.catalog,
         inventoryRepository: repositories.inventory,
         previewSession: DemoRepositories.session,
         onExitPreview: _exitPreview,
+        themeMode: _themeMode,
+        onSwitchExperience: _switchExperience,
+        onToggleLanguage: _toggleLanguage,
+        onToggleTheme: _toggleTheme,
       );
     }
     if (_role == _PreviewRole.customer) {
       return GreenCareApp(
         key: const ValueKey('demo-customer'),
-        locale: widget.locale,
+        locale: _locale,
         referenceRepository: widget.referenceRepository,
         previewCustomer: true,
         onExitPreview: _exitPreview,
+        themeMode: _themeMode,
+        onSwitchExperience: _switchExperience,
+        onToggleLanguage: _toggleLanguage,
+        onToggleTheme: _toggleTheme,
       );
     }
     return MaterialApp(
-      locale: widget.locale,
+      locale: _locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
