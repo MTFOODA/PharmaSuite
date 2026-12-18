@@ -8,8 +8,9 @@
   verified; continue with inventory, shelves, alerts and transfers. PH01-T005
   and PH05-T001 remain in progress because live client/API behavior is not
   verified.
-- Latest pushed checkpoint: `1b23df448a83c5b194344ce486fc3bb9a3e8b99a`
-  (`1b23df4`). Current UI and documentation changes are uncommitted.
+- Latest pushed checkpoint: `2b6db49` (`feat: add Flutter catalog and supplier
+  workflows`). The next handover-only update is being recorded after this
+  checkpoint; check `git log` for the latest documentation commit.
 - Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
   inventory (`3fe479c`), inventory docs (`844ad0f`), and shelf/alert APIs
   (`9dc922d`) and stock transfers (`34b3e52`) are pushed.
@@ -69,8 +70,8 @@ after the full-suite run; discard each database after the run.
 ## Active task progress and next action
 
 The local fictional-session backend is verified and pushed as `d6780b0`.
-Uncommitted Flutter work adds shared responsive management navigation and a
-localized catalog route. The catalog repository loads categories/products,
+The pushed Flutter work in `2b6db49` adds shared responsive management
+navigation and a localized catalog route. The catalog repository loads categories/products,
 supports product search/category filtering, creates categories, and creates
 custom products through the FastAPI endpoints. The screen only offers
 owner/pharmacist actions and labels new products as drafts; backend membership
@@ -88,9 +89,8 @@ backend\tests\test_inventory_api.py -q -rs` passed **19 tests** against fresh,
 disposable PostgreSQL 17 migrated through `20261218_06`; its temporary
 database/container was removed.
 
-Next: inspect and commit the verified UI/docs changes as one checkpoint, then
-continue PH04-T005 with inventory, smart-shelf, alert and transfer screens
-using existing backend endpoints. Add focused tests for each workflow and
+Next: continue PH04-T005 with a real inventory/availability screen using the
+existing inventory APIs. Add focused tests for each workflow and
 provision a disposable backend/API environment for client-server integration
 before marking any UI workflow end-to-end verified. Catalog edit/archive and
 verification/publishing flows are also outstanding. Keep PH01-T005,
