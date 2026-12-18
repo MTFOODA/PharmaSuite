@@ -30,3 +30,6 @@
   The full backend suite passed 71 tests with one intentional SQLite
   concurrency skip, including PostgreSQL concurrent retries and commit
   failures. No account registration or membership creation was added.
+- Added a backend GitHub Actions workflow using an isolated PostgreSQL service
+  and no production credentials. YAML structure was checked locally; the
+  first remote run is pending verification.

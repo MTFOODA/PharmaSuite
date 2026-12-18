@@ -22,8 +22,9 @@
   representative forms, desktop/mobile, English/Arabic and light/dark sampled.
   Remaining design verification is recorded in the audit.
 - The API exposes liveness, database-readiness, verified identity, self-profile
-  provisioning and read-only active membership discovery. Remaining business schema, sign-in,
-  operational authorization and CI are not implemented. Disposable test
+  provisioning and read-only active membership discovery. Remaining business
+  schema, sign-in and operational authorization are not implemented. Backend
+  CI has been authored but its first GitHub run is not yet verified. Disposable test
   databases and volumes were created for verification and removed afterwards.
   The latest run passed 71 backend tests with one intentional SQLite-only
   concurrency skip, using SQLite and disposable PostgreSQL; Python compilation
@@ -39,6 +40,13 @@
   legal review and production deployment authorization remain outstanding.
 
 ## Next action
+
+PH08-T001A started from clean `main` at
+`b600219d6bb3f4dc5485c1465cce79295c18d392`. The backend-only GitHub Actions
+workflow is authored and its YAML parsed locally, but its remote execution is
+`NEEDS_VERIFICATION`: push the checkpoint, inspect the GitHub workflow run and
+jobs, and record the actual result. It uses a disposable PostgreSQL service and
+no production credentials. Do not infer platform or release readiness.
 
 PH03-T001B started from clean `main` at
 `2296d992564296792ec5ce8f5d83d15fadfea393`. It has no schema changes; see

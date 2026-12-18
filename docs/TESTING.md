@@ -40,6 +40,11 @@ subject selection, forbidden fields, repeat and concurrent provisioning,
 transaction and commit failure, and absence of staff memberships. Python
 compilation passed. No live Supabase account or real personal data was used.
 
+`.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
+suite on GitHub Actions with fictional service credentials and read-only
+repository permissions. Its YAML structure was parsed and checked locally;
+the first remote workflow run has not yet been verified.
+
 For PostgreSQL cases, provision a **separate disposable** database whose name
 starts with `greencare_test_`, apply `alembic upgrade head`, and set
 `GREENCARE_TEST_DATABASE_URL` to its `postgresql+psycopg` URL in the test
