@@ -30,6 +30,12 @@ self-assign staff privileges through these read-only endpoints. Future
 mutations must authorize within the same appropriately locked transaction;
 the read-only guard alone does not guarantee that a role remains valid.
 
+An authenticated user can provision and read a business profile for the
+verified token subject. Provisioning is transactional and idempotent, rejects
+unknown fields, and cannot create a staff membership. Repeating the request
+does not update an existing name; profile editing remains unimplemented. This
+does not create a Supabase identity or establish that a live session works.
+
 Google OAuth setup requires an authorized Google Cloud project, consent screen,
 correct platform client IDs, redirect origins, Android signing fingerprints,
 iOS bundle configuration, secure Windows callback support and the Supabase

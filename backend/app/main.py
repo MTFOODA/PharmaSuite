@@ -11,11 +11,13 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import get_engine
 from app.pharmacies import router as pharmacies_router
+from app.profiles import router as profiles_router
 from app.security import authenticated_subject
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="GreenCare API", version="0.1.0")
 app.include_router(pharmacies_router)
+app.include_router(profiles_router)
 
 
 class HealthStatus(BaseModel):

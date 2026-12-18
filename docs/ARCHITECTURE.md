@@ -17,9 +17,10 @@ container-capable service hosts FastAPI and privately connects to PostgreSQL.
 Alembic and tests; `database` will contain documented seeds and a
 migration-consistent fresh-install artifact; `docs` holds project continuity.
 The Flutter scaffold, FastAPI health and asymmetric-token identity checks,
-read-only active pharmacy membership authorization, local Compose PostgreSQL
-stack and first identity/tenant migration exist; sign-in, operational
-authorization, feature APIs and remaining business schema remain planned.
+self-profile provisioning, read-only active pharmacy membership authorization,
+local Compose PostgreSQL stack and first identity/tenant migration exist;
+sign-in, operational authorization, feature APIs and remaining business schema
+remain planned.
 
 ## Boundaries
 

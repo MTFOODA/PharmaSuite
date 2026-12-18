@@ -19,6 +19,10 @@ Supabase tokens but does not check online session revocation. Read-only
 pharmacy endpoints query active membership for the verified subject and do not
 reveal inaccessible pharmacies. A role-allowlist dependency is tested but
 does not yet protect any operational endpoint. This is not a security audit.
+Profile provisioning derives its ID only from the verified token, rejects
+unexpected fields and creates no membership; it commits before reporting
+success. It is not a substitute for Supabase registration or session
+revocation.
 Future mutations must check and lock authorization within the same transaction
 as the protected change, rather than relying solely on a prior read.
 

@@ -26,3 +26,7 @@
   suite passed against SQLite and a freshly migrated disposable PostgreSQL 17
   database. Registration, staff administration, operational permissions and
   live-token/session-revocation verification remain unfinished.
+- Added transactional, idempotent self-profile provisioning and retrieval.
+  The full backend suite passed 71 tests with one intentional SQLite
+  concurrency skip, including PostgreSQL concurrent retries and commit
+  failures. No account registration or membership creation was added.

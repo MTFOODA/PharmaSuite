@@ -20,6 +20,20 @@ invalid tokens return 401; missing configuration or key-discovery failures
 return 503. It does not create a profile, verify a current session against
 Supabase, authorize a pharmacy membership, or expose business data.
 
+## Profile provisioning
+
+`GET /v1/me/profile` returns the verified subject's `user_id` and nullable
+`display_name`, or `404` if no profile has been provisioned.
+`POST /v1/me/profile` accepts a JSON object with an optional `display_name`
+(1–200 characters after whitespace trimming, without NUL, or null) and returns `200` with
+the same profile shape after the database transaction commits. Unknown fields,
+including user IDs and staff roles, are rejected with `422`. Retrying does not
+change an existing profile, even if a different name is supplied. No staff
+membership is created. Both endpoints require a valid access token and can
+return `401` or a sanitized `503` when authentication or the database is
+unavailable. This is profile provisioning, not Supabase account registration
+or profile editing.
+
 ## Pharmacy memberships
 
 Both endpoints require the verified bearer token above and query the business

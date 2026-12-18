@@ -13,8 +13,9 @@ planned, not implemented. Alembic is authoritative.
 
 The five allowed staff roles are owner, pharmacist, cashier,
 warehouse employee and delivery employee. Customer profiles do not acquire a
-staff membership merely by registration. The API verifies tokens and checks
-active membership for its read-only pharmacy endpoints; membership
+staff membership merely by registration. The API can provision a profile for
+the verified token subject and checks active membership for its read-only
+pharmacy endpoints; membership
 administration, operational permission enforcement and audit logging remain
 unimplemented.
 The checked-in `database_full_migration.sql` is generated from Alembic and

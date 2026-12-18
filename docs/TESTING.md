@@ -32,11 +32,20 @@ the run. `python -m compileall -q backend\app backend\alembic backend\tests`
 also passed. These tests do not establish live Supabase compatibility,
 transactional authorization for writes, or production readiness.
 
+The subsequent profile-provisioning checkpoint ran the same command with a
+freshly migrated disposable PostgreSQL 17 database: **71 passed, 1 skipped**.
+The skip was the deliberately PostgreSQL-only concurrency test's SQLite
+variant; the PostgreSQL concurrency case passed. Profile tests covered signed
+subject selection, forbidden fields, repeat and concurrent provisioning,
+transaction and commit failure, and absence of staff memberships. Python
+compilation passed. No live Supabase account or real personal data was used.
+
 For PostgreSQL cases, provision a **separate disposable** database whose name
 starts with `greencare_test_`, apply `alembic upgrade head`, and set
 `GREENCARE_TEST_DATABASE_URL` to its `postgresql+psycopg` URL in the test
-process before running pytest. Test rows use rollback-only transactions; never
-point tests at an existing user or production database. Without this variable,
+process before running pytest. Membership tests roll back test rows; profile
+tests commit fictional rows and delete the specific randomly generated IDs
+afterward. Never point tests at an existing user or production database. Without this variable,
 the PostgreSQL cases are explicitly skipped and SQLite cases still run.
 
 When implemented, run targeted Flutter formatting, analysis, unit and widget

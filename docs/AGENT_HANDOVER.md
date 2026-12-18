@@ -3,7 +3,12 @@
 ## Current checkpoint
 
 - Phase: PH03, authentication and authorization.
-- Last verified subtask: PH03-T001A. The authenticated subject can list and
+- Last verified subtask: PH03-T001B. The authenticated subject can create and
+  read only its own profile. Creation is idempotent, commits before success,
+  rejects unexpected fields and creates no membership. Concurrent PostgreSQL
+  retries and transaction/commit failures were tested. Profile editing and
+  Supabase account creation are not implemented.
+- Previously verified: PH03-T001A. The authenticated subject can list and
   read only its active pharmacy memberships; a reusable explicit-role guard
   is tested. Role changes and deactivation are observed on the next request.
   The parent task PH03-T001 remains in progress: registration, sign-in,
@@ -16,12 +21,13 @@
 - Prototype: both experiences and all primary navigation screens inspected;
   representative forms, desktop/mobile, English/Arabic and light/dark sampled.
   Remaining design verification is recorded in the audit.
-- The API exposes liveness, database-readiness, verified identity and read-only
-  active membership discovery. Remaining business schema, sign-in,
+- The API exposes liveness, database-readiness, verified identity, self-profile
+  provisioning and read-only active membership discovery. Remaining business schema, sign-in,
   operational authorization and CI are not implemented. Disposable test
   databases and volumes were created for verification and removed afterwards.
-  Forty-five backend tests passed on SQLite and disposable PostgreSQL, including
-  tenant and role denial; Python compilation passed. Earlier Compose persistence
+  The latest run passed 71 backend tests with one intentional SQLite-only
+  concurrency skip, using SQLite and disposable PostgreSQL; Python compilation
+  passed. Earlier Compose persistence
   and unavailable-database 503
   behavior were verified. `flutter analyze` and three widget tests passed;
   web, Android debug and Android release builds passed. The
@@ -33,6 +39,13 @@
   legal review and production deployment authorization remain outstanding.
 
 ## Next action
+
+PH03-T001B started from clean `main` at
+`2296d992564296792ec5ce8f5d83d15fadfea393`. It has no schema changes; see
+`git log -1` for the resulting checkpoint. Continue PH03-T001 with real
+Supabase registration/login and session handling where independently testable.
+Public Supabase configuration and live credentials are still required for
+end-to-end verification; do not treat profile provisioning as account creation.
 
 PH03-T001A started from `main` at
 `2e99fe62aadd3688f85bdf6677214a19cb7f2122`; use `git log -1` and
