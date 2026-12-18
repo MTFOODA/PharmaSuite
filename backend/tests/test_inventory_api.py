@@ -591,6 +591,36 @@ def test_receipt_denies_roles_cross_tenant_references_and_expired_stock(inventor
         ).first() is None
 
 
+def test_stock_locations_are_active_tenant_and_role_scoped(inventory_api_state):
+    """لا تكشف القائمة إلا المواقع النشطة التي يحق للموظف قراءتها."""
+    client, engine, subject, data = inventory_api_state
+    inactive_location = uuid4()
+    with engine.begin() as connection:
+        connection.execute(
+            insert(locations).values(
+                id=inactive_location,
+                pharmacy_id=data["pharmacy"],
+                name="Archived Location",
+                location_type="warehouse",
+                is_active=False,
+                created_at=data["created_at"],
+            )
+        )
+
+    url = f"/v1/pharmacies/{data['pharmacy']}/inventory/locations"
+    response = client.get(url)
+    assert response.status_code == 200
+    assert [row["name"] for row in response.json()] == ["Main", "Retail"]
+    assert all(row["id"] != str(inactive_location) for row in response.json())
+
+    subject["id"] = data["warehouse_user"]
+    assert client.get(url).status_code == 200
+    subject["id"] = data["cashier"]
+    assert client.get(url).status_code == 403
+    subject["id"] = data["other_owner"]
+    assert client.get(url).status_code == 404
+
+
 def test_availability_is_fefo_expiry_safe_reserved_adjusted_and_tenant_scoped(
     inventory_api_state,
 ):

@@ -109,14 +109,15 @@ are separate backend features.
 
 Inventory API operations require a verified bearer token and active membership
 in the path pharmacy. Receiving permits `owner`, `pharmacist`, and
-`warehouse_employee`; availability reads permit the same roles. Authorization
-and data changes are in one transaction. No customer-facing route exposes
-purchase costs.
+`warehouse_employee`; availability and active-location reads permit the same
+roles. Authorization and data changes are in one transaction. No customer-facing
+route exposes purchase costs.
 
 | Method and path | Behavior |
 | --- | --- |
 | `POST /v1/pharmacies/{pharmacy_id}/inventory/receipts` | Atomically create a cost-preserving receipt batch, location balance, and append-only `receipt` movement. |
 | `GET /v1/pharmacies/{pharmacy_id}/inventory/products/{product_id}/availability` | Return positive available batch balances, optionally filtered by `location_id`, sorted FEFO with non-expiring batches last. |
+| `GET /v1/pharmacies/{pharmacy_id}/inventory/locations` | List this pharmacy's active stock locations for authorized staff. |
 
 Receipt JSON fields: `product_id`, `location_id`, optional `storage_position_id`,
 `lot_number`, optional `expires_on`, positive integer `quantity`, exact
@@ -207,9 +208,11 @@ balances, ledger entries, and affected low-stock/near-expiry alerts commit or
 roll back together.
 
 Discounts, configured taxes, invoice-file attachments, supplier-payment
-settlement, reporting, and Flutter supplier/purchase screens are not supported
-by this API yet. Do not treat the stored subtotal as a tax-inclusive payable
-amount or claim invoice documents are stored.
+settlement, and reporting are not supported by this API yet. Do not treat the
+stored subtotal as a tax-inclusive payable amount or claim invoice documents
+are stored. The Flutter supplier and purchase flows are in progress and were
+widget-tested with fake repositories; a live client/API integration has not
+been verified.
 
 ## Smart shelves and stock alerts
 
@@ -236,9 +239,9 @@ safe.
 scheduler, push notification delivery, shelf drag-and-drop UI, quick position
 reassignment, or alert restocking action has been configured.
 
-Planned resources include remaining inventory adjustments/reservations, smart
-shelf management and Flutter screens, suppliers/purchases, POS/sales/returns, carts/orders/delivery,
-prescriptions, payments/webhooks, reports, staff, settings and notifications.
+Planned resources include remaining inventory adjustments/reservations and
+Flutter screens, POS/sales/returns, carts/orders/delivery, prescriptions,
+payments/webhooks, reports, staff, settings and notifications.
 Sensitive endpoints must verify
 Supabase access-token signature, issuer, audience, expiration and subject,
 then authorize the derived user and pharmacy. A client-supplied user ID is not

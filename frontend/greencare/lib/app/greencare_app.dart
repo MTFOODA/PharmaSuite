@@ -1,13 +1,91 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../features/dev_sessions/data/dev_session_repository.dart';
+import '../features/dev_sessions/domain/dev_session.dart';
+import '../features/dev_sessions/presentation/dev_sessions_cubit.dart';
+import '../features/dev_sessions/presentation/dev_sessions_page.dart';
+import '../features/suppliers/data/supplier_repository.dart';
+import '../features/suppliers/presentation/suppliers_page.dart';
 import '../l10n/app_localizations.dart';
-import 'project_status_page.dart';
+import 'dependencies.dart';
 
-/// يهيئ التطبيق باللغات والسمات المتاحة دون تفعيل ميزات غير مكتملة.
-class GreenCareApp extends StatelessWidget {
-  const GreenCareApp({super.key, this.locale});
+/// يهيئ مسارات التطبيق وسماته دون إتاحة جلسات التطوير في إصدارات الإنتاج.
+class GreenCareApp extends StatefulWidget {
+  const GreenCareApp({
+    super.key,
+    this.locale,
+    this.devSessionRepository,
+    this.supplierRepository,
+  });
 
   final Locale? locale;
+  final DevSessionRepository? devSessionRepository;
+  final SupplierRepository? supplierRepository;
+
+  @override
+  State<GreenCareApp> createState() => _GreenCareAppState();
+}
+
+class _GreenCareAppState extends State<GreenCareApp> {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    final devRepository =
+        widget.devSessionRepository ?? services<DevSessionRepository>();
+    final supplierRepository =
+        widget.supplierRepository ?? services<SupplierRepository>();
+    final routes = <RouteBase>[];
+    if (kDebugMode) {
+      routes
+        ..add(
+          GoRoute(
+            path: '/dev-sessions',
+            builder: (context, _) => BlocProvider(
+              create: (_) => DevSessionsCubit(devRepository)..load(),
+              child: const DevSessionsPage(),
+            ),
+          ),
+        )
+        ..add(
+          GoRoute(
+            path: '/suppliers',
+            builder: (context, state) {
+              final session = state.extra;
+              if (session is! DevSession) {
+                return const _AuthenticationDeferredPage();
+              }
+              return SuppliersPage(
+                session: session,
+                repository: supplierRepository,
+              );
+            },
+          ),
+        );
+    }
+    routes.add(
+      GoRoute(
+        path: '/authentication-deferred',
+        builder: (_, _) => const _AuthenticationDeferredPage(),
+      ),
+    );
+    _router = GoRouter(
+      initialLocation: kDebugMode
+          ? '/dev-sessions'
+          : '/authentication-deferred',
+      routes: routes,
+    );
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,22 +96,65 @@ class GreenCareApp extends StatelessWidget {
       brightness: Brightness.dark,
     );
 
-    return MaterialApp(
+    return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: locale,
+      locale: widget.locale,
       theme: ThemeData(
         colorScheme: lightColors,
         scaffoldBackgroundColor: const Color(0xFFF3F7F4),
         useMaterial3: true,
+        cardTheme: const CardThemeData(
+          elevation: 0,
+          margin: EdgeInsets.only(bottom: 10),
+        ),
       ),
       darkTheme: ThemeData(
         colorScheme: darkColors,
         scaffoldBackgroundColor: const Color(0xFF0D2018),
         useMaterial3: true,
+        cardTheme: const CardThemeData(
+          elevation: 0,
+          margin: EdgeInsets.only(bottom: 10),
+        ),
       ),
-      home: const ProjectStatusPage(),
+      routerConfig: _router,
+    );
+  }
+}
+
+class _AuthenticationDeferredPage extends StatelessWidget {
+  const _AuthenticationDeferredPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.local_pharmacy_outlined, size: 48),
+                const SizedBox(height: 20),
+                Text(
+                  strings.appTitle,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  strings.authenticationDeferred,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

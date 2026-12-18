@@ -5,7 +5,7 @@ Inventory receipts are atomic, idempotent, and cost-preserving.
 
 from datetime import date
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -43,6 +43,8 @@ locations = table(
     "stock_locations",
     column("id", Uuid()),
     column("pharmacy_id", Uuid()),
+    column("name", String()),
+    column("location_type", String()),
     column("is_active", Boolean()),
 )
 positions = table(
@@ -139,6 +141,14 @@ class ReceiptResponse(BaseModel):
     available_quantity: int
     idempotency_key: UUID
     replayed: bool
+
+
+class StockLocationResponse(BaseModel):
+    """بيانات موقع المخزون النشط المتاحة لموظفي الصيدلية."""
+
+    id: UUID
+    name: str
+    location_type: Literal["warehouse", "store", "other"]
 
 
 class AvailableBatchResponse(BaseModel):
@@ -419,3 +429,28 @@ def get_product_availability(
         total_available=sum(row.available_quantity for row in batch_rows),
         batches=batch_rows,
     )
+
+
+@router.get("/locations", response_model=list[StockLocationResponse])
+def list_stock_locations(
+    pharmacy_id: UUID,
+    subject: Annotated[UUID, Depends(authenticated_subject)],
+    connection: Annotated[Connection, Depends(get_connection)],
+) -> list[StockLocationResponse]:
+    """اعرض مواقع المخزون النشطة داخل الصيدلية بعد التحقق من الدور."""
+    with connection.begin():
+        authorize_pharmacy_roles(connection, pharmacy_id, subject, READ_ROLES)
+        rows = connection.execute(
+            select(
+                locations.c.id,
+                locations.c.name,
+                locations.c.location_type,
+            )
+            .where(
+                locations.c.pharmacy_id == pharmacy_id,
+                locations.c.is_active.is_(True),
+            )
+            .order_by(locations.c.name, locations.c.id)
+        ).mappings()
+        result = [StockLocationResponse.model_validate(row) for row in rows]
+    return result

@@ -86,3 +86,14 @@
   Compose binds to loopback. Full PostgreSQL suite passed 111 tests with one
   intentional SQLite-only skip. Account login/registration and OAuth remain
   deferred.
+- Added the initial Flutter feature foundation with `flutter_bloc`, `go_router`,
+  `get_it`, and `dio`, plus debug-only development-session selection and a
+  localized supplier directory/create/purchase-history screen and multi-line
+  purchase receiving form backed by the FastAPI client. Added an authorized
+  active-location read endpoint. `flutter analyze` passed, four widget tests
+  passed, and `flutter build web` succeeded with a CupertinoIcons font-asset
+  warning. Tests include an Arabic 320x480 RTL layout, purchase submission, and
+  role-gated controls. The PostgreSQL inventory API suite passed 19 tests on a
+  fresh migrated test database. Widget tests use fake repositories, so live
+  Flutter/API integration, supplier editing/archive, and other feature screens
+  remain unverified and incomplete.

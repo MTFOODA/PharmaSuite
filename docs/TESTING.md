@@ -127,6 +127,25 @@ tokens. `docker compose config --quiet`, Python `compileall`, and Pylance
 diagnostics passed. The local Compose API port is loopback-only; the test
 container was removed after verification.
 
+The Flutter supplier/purchase slice ran `flutter gen-l10n`, `flutter analyze`,
+`flutter test --reporter expanded`, and `flutter build web`. Analysis reported
+no issues, the Web build succeeded with a CupertinoIcons font-asset warning,
+and all four widget tests passed. Tests cover debug-session selection, supplier list and
+creation, multi-line purchase form submission via fake repositories,
+purchase-history rendering, owner versus cashier controls, and Arabic RTL
+rendering at 320x480 with no layout exception. These widget tests do not prove a
+running FastAPI server or client-server workflow.
+
+The active-location endpoint and inventory/purchase API regression suite ran
+against a fresh PostgreSQL 17 database migrated to `20261218_06`:
+`backend\.venv\Scripts\python -m pytest backend\tests\test_inventory_api.py -q -rs`
+passed **19 tests**. Coverage includes active-location response, warehouse read
+access, cashier denial, cross-pharmacy denial, and the existing inventory,
+transfer, purchase, alert, and development-session cases. The temporary test
+container/database was removed. Python compilation and Pylance diagnostics for
+the changed API and test files also passed. This backend run was separate from
+the Flutter fake-repository tests.
+
 `.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
 suite on GitHub Actions with fictional service credentials and read-only
 repository permissions. Its YAML structure was parsed and checked locally.
