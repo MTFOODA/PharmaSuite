@@ -5,11 +5,9 @@
 - Current phase: PH04, catalog and inventory.
 - Last completed task: PH04-T001B, pharmacy catalog API.
 - Next task: PH04-T002, transactional inventory API. It is not started.
-- Current branch: `main`. At the start of this checkpoint, HEAD was
-  `7b40d9db73fe245c32ee094504e75d22aa8f75dd`. The catalog implementation,
-  tests, and documentation updates are validated but must be checkpointed; do
-  not assume the remote contains these worktree changes until the commit and
-  push are verified.
+- Current branch: `main`. Catalog implementation commit:
+  `216e6f57484dade6a9d5ed0f1d30ab747bc4d421`. The commit is local; verify the
+  remote branch before assuming it has been pushed.
 - Alembic head: `20261218_02`. The schema migration and generated SQL artifact
   were previously verified through upgrade, downgrade to `20261218_01`, and
   re-upgrade on disposable PostgreSQL 17.

@@ -44,4 +44,5 @@
   lookups, and verified local-reference search. The PostgreSQL-backed backend
   suite passed 92 tests with one intentional SQLite-only concurrency skip;
   EAN/UPC and UPC-E test vectors exposed and fixed EAN-13 checksum weighting.
-  No external provider or Flutter catalog UI was added.
+  No external provider or Flutter catalog UI was added. Checkpoint:
+  `216e6f57484dade6a9d5ed0f1d30ab747bc4d421`.
