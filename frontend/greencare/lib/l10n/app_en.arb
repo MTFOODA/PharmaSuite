@@ -21,6 +21,7 @@
   "warehouseLocations": "Warehouse",
   "searchInventory": "Search products, batches, or barcodes",
   "clearSearch": "Clear search",
+  "selectStockLocation": "Select a location to view stock.",
   "inventoryLoadFailed": "Could not load inventory. Check your access and connection.",
   "noInventoryItems": "No inventory items match these filters.",
   "batchNumber": "Batch",

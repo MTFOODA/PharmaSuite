@@ -317,6 +317,45 @@ void main() {
     expect(inventory.lastSearch, 'LOT-INV-001');
   });
 
+  testWidgets('location-type choice does not display all-location stock', (
+    tester,
+  ) async {
+    final inventory = _FakeInventoryRepository();
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: _FakeCatalogRepository(),
+        inventoryRepository: inventory,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy owner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inventory').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Fictional stocked medicine'), findsOneWidget);
+
+    await tester.tap(find.text('Warehouse').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Fictional stocked medicine'), findsNothing);
+    expect(find.text('Select a location to view stock.'), findsWidgets);
+
+    await _selectDropdown(tester, 0, 'Main warehouse');
+    expect(inventory.lastLocationId, 'warehouse-id');
+    expect(find.text('Fictional stocked medicine'), findsNothing);
+    expect(
+      find.text('No inventory items match these filters.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('All locations').first);
+    await tester.pumpAndSettle();
+    expect(inventory.lastLocationId, isNull);
+    expect(find.text('Fictional stocked medicine'), findsOneWidget);
+  });
+
   testWidgets('inventory accepts scanner submit and clears the search', (
     tester,
   ) async {
@@ -445,6 +484,7 @@ class _FakeInventoryRepository implements InventoryRepository {
     listCalls++;
     lastLocationId = locationId;
     lastSearch = search;
+    if (locationId != null && locationId != 'store-id') return [];
     return [
       const InventoryItem(
         productId: 'inventory-product-id',

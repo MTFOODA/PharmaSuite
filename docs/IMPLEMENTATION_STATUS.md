@@ -43,11 +43,12 @@ skipped. Tests use fictional repositories. No database or identity changes;
 the management runtime remains unavailable. Physical scanners and cameras
 have not been tested.
 
-**Next inventory gap:** the current location-type chips only filter the
-location dropdown; selecting a type without selecting a location can still
-show stock from all locations. Do not treat those chips as warehouse/pharmacy
-stock filters until server-side scoped filtering and pagination are implemented
-and tested.
+**Task `SB02-UI-002`: COMPLETED for the injected UI only.** Warehouse/pharmacy
+chips require an explicit matching location before stock is displayed, rather
+than presenting all-location stock as type-filtered. Analysis and 27 local
+tests passed, including a focused widget test; two live tests were skipped.
+This does not implement aggregate multi-location type filtering, a live
+management workspace or real integration testing.
 
 ## Current owner decision and active task — 2026-12-18
 

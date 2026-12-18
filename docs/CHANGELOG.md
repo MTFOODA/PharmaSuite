@@ -2,6 +2,11 @@
 
 ## 2026-12-19
 
+- SB02-UI-002: require a specific matching location before showing stock
+  under pharmacy/warehouse type selections, preventing all-location stock
+  from being mislabeled. EN/AR localization, analysis and 27 local tests
+  passed (two live tests skipped). Multi-location aggregation and runtime
+  management integration remain unimplemented.
 - SB02-UI-001: added a prioritized feature checklist and improved the injected
   inventory UI. Changed filters no longer display stale stock after a failed
   load; keyboard-scanner submit and localized clear-search are supported.

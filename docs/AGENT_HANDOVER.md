@@ -2,6 +2,19 @@
 
 ## Current development runtime checkpoint — authoritative
 
+### SB02-UI-002 — 2026-12-19
+
+- The injected inventory UI requires an explicit matching location when the
+  pharmacy or warehouse type is selected. It no longer displays all-location
+  stock under a type-only selection. Updated inventory page, EN/AR labels and
+  focused widget test; no database or Auth changes.
+- `flutter gen-l10n`, Flutter analysis and 27 local tests passed; two opt-in
+  live tests were skipped. The widget test uses fictional repository data.
+  Aggregate stock across multiple locations of a type is not implemented.
+- Next: implement server-scoped aggregate location-type filtering and
+  pagination, and an authorized management runtime; do not claim inventory
+  workflows or camera/barcode hardware are live. Base commit: `862aea0`.
+
 ### SB02-UI-001 — 2026-12-19
 
 - Added the prioritized remaining-work checklist to `IMPLEMENTATION_STATUS.md`.
@@ -14,11 +27,9 @@
   tests were added. No database, Auth, inventory or financial records changed.
 - Verified Dart formatting, `flutter gen-l10n`, `flutter analyze` and 26 local
   tests (two live tests skipped). No physical scanner or camera was tested.
-- Next: implement server-scoped warehouse/pharmacy filtering with pagination.
-  Existing location-type chips only narrow the location dropdown; without a
-  selected location they still show all stock. Do not present them as working
-  stock filters. Authorized management runtime and its transactional business
-  operations remain incomplete.
+- The later SB02-UI-002 checkpoint above supersedes its earlier location-chip
+  warning. Aggregate location-type filtering and authorized management
+  transactions remain incomplete.
 - Base commit: `1f7f060` on `development/supabase-runtime`; the branch was
   already one commit ahead of origin when work began.
 

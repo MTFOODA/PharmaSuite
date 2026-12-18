@@ -113,11 +113,23 @@ class _InventoryViewState extends State<_InventoryView> {
                                   location.locationType == _locationType,
                             )
                             .toList(growable: false);
+                        // نوع الموقع وحده لا يقيّد استعلام المخزون؛ يلزم موقع محدد.
+                        final selectedLocationId =
+                            locations.any(
+                              (location) => location.id == state.locationId,
+                            )
+                            ? state.locationId
+                            : null;
+                        final needsLocation =
+                            _locationType != 'all' &&
+                            selectedLocationId == null;
                         return RefreshIndicator(
-                          onRefresh: () => context.read<InventoryCubit>().load(
-                            search: state.search,
-                            locationId: state.locationId,
-                          ),
+                          onRefresh: () => needsLocation
+                              ? Future<void>.value()
+                              : context.read<InventoryCubit>().load(
+                                  search: state.search,
+                                  locationId: state.locationId,
+                                ),
                           child: ListView(
                             padding: const EdgeInsets.all(24),
                             children: [
@@ -164,7 +176,10 @@ class _InventoryViewState extends State<_InventoryView> {
                               ),
                               const SizedBox(height: 12),
                               DropdownButtonFormField<String>(
-                                initialValue: state.locationId ?? '',
+                                key: ValueKey(
+                                  '$_locationType:${selectedLocationId ?? ''}',
+                                ),
+                                initialValue: selectedLocationId ?? '',
                                 decoration: InputDecoration(
                                   labelText: strings.stockLocation,
                                   border: const OutlineInputBorder(),
@@ -172,7 +187,11 @@ class _InventoryViewState extends State<_InventoryView> {
                                 items: [
                                   DropdownMenuItem(
                                     value: '',
-                                    child: Text(strings.allLocations),
+                                    child: Text(
+                                      _locationType == 'all'
+                                          ? strings.allLocations
+                                          : strings.selectStockLocation,
+                                    ),
                                   ),
                                   ...locations.map(
                                     (location) => DropdownMenuItem(
@@ -222,7 +241,15 @@ class _InventoryViewState extends State<_InventoryView> {
                                 ),
                               ),
                               const SizedBox(height: 20),
-                              if (state.isLoading && state.items.isEmpty)
+                              if (needsLocation &&
+                                  (state.locations.isNotEmpty ||
+                                      (!state.isLoading &&
+                                          state.error == null)))
+                                _InventoryEmptyState(
+                                  icon: Icons.location_on_outlined,
+                                  message: strings.selectStockLocation,
+                                )
+                              else if (state.isLoading && state.items.isEmpty)
                                 const Padding(
                                   padding: EdgeInsets.all(28),
                                   child: Center(
@@ -290,6 +317,14 @@ class _InventoryViewState extends State<_InventoryView> {
   void _submitSearch() {
     _searchDebounce?.cancel();
     final cubit = context.read<InventoryCubit>();
+    if (_locationType != 'all' &&
+        !cubit.state.locations.any(
+          (location) =>
+              location.id == cubit.state.locationId &&
+              location.locationType == _locationType,
+        )) {
+      return;
+    }
     cubit.load(search: _query, locationId: cubit.state.locationId);
   }
 
