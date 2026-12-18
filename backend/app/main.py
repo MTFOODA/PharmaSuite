@@ -1,21 +1,21 @@
 """Expose liveness and database-readiness checks for the API foundation."""
 
 import logging
-import os
-from functools import lru_cache
 from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from pydantic import BaseModel
-from sqlalchemy import URL, create_engine, text
-from sqlalchemy.engine import Engine
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.database import get_engine
+from app.pharmacies import router as pharmacies_router
 from app.security import authenticated_subject
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="GreenCare API", version="0.1.0")
+app.include_router(pharmacies_router)
 
 
 class HealthStatus(BaseModel):
@@ -28,23 +28,6 @@ class IdentityResponse(BaseModel):
     """Expose only the verified authenticated subject."""
 
     user_id: UUID
-
-
-@lru_cache
-def get_engine() -> Engine:
-    """Create the database engine without exposing credentials in a URL string."""
-    port = int(os.environ.get("POSTGRES_PORT", "5432"))
-    if not 1 <= port <= 65535:
-        raise ValueError("Invalid PostgreSQL port")
-    url = URL.create(
-        "postgresql+psycopg",
-        username=os.environ["POSTGRES_USER"],
-        password=os.environ["POSTGRES_PASSWORD"],
-        host=os.environ.get("POSTGRES_HOST", "localhost"),
-        port=port,
-        database=os.environ["POSTGRES_DB"],
-    )
-    return create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 3})
 
 
 @app.get("/health/live", response_model=HealthStatus)

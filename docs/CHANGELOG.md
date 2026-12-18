@@ -21,3 +21,8 @@
 - Added asymmetric Supabase JWT verification and a subject-only identity
   endpoint. Twenty-two backend tests passed, including generated-key signature
   and claim tests. Live user authentication and tenant authorization remain.
+- Added read-only active-membership discovery and tenant checks, plus an
+  explicit role-allowlist dependency for future endpoints. The 45-test backend
+  suite passed against SQLite and a freshly migrated disposable PostgreSQL 17
+  database. Registration, staff administration, operational permissions and
+  live-token/session-revocation verification remain unfinished.

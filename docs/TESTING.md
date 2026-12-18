@@ -21,6 +21,24 @@ generated test keys; an unauthenticated Compose request returned 401. No real
 Supabase user token was tested. This is not a full security audit,
 business-inventory test or production deployment test.
 
+On 2026-12-18, `backend\.venv\Scripts\python -m pytest backend\tests -q`
+passed **45 tests** with `GREENCARE_TEST_DATABASE_URL` pointed at a uniquely
+named, newly migrated disposable PostgreSQL 17 container. The same membership
+tests also ran on SQLite. They cover signed-subject tenant selection, active
+membership, inactive/cross-tenant denial, explicit role restrictions, role
+changes and revocation on the next request, and sanitized database failures.
+The test database used fictional records and was stopped and removed after
+the run. `python -m compileall -q backend\app backend\alembic backend\tests`
+also passed. These tests do not establish live Supabase compatibility,
+transactional authorization for writes, or production readiness.
+
+For PostgreSQL cases, provision a **separate disposable** database whose name
+starts with `greencare_test_`, apply `alembic upgrade head`, and set
+`GREENCARE_TEST_DATABASE_URL` to its `postgresql+psycopg` URL in the test
+process before running pytest. Test rows use rollback-only transactions; never
+point tests at an existing user or production database. Without this variable,
+the PostgreSQL cases are explicitly skipped and SQLite cases still run.
+
 When implemented, run targeted Flutter formatting, analysis, unit and widget
 tests; backend lint and pytest; isolated PostgreSQL migrations/integration tests;
 and supported platform builds. Critical tests must cover tenant and role

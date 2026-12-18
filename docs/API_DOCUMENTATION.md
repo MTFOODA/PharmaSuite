@@ -20,6 +20,24 @@ invalid tokens return 401; missing configuration or key-discovery failures
 return 503. It does not create a profile, verify a current session against
 Supabase, authorize a pharmacy membership, or expose business data.
 
+## Pharmacy memberships
+
+Both endpoints require the verified bearer token above and query the business
+database for the token subject on every request. No user ID or staff role
+supplied by the client grants access.
+
+| Method and path | Success | Failure |
+| --- | --- | --- |
+| `GET /v1/pharmacies` | `200` with an array of active memberships; a customer with none gets `[]`. | `401` for missing/invalid token; `503` if authentication or the database is unavailable. |
+| `GET /v1/pharmacies/{pharmacy_id}` | `200` with the caller's active membership for that pharmacy. | `404` for nonexistent, inactive, or another user's pharmacy; `401`/`503` as above. |
+
+Each membership contains `pharmacy_id`, `name_en`, nullable `name_ar`, and the
+caller's `role`. A reusable backend dependency can restrict a future endpoint to
+explicitly permitted staff roles, returning `403` for an active member with an
+insufficient role. No operational endpoint or membership administration is
+implemented. Mutation endpoints must additionally keep authorization and
+changes in a transaction with appropriate locking and audit controls.
+
 Other API endpoints are not implemented. Planned resources include authenticated profile and membership,
 catalog/search, inventory/batches/transfers, shelves, suppliers/purchases,
 POS/sales/returns, carts/orders/delivery, prescriptions, payments/webhooks,

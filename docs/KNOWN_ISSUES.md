@@ -1,8 +1,10 @@
 # Known issues and blockers
 
-- The Flutter project displays a setup status only; the backend exposes health
-  and verified identity only. The database migration covers identity/tenancy;
-  sign-in, tenant authorization and business features do not exist.
+- The Flutter project displays a setup status only; the backend exposes health,
+  verified identity and read-only active pharmacy memberships. The migration
+  covers identity/tenancy; sign-in, membership administration and business
+  operations do not exist. Operational permission enforcement and atomic
+  authorization for mutations remain unimplemented.
 - JWT verification has been tested with generated keys, not a real user token.
   HS256 and online session-revocation checks are not implemented; confirm the
   active Supabase signing method and required revocation policy before release.

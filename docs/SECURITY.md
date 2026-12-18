@@ -15,8 +15,12 @@ The current Compose file is local-development infrastructure only: the API is
 loopback-bound, PostgreSQL is not host-published, and the development database
 user is an initialization superuser. Do not use this identity in production.
 The health endpoints are public. The identity endpoint verifies asymmetric
-Supabase tokens but does not check membership or online session revocation.
-No business authorization has been implemented or audited.
+Supabase tokens but does not check online session revocation. Read-only
+pharmacy endpoints query active membership for the verified subject and do not
+reveal inaccessible pharmacies. A role-allowlist dependency is tested but
+does not yet protect any operational endpoint. This is not a security audit.
+Future mutations must check and lock authorization within the same transaction
+as the protected change, rather than relying solely on a prior read.
 
 Use atomic, audited and idempotent stock/financial operations; exact monetary
 values; provider-verified webhook signatures; and explicit error responses.

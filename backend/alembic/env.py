@@ -4,7 +4,7 @@ from logging.config import fileConfig
 
 from alembic import context
 
-from app.main import get_engine
+from app.database import get_engine
 
 config = context.config
 if config.config_file_name is not None:

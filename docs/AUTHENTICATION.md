@@ -22,9 +22,13 @@ revoked; define and test the required revocation policy before production.
 See [Supabase JWT verification](https://supabase.com/docs/guides/auth/jwts).
 
 Email registration/verification, login, reset, logout, session restoration and
-refresh remain unimplemented. Business roles and memberships must come from
-the business database and be enforced on every relevant endpoint. A customer
-must not self-assign staff privileges.
+refresh remain unimplemented. Read-only pharmacy endpoints now look up active
+business-database memberships using the verified subject. Their reusable
+role guard requires an explicit allowlist, but operational permissions and
+membership administration are not yet implemented. A customer cannot
+self-assign staff privileges through these read-only endpoints. Future
+mutations must authorize within the same appropriately locked transaction;
+the read-only guard alone does not guarantee that a role remains valid.
 
 Google OAuth setup requires an authorized Google Cloud project, consent screen,
 correct platform client IDs, redirect origins, Android signing fingerprints,
