@@ -1,6 +1,6 @@
 # Database schema
 
-Alembic revisions `20261218_01` and `20261218_02` define the implemented tables
+Alembic revisions `20261218_01` through `20261218_03` define the implemented tables
 below. They were tested only in disposable databases; migrations are not
 automatically applied on startup. The remaining entities in
 `REQUEST_MASTER.md`, section 31, are planned. Alembic is authoritative.
@@ -11,7 +11,8 @@ automatically applied on startup. The remaining entities in
 | `pharmacies` | Generated UUID primary key, required nonblank English name, optional Arabic name and creation timestamp. |
 | `pharmacy_memberships` | Composite pharmacy/profile primary key, restrictive foreign keys, checked staff role, creation timestamp and `is_active` defaulting to false. Indexed by profile. |
 
-Revision `20261218_02` adds tenant-scoped catalog and inventory foundations:
+Revision `20261218_02` adds tenant-scoped catalog and inventory foundations;
+revision `20261218_03` adjusts batch identity to preserve each receipt cost:
 
 | Table | Purpose and invariants |
 | --- | --- |
@@ -19,7 +20,7 @@ Revision `20261218_02` adds tenant-scoped catalog and inventory foundations:
 | `global_products` / `global_product_sources` / `global_product_barcodes` | Shared reference metadata, source provenance and unique global barcode mappings; no pharmacy price or stock. External data sources are not integrated until licensed and verified. |
 | `pharmacy_products` / `product_barcodes` | Pharmacy-owned product details, exact `NUMERIC(12,2)` selling price, minimum stock and listing state. Composite foreign keys prevent cross-pharmacy categories; medicine listings cannot be published until marked verified. Barcode uniqueness is pharmacy-scoped. |
 | `stock_locations` / `storage_positions` | Tenant-owned warehouse/store locations and uniquely coded positions. Composite keys keep positions within their pharmacy and balances in the position's actual location. |
-| `inventory_batches` / `inventory_balances` | Lot, optional expiry, received quantity, exact historical unit cost and per-batch/location on-hand and reserved quantities. Checks prohibit negative balances or over-reservation; an FEFO query index covers tenant, product, and expiry. |
+| `inventory_batches` / `inventory_balances` | Lot, optional expiry, received quantity, exact historical unit cost and per-batch/location on-hand and reserved quantities. Checks prohibit negative balances or over-reservation; an FEFO query index covers tenant, product, and expiry. Revision `20261218_03` permits separate receipt batches for repeated product/lot/expiry combinations so acquisition costs remain exact. Downgrading that revision can restore uniqueness only while such duplicate lots are absent. |
 | `stock_movements` | Idempotent, actor-attributed, tenant-scoped append-only ledger. A PostgreSQL trigger rejects row updates and deletes. |
 | `stock_transfers` / `stock_transfer_items` | Tenant-scoped transfer headers and positive batch quantities, with distinct source/destination locations and idempotency key. Atomic posting workflow remains to be implemented. |
 | `stock_alerts` | Tenant/product/location-scoped alert history with an active-condition partial unique index. Alert generation and resolution remain to be implemented. |
@@ -28,14 +29,16 @@ The five allowed staff roles are owner, pharmacist, cashier,
 warehouse employee and delivery employee. Customer profiles do not acquire a
 staff membership merely by registration. The API can provision a profile for
 the verified token subject, checks active membership for its pharmacy endpoints,
-and restricts catalog operations to owners and pharmacists. Inventory mutation,
-membership administration, and operational audit logging remain unimplemented.
+restricts catalog operations to owners and pharmacists, and supports authorized
+receiving plus read-only FEFO availability. Inventory adjustments, transfers,
+reservations, membership administration, and operational audit reporting remain
+unimplemented.
 `database/database_full_migration.sql` is generated from the complete ordered
-Alembic history and checked against its output in tests. No operational
-inventory API, seed categories, RLS policy, or public database access exists
-yet. Stock reservation, transfer, purchase, sale, and return write workflows
-must lock and authorize within their database transaction before they can be
-used.
+Alembic history and checked against its output in tests. Inventory receiving
+and FEFO availability APIs exist; seed categories, RLS policy, or public
+database access do not. Stock reservation, adjustment, transfer, purchase,
+sale, and return write workflows must lock and authorize within their database
+transaction before they can be used.
 
 ## Principal relationships
 

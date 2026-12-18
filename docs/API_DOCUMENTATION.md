@@ -82,12 +82,47 @@ verification process; the current API intentionally has no endpoint that
 grants that state.
 
 The catalog API does not include external provider integration, image uploads,
-inventory receiving, stock or shelf workflows, customer storefront access, or
-Flutter screens. Those are separate tasks and must not be presented as live.
+customer storefront access, or Flutter screens. The inventory API below is a
+separate backend feature; adjustments, transfers, alerts, and shelf workflows
+remain unimplemented.
 
-Planned resources include inventory/batches/transfers, shelves, suppliers/purchases,
-POS/sales/returns, carts/orders/delivery, prescriptions, payments/webhooks,
-reports, staff, settings and notifications. Sensitive endpoints must verify
+## Pharmacy inventory
+
+Inventory API operations require a verified bearer token and active membership
+in the path pharmacy. Receiving permits `owner`, `pharmacist`, and
+`warehouse_employee`; availability reads permit the same roles. Authorization
+and data changes are in one transaction. No customer-facing route exposes
+purchase costs.
+
+| Method and path | Behavior |
+| --- | --- |
+| `POST /v1/pharmacies/{pharmacy_id}/inventory/receipts` | Atomically create a cost-preserving receipt batch, location balance, and append-only `receipt` movement. |
+| `GET /v1/pharmacies/{pharmacy_id}/inventory/products/{product_id}/availability` | Return positive available batch balances, optionally filtered by `location_id`, sorted FEFO with non-expiring batches last. |
+
+Receipt JSON fields: `product_id`, `location_id`, optional `storage_position_id`,
+`lot_number`, optional `expires_on`, positive integer `quantity`, exact
+two-decimal `unit_cost`, UUID `idempotency_key`, and optional `reference`.
+Products, active locations, and optional active positions must belong to the
+same pharmacy. Past expiry dates are rejected because no quarantine workflow
+exists. Unavailable or cross-tenant references return `404`; invalid input
+returns `422`.
+
+The idempotency key is locked transactionally. A retry with the same actor and
+identical receipt returns `201` with the original batch and `replayed: true`;
+reusing the key for a different payload returns `409`. A repeated product/lot/
+expiry can create another receipt batch so its exact acquisition cost remains
+separate. Each batch, balance, and ledger movement commits or rolls back as one
+unit.
+
+Availability is calculated as `quantity_on_hand - quantity_reserved`, excludes
+expired and zero-available balances, and orders finite expiries earliest first.
+It is a read operation only; sale reservations, stock decrements, adjustments,
+transfers, alert generation, and shelf management are not implemented.
+
+Planned resources include remaining inventory adjustments/reservations/transfers,
+shelves, suppliers/purchases, POS/sales/returns, carts/orders/delivery,
+prescriptions, payments/webhooks, reports, staff, settings and notifications.
+Sensitive endpoints must verify
 Supabase access-token signature, issuer, audience, expiration and subject,
 then authorize the derived user and pharmacy. A client-supplied user ID is not
 proof of identity.

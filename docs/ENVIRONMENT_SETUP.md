@@ -60,12 +60,15 @@ The local database is `pharmacy_suite_db`. The test database name
 tests require a separate, newly created database whose name begins
 `greencare_test_`; set `GREENCARE_TEST_DATABASE_URL` to its
 `postgresql+psycopg` URL. API tests commit fictional, uniquely identified test
-rows and remove those exact rows during teardown. Never point it at the local
-development database or an existing user database. Revisions
-`20261218_01` and `20261218_02` create identity, tenancy, catalog and inventory
-foundations. Category, custom-product, listing-state, barcode, and local
-verified-reference catalog endpoints are implemented; inventory API workflows
-are not. Never run downgrades or
+rows. Inventory tests intentionally retain fictional ledger rows because the
+movement table is append-only; discard the entire disposable test database
+after the suite. Never point tests at the local development database or an
+existing user database. Revisions
+`20261218_01` through `20261218_03` create identity, tenancy, catalog and
+inventory foundations. Category, custom-product, listing-state, barcode, and local
+verified-reference catalog endpoints are implemented, as are transactional
+inventory receiving and expiry-safe availability. Adjustments, reservations,
+transfers, alert generation, and shelf workflows are not. Never run downgrades or
 destructive migration tests on a real or production database. Seed, backup and
 restoration workflows are not implemented yet. The local initialization user
 is a PostgreSQL superuser; do not reuse this Compose configuration for

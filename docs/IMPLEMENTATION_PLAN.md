@@ -39,7 +39,9 @@ providers, secure infrastructure, and explicit deployment approval.
 - PH04-T001C: external catalog provider; blocked until licensed source
   documentation, access terms and any required credentials are supplied.
 - PH04-T002: transactional inventory receiving, exact historical costs,
-  idempotent movements, FEFO availability and concurrency controls.
+  idempotent movements, FEFO availability and concurrency controls. API
+  vertical slice implemented and PostgreSQL-tested; full inventory UI,
+  adjustments, reservations and movement workflows remain.
 - PH04-T003/T004: stock alerts, smart shelves and transfers; each depends on
   verified inventory operations.
 

@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.catalog import router as catalog_router
 from app.database import get_engine
+from app.inventory import router as inventory_router
 from app.pharmacies import router as pharmacies_router
 from app.profiles import router as profiles_router
 from app.security import authenticated_subject
@@ -20,6 +21,7 @@ app = FastAPI(title="GreenCare API", version="0.1.0")
 app.include_router(pharmacies_router)
 app.include_router(profiles_router)
 app.include_router(catalog_router)
+app.include_router(inventory_router)
 
 
 class HealthStatus(BaseModel):

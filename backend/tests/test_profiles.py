@@ -119,7 +119,11 @@ def test_missing_profile_and_idempotent_provisioning(client, engine, subjects):
     assert retry.json() == first.json()
     assert client.get("/v1/me/profile").json() == first.json()
     with engine.connect() as connection:
-        assert connection.execute(select(func.count()).select_from(profiles)).scalar_one() == 1
+        assert connection.execute(
+            select(func.count())
+            .select_from(profiles)
+            .where(profiles.c.id == subjects[0])
+        ).scalar_one() == 1
         assert connection.execute(
             select(func.count())
             .select_from(memberships)
@@ -248,7 +252,9 @@ def test_unauthenticated_profile_requests_are_rejected():
         assert client.post("/v1/me/profile", json={}).status_code == 401
 
 
-def test_concurrent_provisioning_returns_one_persisted_profile(client, engine):
+def test_concurrent_provisioning_returns_one_persisted_profile(
+    client, engine, subjects
+):
     """تنتج الطلبات المتزامنة في PostgreSQL ملفاً واحداً بالاسم نفسه."""
     if engine.dialect.name != "postgresql":
         pytest.skip("Concurrent provisioning requires PostgreSQL")
@@ -266,4 +272,8 @@ def test_concurrent_provisioning_returns_one_persisted_profile(client, engine):
     assert responses[0].json() == responses[1].json()
     assert responses[0].json()["display_name"] in {"First", "Second"}
     with engine.connect() as connection:
-        assert connection.execute(select(func.count()).select_from(profiles)).scalar_one() == 1
+        assert connection.execute(
+            select(func.count())
+            .select_from(profiles)
+            .where(profiles.c.id == subjects[0])
+        ).scalar_one() == 1

@@ -18,3 +18,12 @@ second independently maintained schema.
 The inspected prototype explicitly simulates scanner, checkout and login.
 Its visual structure is a reference only; never treat its financial figures,
 products, identities or successful demo actions as production truth.
+
+## 2026-12-18: Preserve cost per receipt batch
+
+The user selected separate receipt batches when the same product, manufacturer
+lot, and expiry date are received again. Each receipt must retain its exact
+unit cost and its own idempotency/audit record; do not merge costs with a
+weighted average. Migration `20261218_03` removes the lot uniqueness constraint.
+Downgrading to `20261218_02` can restore that constraint only when repeated
+product/lot/expiry combinations are absent; never merge or discard their costs.

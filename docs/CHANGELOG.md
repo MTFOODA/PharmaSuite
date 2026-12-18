@@ -46,3 +46,9 @@
   EAN/UPC and UPC-E test vectors exposed and fixed EAN-13 checksum weighting.
   No external provider or Flutter catalog UI was added. Checkpoint:
   `216e6f57484dade6a9d5ed0f1d30ab747bc4d421`.
+- Added `20261218_03` and inventory API support for transactional, idempotent
+  receipt batches with exact acquisition costs and FEFO availability. Separate
+  batches preserve different costs for repeated product/lot/expiry receipts.
+  Migration upgrade/downgrade/re-upgrade passed; the full backend suite passed
+  97 tests with one intentional SQLite-only concurrency skip. Checkpoint
+  pending.

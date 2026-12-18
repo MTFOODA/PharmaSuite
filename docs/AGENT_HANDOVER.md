@@ -3,14 +3,13 @@
 ## Current checkpoint
 
 - Current phase: PH04, catalog and inventory.
-- Last completed task: PH04-T001B, pharmacy catalog API.
-- Next task: PH04-T002, transactional inventory API. It is not started.
-- Current branch: `main`. Catalog implementation commit:
-  `216e6f57484dade6a9d5ed0f1d30ab747bc4d421`. The commit is local; verify the
-  remote branch before assuming it has been pushed.
-- Alembic head: `20261218_02`. The schema migration and generated SQL artifact
-  were previously verified through upgrade, downgrade to `20261218_01`, and
-  re-upgrade on disposable PostgreSQL 17.
+- Last completed task: PH04-T002 inventory receiving and availability API.
+- Next task: PH04-T003 smart shelves and stock alerts; it is not started.
+- Current branch: `main`. Catalog checkpoint `216e6f57484dade6a9d5ed0f1d30ab747bc4d421`
+  and docs follow-up `dfa2f783606d0f54e4f6e8ed766d73215ff4bfa9` are pushed.
+  Inventory changes are verified locally and are awaiting their checkpoint.
+- Alembic head: `20261218_03`. Migration upgrade/downgrade/re-upgrade and the
+  generated SQL artifact were verified on disposable PostgreSQL 17.
 
 ## Completed catalog API
 
@@ -31,22 +30,41 @@ skip**; `compileall` passed and Pylance reported no diagnostics on the changed
 API and test files. EAN-13, EAN-8, UPC-A, UPC-E, Code 128 and GS1 vectors are
 covered. No existing database was modified.
 
-Files changed for this checkpoint: `backend/app/authorization.py`,
+Catalog checkpoint files: `backend/app/authorization.py`,
 `backend/app/catalog.py`, `backend/app/main.py`,
-`backend/tests/test_catalog_api.py`, `README.md`, and the API, schema, security,
-testing, setup, status, plan, changelog, known-issues and handover documents.
-Recheck `git status --short --branch` and the commit log before continuing.
+`backend/tests/test_catalog_api.py`, `README.md`, and API/schema/security/
+testing/setup/status/plan/changelog/known-issues/handover documentation.
+
+## Completed inventory API
+
+The user chose distinct receipt batches when product, manufacturer lot, and
+expiry repeat so each purchase cost remains exact. Migration `20261218_03`
+removes the previous lot uniqueness rule; downgrading to `20261218_02` is safe
+only if duplicate product/lot/expiry combinations do not exist.
+
+`backend/app/inventory.py` is registered in `backend/app/main.py`. Receipt
+operations authorize owner, pharmacist, or warehouse roles in-transaction,
+lock idempotency keys, and atomically write batch, balance, and append-only
+movement rows. Exact payload retries replay the original batch; changed
+payloads conflict. Expired stock cannot be received into sellable inventory.
+Availability computes on-hand less reserved, excludes expired and inactive-
+location rows, and returns batches in FEFO order. Stock decrements, adjustments,
+reservations, transfers, alerts, and Flutter inventory screens remain absent.
+
+Migration upgrade/downgrade/re-upgrade passed on a new disposable PostgreSQL
+database. The full backend suite passed **97 tests and 1 intentional
+SQLite-only concurrency skip**; compilation passed; Pylance had no diagnostics
+on the inventory API or tests. Inventory API test rows are fictional and remain in the disposable database
+because the movement ledger is append-only. The test database was dropped
+after the full-suite run; discard each database after the run.
 
 ## Next recommended action
 
-Implement PH04-T002 inventory receiving and FEFO availability as a vertical
-slice: validate tenant/role inside the same transaction, store exact historical
-unit cost, create batch/location balance and append-only movement records
-atomically, require idempotency, and test retry, rollback, expiry, reserved
-stock, tenant denial, and concurrent access in disposable PostgreSQL. Do not
-implement stock decrement/reservations without the concurrency tests. Update
-the Flutter feature only after the backend contract and transaction behavior
-pass.
+Implement PH04-T003 smart shelf API and stock alerts from real batches, balances,
+and storage positions: tenant-scoped position management, low/out-of-stock and
+expiry alerts, deduplication/resolution, scheduler-safe idempotency, and tests
+for multiple batches and locations. Keep UI status explicit; do not make a
+prototype look live before it uses these APIs.
 
 Then continue PH04 smart shelves, alert generation, and transfers. Suppliers,
 purchases, POS, customer commerce, orders/delivery, reports, payments and

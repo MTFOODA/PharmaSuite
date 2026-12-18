@@ -327,4 +327,10 @@ CREATE TRIGGER trg_stock_movements_append_only
 
 UPDATE alembic_version SET version_num='20261218_02' WHERE alembic_version.version_num = '20261218_01';
 
+-- Running upgrade 20261218_02 -> 20261218_03
+
+ALTER TABLE inventory_batches DROP CONSTRAINT uq_inventory_batch_lot;
+
+UPDATE alembic_version SET version_num='20261218_03' WHERE alembic_version.version_num = '20261218_02';
+
 COMMIT;

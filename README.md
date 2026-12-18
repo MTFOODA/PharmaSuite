@@ -31,10 +31,11 @@ health checks, token-verified identity, self-profile provisioning, and
 read-only access to the authenticated user's active pharmacy memberships,
 plus tenant- and role-protected pharmacy catalog endpoints for categories,
 custom products, listing state, barcode lookup, and verified local reference
-search. Alembic revisions `20261218_01` and `20261218_02` provide identity,
-catalog, and inventory schema foundations. Flutter catalog UI, inventory
-workflows, sign-in, profile editing, and other pharmacy/customer features are
-not yet available.
+search, transactional inventory receiving, and expiry-safe FEFO availability.
+Alembic revisions `20261218_01` through `20261218_03` provide identity,
+catalog, and inventory schema. Flutter catalog/inventory UI, stock adjustments,
+transfers, alerts, sign-in, profile editing, and other pharmacy/customer
+features are not yet available.
 
 ## Local API and database
 

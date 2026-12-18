@@ -30,12 +30,16 @@ The catalog/inventory schema uses tenant-composite foreign keys, exact decimal
 money, nonnegative balance and reservation constraints, and a database trigger
 that prevents updating or deleting stock-movement ledger rows. These schema
 controls are not a substitute for backend authorization, operational audit
-review, or transactional stock APIs. Catalog routes now verify and lock the
-active pharmacy membership in the same transaction and allow only owners and
+review, or transactional stock APIs. Catalog routes verify and lock the active
+pharmacy membership in the same transaction and allow only owners and
 pharmacists. Product creation defaults to unverified draft state, and the API
 does not permit marking medicine verification directly. Global reference
 search returns only locally stored verified rows; no external provider is
-integrated. No real product, batch, or customer data has been loaded.
+integrated. Inventory receipts authorize owners, pharmacists, or warehouse
+employees inside the transaction, lock idempotency keys, store exact receipt
+cost, and atomically create balances and append-only movements. Availability
+excludes expired batches, reservations, and inactive locations. No real
+product, batch, or customer data has been loaded.
 
 Use atomic, audited and idempotent stock/financial operations; exact monetary
 values; provider-verified webhook signatures; and explicit error responses.

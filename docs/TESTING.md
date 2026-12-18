@@ -62,6 +62,20 @@ Python compilation passed and Pylance reported no diagnostics for the changed
 API and test files. The temporary test database/container was removed after
 verification. No live provider, production data, or existing database was used.
 
+The inventory receiving checkpoint added migration `20261218_03` for separate
+cost-preserving receipt batches. Upgrade, downgrade to `20261218_02`, and
+re-upgrade passed on a new disposable PostgreSQL 17 database before any
+duplicate-lot receipts were inserted. The full backend suite passed **97 tests
+with 1 intentional SQLite-only concurrency skip** on a disposable migrated
+PostgreSQL database, and Python compilation passed. Targeted coverage includes
+atomic rollback, duplicate-key replay and mismatch, concurrent retries,
+repeated lot/expiry with different exact costs, role and tenant denial,
+FEFO ordering, expired and fully reserved exclusion, and migration artifact
+synchronization. Inventory tests create randomized fictional rows in that
+database because the stock ledger is append-only; discard the dedicated test
+database after the run. Downgrade to `20261218_02` is safe only when no repeated
+product/lot/expiry receipts exist.
+
 `.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
 suite on GitHub Actions with fictional service credentials and read-only
 repository permissions. Its YAML structure was parsed and checked locally.
