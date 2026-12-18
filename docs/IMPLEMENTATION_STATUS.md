@@ -2,6 +2,23 @@
 
 ## UI reconstruction priority — 2026-12-19
 
+**Bulk preview, base `f71587a`:** all 17 primary navigation destinations now
+open in debug preview. Added inventory-backed shelf and alert views, report,
+staff and settings panels, and a customer shell with public reference search,
+category filters, product details and temporary favorites. Cart, customer
+orders and profile show explicit access limitations; they are not completed
+shopping workflows. Shelf/alert views cover only the first 100 fictional rows;
+they are not production stock alerts. No authenticated operations, payment,
+checkout, staff permissions or clinical approvals were added.
+
+Localization generation, analysis, 39 local tests and a debug Web build passed;
+two live tests skipped. Widget tests exercised navigation to all 17 destinations
+and narrow Arabic customer navigation. Design parity, complete dialogs, mobile
+visual review and production functionality remain incomplete. See the checklist
+in `FIGMA_DESIGN_AUDIT.md`; this is not acceptance of all screens. A debug Web
+browser showed desktop shelves and an unconfigured customer Shop. The
+390-pixel capture was clipped and does not establish mobile visual parity.
+
 **Latest progress, base `6a5a0a0`:** management preview now includes POS and
 Orders routes and the five-item mobile navigation. POS searches fictional
 inventory and maintains a quantity-limited local basket across navigation;

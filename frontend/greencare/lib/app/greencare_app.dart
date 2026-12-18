@@ -12,7 +12,9 @@ import '../features/dev_sessions/domain/dev_session.dart';
 import '../features/dev_sessions/presentation/dev_sessions_cubit.dart';
 import '../features/dev_sessions/presentation/dev_sessions_page.dart';
 import '../features/demo/presentation/demo_dashboard_page.dart';
+import '../features/demo/presentation/demo_customer_page.dart';
 import '../features/demo/presentation/demo_operations_page.dart';
+import '../features/demo/presentation/demo_workspace_page.dart';
 import '../features/inventory/data/inventory_repository.dart';
 import '../features/inventory/presentation/inventory_page.dart';
 import '../features/suppliers/data/supplier_repository.dart';
@@ -20,6 +22,7 @@ import '../features/suppliers/presentation/suppliers_page.dart';
 import '../l10n/app_localizations.dart';
 import 'dependencies.dart';
 import 'greencare_theme.dart';
+import 'management_navigation.dart';
 import 'preview_controls.dart';
 
 /// يهيئ مسارات التطبيق وسماته دون إتاحة جلسات التطوير في إصدارات الإنتاج.
@@ -81,7 +84,9 @@ class _GreenCareAppState extends State<GreenCareApp> {
             path: '/catalog',
             builder: (context, _) => _withPreviewBanner(
               context,
-              reference == null
+              kDebugMode && widget.previewCustomer
+                  ? DemoCustomerPage(repository: reference)
+                  : reference == null
                   ? const _RuntimeConfigurationPage()
                   : GlobalCatalogPage(
                       repository: reference,
@@ -155,6 +160,33 @@ class _GreenCareAppState extends State<GreenCareApp> {
               },
             ),
           ]);
+          for (final entry in {
+            '/shelves': ManagementSection.shelves,
+            '/alerts': ManagementSection.alerts,
+            '/reports': ManagementSection.reports,
+            '/staff': ManagementSection.staff,
+            '/settings': ManagementSection.settings,
+          }.entries) {
+            routes.add(
+              GoRoute(
+                path: entry.key,
+                builder: (context, state) {
+                  final session = state.extra;
+                  if (session is! DevSession) {
+                    return const _AuthenticationDeferredPage();
+                  }
+                  return _withPreviewBanner(
+                    context,
+                    DemoWorkspacePage(
+                      section: entry.value,
+                      session: session,
+                      inventory: inventoryRepository,
+                    ),
+                  );
+                },
+              ),
+            );
+          }
         }
       }
       routes

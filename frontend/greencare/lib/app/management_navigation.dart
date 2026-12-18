@@ -6,7 +6,19 @@ import '../l10n/app_localizations.dart';
 import 'greencare_theme.dart';
 import 'preview_controls.dart';
 
-enum ManagementSection { dashboard, pos, orders, suppliers, catalog, inventory }
+enum ManagementSection {
+  dashboard,
+  pos,
+  orders,
+  suppliers,
+  catalog,
+  inventory,
+  shelves,
+  alerts,
+  reports,
+  staff,
+  settings,
+}
 
 /// يوفر تنقلاً متجاوباً بين الوحدات المتاحة دون عرض مسارات غير منفذة.
 class ManagementNavigation extends StatelessWidget {
@@ -57,6 +69,13 @@ class ManagementNavigation extends StatelessWidget {
           icon: Icons.shopping_bag_outlined,
           label: strings.ordersTitle,
         ),
+      if (preview != null)
+        _ManagementItem(
+          section: ManagementSection.shelves,
+          path: '/shelves',
+          icon: Icons.grid_view,
+          label: strings.smartShelves,
+        ),
       if (session.role == 'owner' || session.role == 'pharmacist')
         _ManagementItem(
           section: ManagementSection.catalog,
@@ -64,12 +83,39 @@ class ManagementNavigation extends StatelessWidget {
           icon: Icons.menu_book_outlined,
           label: strings.catalogTitle,
         ),
+      if (preview != null)
+        _ManagementItem(
+          section: ManagementSection.alerts,
+          path: '/alerts',
+          icon: Icons.notifications_none,
+          label: strings.stockAlerts,
+        ),
       _ManagementItem(
         section: ManagementSection.suppliers,
         path: '/suppliers',
         icon: Icons.local_shipping_outlined,
         label: strings.supplierTitle,
       ),
+      if (preview != null) ...[
+        _ManagementItem(
+          section: ManagementSection.reports,
+          path: '/reports',
+          icon: Icons.bar_chart,
+          label: strings.reportsTitle,
+        ),
+        _ManagementItem(
+          section: ManagementSection.staff,
+          path: '/staff',
+          icon: Icons.people_outline,
+          label: strings.staffTitle,
+        ),
+        _ManagementItem(
+          section: ManagementSection.settings,
+          path: '/settings',
+          icon: Icons.settings_outlined,
+          label: strings.settingsTitle,
+        ),
+      ],
     ];
 
     void navigate(_ManagementItem item) =>

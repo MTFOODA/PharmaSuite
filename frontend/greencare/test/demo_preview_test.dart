@@ -1,11 +1,97 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greencare/app/management_navigation.dart';
 import 'package:greencare/features/catalog/domain/catalog.dart';
 import 'package:greencare/features/catalog/domain/global_catalog_repository.dart';
 import 'package:greencare/features/demo/data/demo_repositories.dart';
 import 'package:greencare/features/demo/presentation/demo_preview_app.dart';
 
 void main() {
+  testWidgets('all management preview destinations open', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DemoPreviewApp(locale: Locale('en')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy management'));
+    await tester.pumpAndSettle();
+    for (final entry in {
+      'Dashboard': 'Welcome to GreenCare',
+      'POS': 'Sale basket',
+      'Orders': 'Prescription review',
+      'Inventory': 'Batch-level quantities and availability by stock location.',
+      'Smart Shelves': 'DEMO-A1',
+      'Product Catalog': 'Custom products are unverified drafts. Medicines stay unpublished until an authorized review.',
+      'Stock Alerts': 'No matching alerts in the loaded rows.',
+      'Suppliers': 'Supplier directory',
+      'Reports': 'Sales and financial reports are unavailable in preview.',
+      'Staff': 'Team members',
+      'Settings': 'Preferences',
+    }.entries) {
+      final item = find.descendant(
+        of: find.byType(ManagementNavigation),
+        matching: find.text(entry.key),
+      );
+      await tester.ensureVisible(item);
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+      expect(find.text(entry.value), findsWidgets, reason: entry.key);
+    }
+  });
+
+  testWidgets('customer navigation keeps reference favorites local', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final reference = _ReferenceRepository();
+    await tester.pumpWidget(
+      DemoPreviewApp(
+        referenceRepository: reference,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Customer application: public catalog only'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Save favorite'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Favorites').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Reference result for test'), findsOneWidget);
+    await tester.tap(find.text('Categories').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a product category'), findsOneWidget);
+    await tester.tap(find.text('Cart').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Shopping and checkout require an authorized store.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('My Orders').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Order history requires a customer account.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Profile').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Customer profile and addresses require a customer account.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('exit-preview')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Customer application: public catalog only'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Favorites').first);
+    await tester.pumpAndSettle();
+    expect(find.text('No favorite reference products yet.'), findsOneWidget);
+  });
+
   testWidgets('POS basket is limited, survives navigation and resets on exit', (
     tester,
   ) async {
@@ -241,6 +327,38 @@ void main() {
     await tester.tap(find.text('الطلبات'));
     await tester.pumpAndSettle();
     expect(find.text('طلب تجريبي أ'), findsOneWidget);
+  });
+
+  testWidgets('customer navigation works in narrow Arabic preview', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      DemoPreviewApp(
+        referenceRepository: _ReferenceRepository(),
+        locale: const Locale('ar'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تطبيق العميل: الكتالوج المرجعي فقط'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('السلة'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('التسوق وإتمام الطلب يتطلبان متجراً مخولاً.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('المزيد'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الملف الشخصي'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('الملف الشخصي والعناوين تتطلب حساب عميل.'),
+      findsOneWidget,
+    );
   });
 
   test('demo repository rejects financial writes', () async {

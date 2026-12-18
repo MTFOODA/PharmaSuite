@@ -4,6 +4,26 @@
 
 ### UI-REBUILD-001 — 2026-12-19, in progress
 
+- Bulk preview from `f71587a` adds routes for Smart Shelves, Stock Alerts,
+  Reports, Staff and Settings, plus a customer shell covering Shop, Categories,
+  Favorites, Cart, My Orders and Profile. Shelf and alert displays use only the
+  first 100 fictional inventory rows; alert comparisons are per row, not
+  production aggregate alerts. Customer Shop uses the existing public catalog
+  repository and offers local favorites and product details; Cart, My Orders
+  and Profile explicitly describe unavailable authorized functionality.
+- `flutter gen-l10n`, `flutter analyze`, 39 tests and the debug Web build
+  passed; two live tests skipped. Widget tests visited all 17 destinations and
+  exercised customer favorites and narrow Arabic navigation. A debug browser
+  showed desktop shelves and customer Shop without public catalog defines;
+  the requested 390-pixel capture was clipped. This is coverage,
+  not completion: reference typography/assets, full responsive visual parity,
+  many dialogs, checkout, stock/staff operations and protected runtime
+  integration remain missing. No production transactions or RLS changes.
+- Next: compare actual desktop/mobile UI against Figma, reconstruct incomplete
+  screen compositions and dialogs, and connect only authorized repositories.
+  Keep the public catalog distinct from an actual storefront. See the updated
+  screen checklist for per-screen gaps.
+
 - From `6a5a0a0`, added preview-only POS and Orders routes, five-item mobile
   navigation and dashboard links. POS searches isolated inventory and holds a
   quantity-limited in-memory basket while navigating; exit disposes it. Orders

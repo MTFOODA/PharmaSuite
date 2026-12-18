@@ -2,6 +2,12 @@
 
 ## 2026-12-19
 
+- UI-REBUILD-001: added remaining preview destinations, inventory-row shelf
+  and alert views, reporting/staff/settings panels and customer reference
+  browsing, categories and local favorites. Cart/orders/profile remain
+  unavailable placeholders. Analysis, 39 tests and debug Web build passed;
+  two live tests skipped. Complete visual parity and real workflows remain
+  unfinished.
 - UI-REBUILD-001: added isolated POS basket/search and fictional order
   filtering/details, five-destination mobile navigation and dashboard links.
   No payment, stock or clinical writes. Analyzer and 36 local tests passed;
