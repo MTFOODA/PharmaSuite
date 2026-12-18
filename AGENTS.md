@@ -30,8 +30,13 @@ execution grants and server-derived identity. Never put database credentials,
 service-role keys, test bypasses or private data in Flutter or Git.
 
 Do not reset or destructively change the hosted project. Never migrate until
-the current database state, migration plan and grants are verified. Run
-destructive tests only against an isolated Supabase branch or test project.
+the current database state, migration plan and grants are verified.
+The owner's latest 2026-12-18 decision designates the existing project for
+development: additive migrations and scoped, non-destructive integration tests
+are authorized there. Use isolated test records and clean up only those records.
+Do not create paid branches, purchase infrastructure, reset schemas, or run
+destructive rollback/reapply tests. Final authentication UI remains deferred;
+real identity authorization and RLS are still required for protected workflows.
 The owner explicitly authorized deleting only the identified EFS archive and
 checksum after the new Supabase configuration is verified, despite no
 alternate full backup. Do not delete before that end-to-end verification or

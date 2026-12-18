@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/catalog/data/catalog_repository.dart';
+import '../features/catalog/domain/global_catalog_repository.dart';
+import '../features/catalog/presentation/global_catalog_page.dart';
 import '../features/catalog/presentation/catalog_page.dart';
 import '../features/dev_sessions/data/dev_session_repository.dart';
 import '../features/dev_sessions/domain/dev_session.dart';
@@ -25,6 +27,7 @@ class GreenCareApp extends StatefulWidget {
     this.supplierRepository,
     this.catalogRepository,
     this.inventoryRepository,
+    this.referenceRepository,
   });
 
   final Locale? locale;
@@ -32,6 +35,7 @@ class GreenCareApp extends StatefulWidget {
   final SupplierRepository? supplierRepository;
   final CatalogRepository? catalogRepository;
   final InventoryRepository? inventoryRepository;
+  final GlobalCatalogRepository? referenceRepository;
 
   @override
   State<GreenCareApp> createState() => _GreenCareAppState();
@@ -43,6 +47,30 @@ class _GreenCareAppState extends State<GreenCareApp> {
   @override
   void initState() {
     super.initState();
+    // لا تنشئ جلسات وهمية في التشغيل الفعلي؛ الحقن القديم لاختبارات الواجهات فقط.
+    if (widget.devSessionRepository == null) {
+      final reference =
+          widget.referenceRepository ??
+          (services.isRegistered<GlobalCatalogRepository>()
+              ? services<GlobalCatalogRepository>()
+              : null);
+      _router = GoRouter(
+        initialLocation: '/catalog',
+        routes: [
+          GoRoute(
+            path: '/catalog',
+            builder: (_, _) => reference == null
+                ? const _RuntimeConfigurationPage()
+                : GlobalCatalogPage(
+                    repository: reference,
+                    pharmacyId: '',
+                    canConfigure: false,
+                  ),
+          ),
+        ],
+      );
+      return;
+    }
     final devRepository =
         widget.devSessionRepository ?? services<DevSessionRepository>();
     final supplierRepository =
@@ -163,6 +191,19 @@ class _GreenCareAppState extends State<GreenCareApp> {
       routerConfig: _router,
     );
   }
+}
+
+class _RuntimeConfigurationPage extends StatelessWidget {
+  const _RuntimeConfigurationPage();
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(AppLocalizations.of(context)!.runtimeConfigurationRequired),
+      ),
+    ),
+  );
 }
 
 class _AuthenticationDeferredPage extends StatelessWidget {

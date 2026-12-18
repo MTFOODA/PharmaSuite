@@ -70,6 +70,9 @@ class GlobalCatalogProduct {
     this.manufacturer,
     this.countryOfOrigin,
     this.imageUrl,
+    this.sourceUrl,
+    this.sourceName,
+    this.sourceLicense,
   });
 
   final String id;
@@ -83,6 +86,9 @@ class GlobalCatalogProduct {
   final String? manufacturer;
   final String? countryOfOrigin;
   final String? imageUrl;
+  final String? sourceUrl;
+  final String? sourceName;
+  final String? sourceLicense;
 
   factory GlobalCatalogProduct.fromJson(Map<String, Object?> json) =>
       GlobalCatalogProduct(
@@ -97,5 +103,8 @@ class GlobalCatalogProduct {
         manufacturer: json['manufacturer'] as String?,
         countryOfOrigin: json['country_of_origin'] as String?,
         imageUrl: json['image_url'] as String?,
+        sourceUrl: json['source_url'] as String?,
+        sourceName: json['source_name'] as String?,
+        sourceLicense: json['source_license'] as String?,
       );
 }

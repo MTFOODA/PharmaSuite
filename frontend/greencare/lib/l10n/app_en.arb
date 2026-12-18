@@ -119,6 +119,7 @@
   "previousPage": "Previous",
   "nextPage": "Next",
   "globalCatalog": "Global catalog",
+  "runtimeConfigurationRequired": "The catalog connection is not configured for this build.",
   "globalCatalogNotice": "Search authorized reference sources. Coverage and verification depend on the source.",
   "marketEvidenceNotice": "Egyptian availability and dispensing eligibility require separate verification.",
   "searchCatalog": "Search catalog",

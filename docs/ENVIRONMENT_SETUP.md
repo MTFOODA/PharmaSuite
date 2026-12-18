@@ -11,9 +11,15 @@ flutter analyze
 flutter test
 ```
 
-The official `supabase_flutter` package is a dependency. No publishable
-Supabase key is currently configured in the project. When wiring the runtime,
-provide environment-specific public values at build time, for example:
+The official `supabase_flutter` package is initialized at runtime. Supply public
+build-time values. The owner's ignored `supabase/.temp/public-runtime.json`
+contains only project URL and publishable key; from `frontend/greencare` use:
+
+```powershell
+flutter run --dart-define-from-file=../../supabase/.temp/public-runtime.json
+```
+
+On another machine, provide equivalent public values, for example:
 
 ```powershell
 flutter run `
@@ -32,12 +38,13 @@ The existing CLI login and link were verified on 2026-12-18. Management-based
 previously failing direct PostgreSQL connection. See
 [inspection results](SUPABASE_INSPECTION.md) for metadata and exact commands.
 
-The repository includes `supabase/config.toml` and ordered SQL migrations.
+The repository includes `supabase/config.toml` and three applied SQL migrations.
 Local Supabase CLI development currently uses Docker, which is not the target
 runtime. Do not start a local stack or apply migrations to the application
-project as a substitute for an isolated test project. The required next
-verification environment is a separate Supabase branch/test project with
-fictional data and its own publishable configuration.
+project reset as a substitute for scoped tests. The owner designated the
+existing project for development; use only additive migrations and isolated
+test records. Do not create paid branches. The live catalog requires no Auth
+identity; protected pharmacy writes still require real membership.
 
 The supplied PostgreSQL connection file and CA certificate are private,
 ignored local files. They were used for prior read-only TLS inspection only;

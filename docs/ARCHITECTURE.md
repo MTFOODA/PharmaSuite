@@ -26,6 +26,14 @@ idempotent and concurrency-tested.
 
 ## Current migration state
 
+Current runtime: official Supabase Flutter SDK initialized from public defines,
+Supabase-only DI, and public reference catalog browsing. Three catalog migrations
+are applied, all 11 tables have RLS, scoped hosted SQL tests pass, and live public
+SDK search/pagination/denial tests pass. Real Open Beauty Facts data is manually
+synchronized with attribution into a separate unverified reference dataset.
+Protected management identity/success paths and SB02 business RPCs remain
+unfinished. The older scaffold-only paragraphs below are historical.
+
 The Supabase Flutter package and CLI project configuration are present. The
 first SQL migration creates `greencare` / `greencare_private`, identity and
 membership foundations, provider provenance, categories and pharmacy catalog

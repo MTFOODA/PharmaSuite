@@ -12,23 +12,32 @@ class GlobalCatalogPage extends StatelessWidget {
     required this.repository,
     required this.pharmacyId,
     this.categories = const [],
+    this.canConfigure = true,
     super.key,
   });
 
   final GlobalCatalogRepository repository;
   final String pharmacyId;
   final List<ProductCategory> categories;
+  final bool canConfigure;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => GlobalCatalogCubit(repository, pharmacyId)..search(),
-    child: _GlobalCatalogView(categories: categories),
+    child: _GlobalCatalogView(
+      categories: categories,
+      canConfigure: canConfigure,
+    ),
   );
 }
 
 class _GlobalCatalogView extends StatefulWidget {
-  const _GlobalCatalogView({required this.categories});
+  const _GlobalCatalogView({
+    required this.categories,
+    required this.canConfigure,
+  });
   final List<ProductCategory> categories;
+  final bool canConfigure;
 
   @override
   State<_GlobalCatalogView> createState() => _GlobalCatalogViewState();
@@ -144,12 +153,19 @@ class _GlobalCatalogViewState extends State<_GlobalCatalogView> {
                               : s.unverified,
                         ),
                         Text(s.marketEvidenceNotice),
-                        TextButton(
-                          onPressed: state.isSaving
-                              ? null
-                              : () => _configure(product),
-                          child: Text(s.configureProduct),
-                        ),
+                        if (product.sourceName != null)
+                          Text(
+                            '${product.sourceName} · ${product.sourceLicense ?? ''}',
+                          ),
+                        if (product.sourceUrl != null)
+                          SelectableText(product.sourceUrl!),
+                        if (widget.canConfigure)
+                          TextButton(
+                            onPressed: state.isSaving
+                                ? null
+                                : () => _configure(product),
+                            child: Text(s.configureProduct),
+                          ),
                       ],
                     ),
                   ),

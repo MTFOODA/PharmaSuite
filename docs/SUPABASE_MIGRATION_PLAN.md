@@ -1,5 +1,15 @@
 # Supabase migration plan
 
+## Latest owner decision — supersedes isolated-branch gates below
+
+The existing project is designated for development. Additive migrations after
+fresh metadata/grant inspection and non-destructive tests with isolated records
+are authorized. No paid branches, infrastructure purchases, schema resets or
+destructive downgrade/reapply tests. Test records must be cleaned up through
+transaction rollback or by their exact known identifiers only. Do not touch
+unrelated data, managed schemas or database roles. Older branch requirements
+below remain historical and no longer block this authorized development work.
+
 ## Current checkpoint
 
 The owner selected a Supabase-native architecture on 2026-12-18. The first

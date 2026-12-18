@@ -2,7 +2,7 @@ project_id = "pharmacy-suite-greencare"
 
 [api]
 enabled = true
-schemas = ["public", "greencare"]
+schemas = ["public", "graphql_public", "greencare"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
@@ -17,4 +17,3 @@ enabled = false
 
 [auth]
 enabled = true
-enable_signup = false

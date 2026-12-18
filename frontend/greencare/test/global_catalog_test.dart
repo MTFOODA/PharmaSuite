@@ -6,9 +6,27 @@ import 'package:greencare/features/catalog/domain/catalog.dart';
 import 'package:greencare/features/catalog/domain/global_catalog_repository.dart';
 import 'package:greencare/features/catalog/presentation/global_catalog_cubit.dart';
 import 'package:greencare/features/catalog/presentation/global_catalog_page.dart';
+import 'package:greencare/app/greencare_app.dart';
 import 'package:greencare/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets(
+    'runtime opens the reference catalog without legacy dev sessions or write controls',
+    (tester) async {
+      final repository = _Repository()..rows = [_product('one')];
+      await tester.pumpWidget(
+        GreenCareApp(
+          referenceRepository: repository,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Global catalog'), findsOneWidget);
+      expect(find.text('Fictional test item'), findsOneWidget);
+      expect(find.text('Configure product'), findsNothing);
+      expect(find.text('Choose a development session'), findsNothing);
+    },
+  );
   test(
     'new bilingual query supersedes old result and resets pagination',
     () async {
@@ -181,7 +199,7 @@ class _Repository implements GlobalCatalogRepository {
     int limit = 50,
     int offset = 0,
   }) async {
-    expect(pharmacyId, 'pharmacy');
+    expect(pharmacyId, anyOf('pharmacy', ''));
     expect(limit, 25);
     searches.add({
       'query': query,

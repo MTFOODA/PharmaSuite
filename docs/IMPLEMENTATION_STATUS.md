@@ -1,5 +1,44 @@
 # Implementation status
 
+## Current owner decision and active task — 2026-12-18
+
+Previous SB01-T001A offline UI task is completed; SB01-T001 SQL/runtime work
+is partial. Continuing it now against the existing development project with
+additive migrations and isolated, rolled-back test records. Paid branches are
+prohibited. This supersedes older branch gates below. Real Auth UI stays
+deferred; no authorization bypass is allowed. Preserve commits and publish a
+dedicated development branch/PR as explicitly requested by the owner.
+
+### Current verified results
+
+- SB01-T001 catalog SQL foundation: applied through official CLI migration
+  tracking. Three migrations exist; all 11 application tables have RLS.
+- SB01-T002 scoped development verification: non-destructive SQL checks pass
+  for grants/RLS, public non-medicine browse, invalid bounds, tenant denial,
+  publication and negative-price guards. All exact fixture IDs are absent after
+  rollback. No schema reset, downgrade, Auth or unrelated-record mutation.
+- SB01-T003 runtime: SDK initialized from public build defines; Supabase-only
+  DI and `/catalog` are live. Legacy session issuance is no longer registered.
+  Protected management success paths remain unverified: Auth has zero users,
+  and permission for a temporary identity is pending under
+  `DEVELOPMENT_IDENTITY_TEST_PLAN.md`. Login/OAuth UI stays deferred.
+- SB01-T004 open catalog integration: **39 real named Egypt-tagged Open Beauty
+  Facts records** imported from one bounded API page, with source/license
+  attribution. Missing-name/non-Egypt rows skipped; all records unverified,
+  no photos/stock/prices/medicine registration inferred. OFF request was
+  access-restricted, no food import or bypass. No licensed medicine feed yet.
+- Checks: formatter on tracked Dart, analysis, **21 local tests passed**;
+  default suite skips two opt-in live tests, which were run separately with
+  public defines and **both passed**. Web build with real public configuration
+  passed (existing CupertinoIcons warning). Android build is in progress.
+  Generated SQL synchronization passes. Hosted security advisors reported only
+  the pre-existing out-of-scope `public.rls_auto_enable()` grants; no changes to
+  that unrelated function were made.
+- Replaced obsolete backend CI with pinned Flutter 3.47.7 setup, analysis,
+  tests, web build and SQL-artifact verification. GitHub execution is pending.
+- Preserved commits pushed to `development/supabase-runtime`; new runtime
+  milestone and PR publication follow the checks. No push to main or force push.
+
 ## Active takeover checkpoint — 2026-12-18
 
 Previous task SB01-T001 was partially complete. SB01-T002/T003 remain blocked

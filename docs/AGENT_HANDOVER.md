@@ -1,5 +1,52 @@
 # Agent handover
 
+## Current development runtime checkpoint — authoritative
+
+The latest owner decision supersedes older paid-branch gates and the earlier
+push prohibition: use the existing development project, additive migrations,
+isolated non-destructive test records, and a dedicated Git development branch/PR.
+No paid branches, extra infrastructure, resets or forced pushes.
+
+- Applied `202612180001`, `20261218205105`, `20261218205342` through CLI migration
+  tracking. All 11 GreenCare tables have RLS. API exposure adds only `greencare`
+  while preserving `public` and `graphql_public`; Auth config was left unchanged.
+- `supabase/tests/catalog_development.sql` passed twice with complete fixture
+  rollback; exact test IDs were checked absent. It verifies security grants,
+  non-medicine public reads, invalid bounds, non-member denials, price and
+  publication constraints. It does not verify an authorized owner write.
+- Runtime main initializes official SDK from public defines and opens real
+  `ReferenceCatalogRepository` browsing. No legacy HTTP sessions/DI at runtime.
+  `GlobalCatalogPage(canConfigure: false)` hides protected configuration actions.
+  The old injected fake-repository widget harness remains for management UI tests.
+- Open Beauty Facts API returned 258 Egypt-tagged source records; the bounded
+  first page yielded 39 named records, now in Supabase as unverified references.
+  `scripts/sync_open_catalog.ps1` handles manual attributed refresh; it never
+  writes pharmacy prices or stock, infers origin, or imports photos. OFF's
+  endpoint returned an access restriction; no food data or bypass. EDA and
+  licensed Egyptian medicine/distributor integration remain blocked on access.
+- Attribution and dataset reuse: `THIRD_PARTY_NOTICES.md`. Public reference
+  reads are source-specific RLS; no anonymous management access was introduced.
+- Ignored `supabase/.temp/public-runtime.json` contains public URL/key only.
+  From frontend/greencare, `flutter run --dart-define-from-file=../../supabase/.temp/public-runtime.json`.
+  Never put secret/server/database credentials or test identity passwords there.
+- Validation: analysis clean; 21 local tests pass; two separate live SDK tests
+  pass (public pagination/search/attribution and private read/write denial).
+  Runtime-configured web build passes with the existing icon-font warning.
+  SQL artifact sync/verify passes. Android build pending. Windows/iOS not run.
+- CI replaced the obsolete standalone backend job with Flutter-only checks;
+  action hashes and SDK version pinned. Actual GitHub run still needs checking.
+- Project Auth currently has zero users. A narrowly scoped temporary Auth user
+  was requested through the asynchronous question; do not perform that operation
+  until permission arrives. See `DEVELOPMENT_IDENTITY_TEST_PLAN.md`. Final auth
+  UI remains deferred. Continue independent Supabase/UI work while waiting.
+- Exact next task: authorized identity-based category/product/draft-selection
+  tests, then protected runtime workspace/catalog integration and SB02 inventory/
+  purchasing RPCs/repositories. Keep POS/storefront/orders/reports incomplete
+  until their real transactional implementation and checks pass.
+
+Everything below is historical and superseded where it conflicts with this
+current checkpoint, including old unexecuted-SQL, absent-catalog and branch gates.
+
 ## Latest takeover checkpoint — authoritative
 
 - **Git checkpoint:** `8d498e7` contains the preserved inherited rebuild plus

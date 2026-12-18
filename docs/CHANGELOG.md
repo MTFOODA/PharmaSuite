@@ -2,6 +2,20 @@
 
 ## 2026-12-18
 
+- Applied three additive migrations on the owner-designated development project.
+  Added public read-only non-medicine reference RPC/policies while preserving
+  authenticated pharmacy writes. Verified all 11 tables have RLS; scoped SQL
+  denial/constraint checks passed twice and exact fixtures were rolled back.
+- Integrated real Open Beauty Facts Egypt-filtered API synchronization: 39 named
+  attributed records from one bounded page. Runtime SDK/DI/catalog now reads
+  Supabase data using only public configuration. All records remain unverified;
+  no medicine registration, origin, images, pharmacy prices or stock inferred.
+  OFF returned an access restriction; no bypass or food import.
+- Analysis and 21 local tests passed; both opt-in live SDK tests passed; the
+  runtime-configured Web build passed. Added source/license notices and replaced
+  obsolete Python/PostgreSQL CI with Flutter checks. Preserved commits published
+  to the explicitly authorized development branch; main is unchanged.
+
 - Local milestone `8d498e7` records the preserved rebuild and catalog/inspection
   work. Automatic approval review rejected pushing to `origin main`, citing
   direct default-branch mutation and broad contents without explicit trusted

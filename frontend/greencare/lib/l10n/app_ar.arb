@@ -119,6 +119,7 @@
   "previousPage": "السابق",
   "nextPage": "التالي",
   "globalCatalog": "الكتالوج المرجعي",
+  "runtimeConfigurationRequired": "لم يتم إعداد اتصال الكتالوج لهذا الإصدار.",
   "globalCatalogNotice": "ابحث في المصادر المرجعية المصرح بها. تعتمد التغطية والتحقق على المصدر.",
   "marketEvidenceNotice": "يلزم التحقق بشكل مستقل من التوفر في مصر وأهلية الصرف.",
   "searchCatalog": "بحث في الكتالوج",

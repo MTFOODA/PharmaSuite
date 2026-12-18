@@ -1,14 +1,16 @@
 # Known issues and blockers
 
-- Only the catalog foundation migration exists. It has not been parsed by a
-  PostgreSQL server or run on an isolated Supabase branch/test project.
+- Three catalog migrations are applied to the existing development project.
+  Hosted rolled-back fixture tests and two live public SDK tests pass. No
+  paid branch or destructive reset/downgrade was used.
 - Official CLI login and management-based read-only SQL access are verified;
-  the local link matches the requested project. No preview branches exist.
-  See `SUPABASE_INSPECTION.md`. No Flutter publishable configuration or
-  isolated Auth identities are wired. No hosted writes or RLS tests ran.
-- Flutter has the Supabase SDK dependency but its existing catalog, supplier,
-  inventory and development-session repositories still call legacy FastAPI.
-  Their UI tests use fakes; they are not connected to the new schema.
+  the local link matches the requested project. Public-only local runtime
+  configuration is ignored by Git. No Auth users exist; protected RPC success
+  paths require scoped permission to provision a fictional test identity.
+- Runtime DI is Supabase-only; public reference browsing works. Management
+  screens remain backed by legacy contracts in injected widget tests until
+  their protected Supabase slices are completed. HTTP session issuance is
+  no longer registered or called by the application entry point.
 - Authentication UI is intentionally deferred. Management screens need
   isolated, real Supabase Auth users and authorized memberships; do not restore
   anonymous development management access.
@@ -17,9 +19,12 @@
 - No Supabase inventory, batch/FEFO, shelves, alerts, transfers, purchases,
   POS, returns, checkout, orders, reports, staff, settings or customer
   storefront RPCs have been implemented.
-- Egyptian catalog provider authorization and API credentials are unavailable.
-  No external product integration, payment provider, or regulatory approval
-  is claimed.
+- Open Beauty Facts provides 39 real Egypt-tagged community records. Open Food
+  Facts access was restricted. Egyptian medicine/distributor feeds, verified
+  registration, payments and regulatory approval remain unavailable.
+- Security advisors reported pre-existing public `rls_auto_enable()` definer
+  function execution grants. It is outside the dedicated application schemas
+  and was not changed. No GreenCare security warnings were reported.
 - The only known full database archive is EFS-encrypted with this Windows
   account and has not been restore-tested. The owner authorized deleting this
   exact archive and checksum after end-to-end Supabase configuration

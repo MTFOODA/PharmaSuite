@@ -2,11 +2,18 @@
 
 ## Current integration status
 
-No external catalog provider is integrated. The database contains an
-independently managed `global_products` reference catalog, source provenance
-records, global barcodes, and pharmacy-owned product listings. Local products
-can be developed without claiming that public or foreign data is an
-authoritative Egyptian medicine source.
+**Open Beauty Facts is integrated:** one bounded Egypt-filtered API page yielded
+39 named products, imported by `scripts/sync_open_catalog.ps1` into Supabase.
+The runtime reads them through `browse_reference_catalog`, with source URLs
+and ODbL/DbCL attribution. Missing-name/non-Egypt records were skipped. All
+records remain unverified; source tags do not verify availability, manufacturing
+origin, registration or eligibility. No photos, prices or stock were imported.
+See `THIRD_PARTY_NOTICES.md`. Synchronization is explicit/manual, not scheduled.
+
+Open Food Facts requests failed: first a connection failure, then an explicit
+provider access-restriction page. No bypass or import was attempted after that
+response. It remains authorized-in-principle but inactive in public browsing.
+No Egyptian medicine registry or licensed distributor feed is integrated.
 
 The configured project has not supplied a licensed Egyptian drug catalog,
 provider agreement, API credentials, or documented import file. Provider
@@ -18,8 +25,8 @@ search site is an authorized source.
 ## Provider evaluation required before integration
 
 Checked 2026-12-18; this is a partial assessment, not an exhaustive provider
-survey. None of the sources below has been integrated or contractually
-approved. Absence of public documentation is not proof that no private API
+survey. Apart from the open cosmetics integration described above, sources
+remain candidates without a contracted integration. Absence of public documentation is not proof that no private API
 exists.
 
 | Candidate/source class | Official documentation | Egyptian medicine authority | Current decision |
@@ -36,7 +43,7 @@ exists.
 | Barcode Lookup | [API docs](https://www.barcodelookup.com/api), [terms](https://www.barcodelookup.com/terms-and-conditions). | Paid API; pricing starts at 5,000 calls/month. Terms cap usage at 100 calls/minute without written consent. May provide product name, brand, ingredients, images and prices; actual Egyptian/Arabic coverage not verified. | No credentials or contract. Terms require returned data, caches and backups to be deleted on termination; no third-party rights to images/descriptions are granted. Not suitable for persistence/display until contract and rights are reviewed. |
 | UPCitemdb | [API docs](https://www.upcitemdb.com/wp/docs/main/development/getting-started/), [terms](https://www.upcitemdb.com/terms). | GTIN lookup API; free Explorer allows 100 combined requests/day, paid plans use credentials and plan-specific burst limits. Egyptian coverage and Arabic support are unknown. | No credentials or redistribution approval. Terms limit the service license to the customer’s operations and make the customer responsible for third-party IP; obtain explicit SaaS redistribution/image rights first. |
 
-**Integration status: no provider adapter is currently functional.** EDA is
+**Integration status: Open Beauty Facts synchronization and runtime browsing work.** EDA is
 the authoritative medicine-registration lead but has no verified public API.
 Ibnsina and other licensed distributors/manufacturers are the priority for
 operational Egyptian SKU feeds. Open Food Facts and Open Beauty Facts offer

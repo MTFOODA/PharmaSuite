@@ -1,5 +1,17 @@
 # Supabase management inspection — 2026-12-18
 
+## Post-migration development verification
+
+The owner subsequently authorized additive integration on this existing project
+and prohibited paid branches. Three migrations are now tracked/applied. All
+11 application tables have RLS; the exact non-destructive test fixtures were
+confirmed absent after rollback. The Data API now exposes `greencare` in addition
+to the preserved `public`/`graphql_public`. Auth settings remained unchanged.
+The public catalog returns 39 imported, attributed Open Beauty Facts records.
+Auth user count is zero. Hosted advisors reported pre-existing
+`public.rls_auto_enable()` execution grants; no unrelated object was changed.
+The pre-migration inventory below remains a historical before-state.
+
 Read-only inspection succeeded using the existing official CLI login. No direct
 PostgreSQL/password connection was retried. No hosted changes were made.
 

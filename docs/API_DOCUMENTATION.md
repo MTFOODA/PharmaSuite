@@ -2,10 +2,10 @@
 
 ## Current availability
 
-No Supabase migration has been applied and the catalog screen is not yet wired
-to the Supabase repository. The repository has unit-tested calls for the local
-catalog RPC contracts below; this is not evidence that a hosted endpoint is
-live.
+Three migrations are applied to the development project. The runtime catalog
+calls `greencare.browse_reference_catalog`; live public SDK tests passed for
+pagination/search/attribution and denial of private reads/writes. Protected
+owner/pharmacist success paths still need a real development Auth identity.
 
 The API schema is `greencare`, listed in `supabase/config.toml`. The Flutter
 repository requests this schema explicitly; runtime use requires a real
@@ -27,6 +27,7 @@ RPCs are schema-qualified and require an authenticated user:
 
 | Function | Contract |
 | --- | --- |
+| `greencare.browse_reference_catalog(p_query, p_barcode, p_product_kind, p_limit, p_offset)` | Public read-only food/cosmetics references from explicitly active open sources; excludes medicines/rejected/restricted records, bounds pages, returns attribution. No pharmacy data or writes. |
 | `greencare.create_category(p_pharmacy_id, p_name_en, p_name_ar, p_parent_id, p_slug)` | Owner/pharmacist only; creates a same-pharmacy category. |
 | `greencare.create_custom_product(...)` | Owner/pharmacist only; creates an unverified draft and does not create inventory. Accepts bilingual names/descriptions, product kind, category, price and minimum stock. |
 | `greencare.search_global_catalog(p_pharmacy_id, p_query, p_barcode, p_product_kind, p_provider_id, p_limit, p_offset)` | Owner/pharmacist only; searches authorized-provider products across bilingual names, brand, manufacturer, active ingredients and GTIN; excludes rejected/restricted products and bounds pages to 100 rows/10,000 offset. |

@@ -35,6 +35,7 @@ database/backups/*
 **/coverage/
 frontend/greencare/lib/l10n/app_localizations*.dart
 **/android/.gradle/
+**/android/.kotlin/
 **/android/local.properties
 **/ios/Pods/
 **/ios/.symlinks/

@@ -4,8 +4,9 @@ GreenCare is a Flutter pharmacy-management and customer-shopping application
 for Android, iOS, Windows and Web. The current owner-directed target is
 Flutter/Dart plus Supabase PostgreSQL, RLS, RPC, Edge Functions, Storage and
 Realtime. Login and registration UI remain deferred. The repository is in an
-incremental migration: existing screens still use legacy HTTP repositories;
-they are not yet Supabase-connected or production-ready.
+incremental migration. The runtime now opens a real Supabase-backed public
+reference catalog with attributed, Egypt-tagged Open Beauty Facts records.
+Pharmacy management workflows remain incomplete and are not production-ready.
 
 ## Project guidance
 
@@ -28,17 +29,25 @@ flutter analyze
 flutter test
 ```
 
-Supabase SDK dependency is present. The publishable client key is not
-configured in this repository; privileged database and service-role keys must
-never be passed to Flutter. Supabase-connected feature execution remains
-blocked until the client repositories, RLS/RPC integration and isolated test
-environment are implemented.
+Supabase Flutter is initialized using public build-time configuration. On the
+owner's machine an ignored public-only file is available:
+
+```powershell
+flutter run --dart-define-from-file=../../supabase/.temp/public-runtime.json
+flutter test test/live_catalog_test.dart --dart-define-from-file=../../supabase/.temp/public-runtime.json
+```
+
+Never pass database, service-role or secret keys to Flutter. Without public
+configuration, the app displays a configuration state. Legacy session token
+issuance is no longer registered or called by the runtime. The public catalog
+provides reference browsing only; pharmacy changes still require real identity
+and tenant authorization. See [source notices](docs/THIRD_PARTY_NOTICES.md).
 
 ## Database source
 
 Ordered SQL migrations live in `supabase\migrations`. A dedicated
 `greencare` schema is configured in `supabase\config.toml`; the initial
-migration is local-only and has not been applied to the hosted project. The
+three current migrations are applied to the existing development project. The
 combined artifact is generated and verified with:
 
 ```powershell
@@ -46,7 +55,8 @@ combined artifact is generated and verified with:
 .\scripts\sync_database_migration.ps1 -Verify
 ```
 
-Do not run `supabase db push` against the application project. First establish
-an isolated Supabase branch/test project and verify recovery; see the
-[migration plan](docs/SUPABASE_MIGRATION_PLAN.md). No Docker, Python backend,
-local database or production deployment is part of the target architecture.
+The owner authorized additive development migrations and scoped non-destructive
+testing on the existing project. Do not create paid branches, reset schemas or
+run destructive downgrade tests. See the [migration plan](docs/SUPABASE_MIGRATION_PLAN.md).
+No Docker, Python backend, local database or production deployment is used by
+the runtime. CI now runs Flutter checks without a standalone database.

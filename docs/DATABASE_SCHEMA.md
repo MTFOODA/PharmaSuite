@@ -1,5 +1,15 @@
 # Database schema
 
+## Current applied checkpoint
+
+All three current migrations are applied on the existing development project:
+`202612180001`, `20261218205105`, `20261218205342`. All 11 tables have RLS.
+The latter migrations add source-scoped public read access to non-medicine
+open references through `browse_reference_catalog`; pharmacy tables/mutations
+remain protected. Hosted SQL fixture tests pass and roll back completely.
+Authorized owner/pharmacist success paths still need a genuine Auth identity.
+The older unexecuted-migration statements below are historical.
+
 ## Migration source and safety
 
 `supabase/migrations/202612180001_catalog_foundation.sql` is the only current
