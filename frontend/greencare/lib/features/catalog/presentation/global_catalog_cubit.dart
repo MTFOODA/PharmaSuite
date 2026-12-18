@@ -36,6 +36,7 @@ class GlobalCatalogCubit extends Cubit<GlobalCatalogState> {
   String? _query;
   String? _barcode;
   String? _kind;
+  int? _failedOffset;
 
   Future<void> search({String? query, String? barcode, String? kind}) {
     _query = _nonempty(query);
@@ -45,6 +46,10 @@ class GlobalCatalogCubit extends Cubit<GlobalCatalogState> {
   }
 
   Future<void> refresh() => _load(state.offset);
+
+  /// يعيد طلب الصفحة الفاشلة دون تغيير الصفحة الظاهرة حتى ينجح الطلب.
+  Future<void> retry() => _load(_failedOffset ?? state.offset);
+
   Future<void> next() async {
     if (state.isLoading || !state.hasNext) return;
     await _load(state.offset + pageSize);
@@ -59,6 +64,7 @@ class GlobalCatalogCubit extends Cubit<GlobalCatalogState> {
   Future<void> _load(int offset) async {
     if (isClosed) return;
     final generation = ++_generation;
+    _failedOffset = null;
     final old = state;
     emit(
       GlobalCatalogState(
@@ -89,6 +95,7 @@ class GlobalCatalogCubit extends Cubit<GlobalCatalogState> {
       );
     } on Exception catch (error) {
       if (isClosed || generation != _generation) return;
+      _failedOffset = offset;
       emit(
         GlobalCatalogState(
           products: old.products,

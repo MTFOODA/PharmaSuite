@@ -2,6 +2,23 @@
 
 ## Current owner decision and active task — 2026-12-18
 
+### SB01-T005 — Catalog retry and platform verification
+
+Status: **COMPLETED** for this focused fix. A failed next/previous page or
+new search can now be retried at the failed offset rather than silently
+refreshing the previously displayed page. Existing results remain visible
+until the requested page succeeds. The cubit, catalog page and focused
+unit/widget tests were updated; no database objects or records were changed.
+
+Verification: Flutter formatter and analyzer passed; **23 local tests passed**
+with two opt-in live tests skipped, and those two live SDK tests passed
+separately. Android debug APK and configured Web builds passed; Web retained
+the CupertinoIcons warning. Windows debug build is blocked by disabled host
+plugin-symlink support; iOS was not run on this Windows host. Read-only hosted
+metadata confirmed 3 tracked migrations, 11/11 tables with RLS and 39/39
+unverified Open Beauty Facts records. Authorized owner-write verification
+remains blocked pending explicit temporary Auth-user authorization.
+
 Previous SB01-T001A offline UI task is completed; SB01-T001 SQL/runtime work
 is partial. Continuing it now against the existing development project with
 additive migrations and isolated, rolled-back test records. Paid branches are

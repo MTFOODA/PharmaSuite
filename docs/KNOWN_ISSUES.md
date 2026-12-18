@@ -31,4 +31,5 @@
   verification despite no alternative copy; that verification is still
   blocked and deletion has not occurred.
 - Cloudflare hosting, a production build pipeline, Android release signing,
-  Windows C++ toolchain and iOS-on-macOS verification remain incomplete.
+  Windows plugin symlink support and iOS-on-macOS verification remain
+  incomplete. An Android debug APK build passed.

@@ -4,7 +4,9 @@
 
 - `flutter analyze`: clean. Formatter checks must use tracked Dart files,
   excluding generated localization files (`git ls-files '*.dart'`).
-- Default suite: 21 passed, 2 explicitly skipped live tests.
+- Default suite: 23 passed, 2 explicitly skipped live tests. The catalog
+  retry tests cover a failed page and a failed new search, including the
+  visible Retry button.
 - `flutter test test/live_catalog_test.dart --dart-define-from-file=../../supabase/.temp/public-runtime.json`:
   2 passed against the real Data API with only a public key. No fixtures/writes.
 - Runtime-configured web build passed with known CupertinoIcons warning.
@@ -12,8 +14,9 @@
   rolled back and exact IDs checked absent. No destructive downgrade/reapply.
 - All 11 app tables have RLS; all three migrations tracked. SQL artifact sync
   passes. Authorized-owner success paths need a real development Auth identity.
-- Windows debug build attempted: blocked by host plugin symlink support /
-  Developer Mode. Android build running; iOS unavailable on this Windows host.
+- Android debug APK built successfully with the existing Kotlin setting.
+  Windows debug build attempted: blocked by host plugin symlink support /
+  Developer Mode. iOS unavailable on this Windows host.
 - Flutter-only CI replaces obsolete standalone database/Python CI; actual run
   result is pending. Live database tests are opt-in and never run on PR secrets.
 

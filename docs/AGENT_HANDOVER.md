@@ -2,6 +2,23 @@
 
 ## Current development runtime checkpoint — authoritative
 
+### SB01-T005 follow-up — 2026-12-18
+
+- Fixed catalog retry so it requests the failed page/search offset rather than
+  the last successfully displayed page. Added unit and widget regressions in
+  `frontend/greencare/test/global_catalog_test.dart`; changed the catalog
+  cubit and page. No hosted writes, migrations, users or test fixtures.
+- Verified formatter, `flutter analyze`, **23 local tests** (two live tests
+  skipped), both opt-in live SDK tests, Android debug APK and configured Web
+  build. Web retains the CupertinoIcons warning. Windows debug build requires
+  host symlink support/Developer Mode; iOS was not run on Windows.
+- Read-only hosted metadata confirms 3 recorded catalog migrations, all 11
+  application tables with RLS, and 39 unverified Open Beauty Facts records.
+  This does not verify authorized pharmacy-owner operations.
+- Git base: `development/supabase-runtime` at `84f330a` before this change.
+  Next: resolve the scoped Auth test authorization separately and continue
+  independent catalog functionality; do not create an Auth user implicitly.
+
 The latest owner decision supersedes older paid-branch gates and the earlier
 push prohibition: use the existing development project, additive migrations,
 isolated non-destructive test records, and a dedicated Git development branch/PR.

@@ -68,8 +68,9 @@ void main() {
       expect(cubit.state.error, isNotNull);
       repository.fail = false;
       repository.rows = [_product('last')];
-      await cubit.next();
+      await cubit.retry();
       expect(cubit.state.offset, 25);
+      expect(repository.searches.last['offset'], 25);
       expect(cubit.state.hasNext, isFalse);
       await cubit.next();
       expect(repository.searches.length, 3);
@@ -78,6 +79,73 @@ void main() {
       await cubit.close();
     },
   );
+
+  test('retry after a failed new search starts at the first page', () async {
+    final repository = _Repository()
+      ..rows = List.generate(25, (i) => _product('$i'));
+    final cubit = GlobalCatalogCubit(repository, 'pharmacy');
+    await cubit.search();
+    await cubit.next();
+    expect(cubit.state.offset, 25);
+
+    repository.fail = true;
+    await cubit.search(query: 'new');
+    expect(cubit.state.offset, 25);
+    expect(cubit.state.error, isNotNull);
+    repository.fail = false;
+    repository.rows = [_product('matched')];
+    await cubit.retry();
+
+    expect(repository.searches.last['query'], 'new');
+    expect(repository.searches.last['offset'], 0);
+    expect(cubit.state.offset, 0);
+    expect(cubit.state.products.single.id, 'matched');
+    await cubit.close();
+  });
+
+  testWidgets('retry button requests the page that failed', (tester) async {
+    final repository = _Repository()
+      ..rows = List.generate(25, (i) => _product('$i'));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: GlobalCatalogPage(
+          repository: repository,
+          pharmacyId: 'pharmacy',
+          canConfigure: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final catalogScrollable = find
+        .descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    repository.fail = true;
+    await tester.scrollUntilVisible(
+      find.text('Next'),
+      500,
+      scrollable: catalogScrollable,
+    );
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    repository.fail = false;
+    repository.rows = [_product('next-page')];
+    await tester.scrollUntilVisible(
+      find.text('Retry'),
+      -500,
+      scrollable: catalogScrollable,
+    );
+    expect(find.text('Could not load the product catalog.'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(repository.searches.last['offset'], 25);
+    expect(find.text('2'), findsOneWidget);
+  });
 
   test(
     'closed search ignores completion and selection prevents double submission',

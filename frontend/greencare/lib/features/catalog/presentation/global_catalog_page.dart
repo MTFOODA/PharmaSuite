@@ -123,7 +123,7 @@ class _GlobalCatalogViewState extends State<_GlobalCatalogView> {
               if (state.isLoading) const LinearProgressIndicator(),
               if (state.error != null) ...[
                 Text(s.catalogLoadFailed),
-                TextButton(onPressed: cubit.refresh, child: Text(s.retry)),
+                TextButton(onPressed: cubit.retry, child: Text(s.retry)),
               ],
               if (!state.isLoading &&
                   state.error == null &&

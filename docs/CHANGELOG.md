@@ -2,6 +2,12 @@
 
 ## 2026-12-18
 
+- SB01-T005: fixed retry to request the failed catalog page or new-search
+  offset, with unit and widget regression tests. Formatter, analyzer, 23 local
+  tests, both opt-in live SDK tests, Android debug build and configured Web
+  build passed; Web retains the icon-font warning. Windows build is blocked
+  by host symlink support. Read-only metadata confirmed 3 migrations, RLS on
+  11 tables and 39 unverified Open Beauty Facts records; no hosted writes.
 - Applied three additive migrations on the owner-designated development project.
   Added public read-only non-medicine reference RPC/policies while preserving
   authenticated pharmacy writes. Verified all 11 tables have RLS; scoped SQL
