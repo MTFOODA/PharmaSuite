@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/management_navigation.dart';
+import '../../catalog/domain/catalog.dart';
+
 import 'dart:math';
 
 import '../../../features/dev_sessions/domain/dev_session.dart';
@@ -23,12 +26,14 @@ class SuppliersPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => SuppliersCubit(repository, session)..load(),
-    child: const _SuppliersView(),
+    child: _SuppliersView(session: session),
   );
 }
 
 class _SuppliersView extends StatefulWidget {
-  const _SuppliersView();
+  const _SuppliersView({required this.session});
+
+  final DevSession session;
 
   @override
   State<_SuppliersView> createState() => _SuppliersViewState();
@@ -53,14 +58,29 @@ class _SuppliersViewState extends State<_SuppliersView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Scaffold(
+          bottomNavigationBar:
+              !isWide &&
+                  (widget.session.role == 'owner' ||
+                      widget.session.role == 'pharmacist')
+              ? ManagementNavigation(
+                  session: widget.session,
+                  section: ManagementSection.suppliers,
+                  desktop: false,
+                )
+              : null,
           body: SafeArea(
             child: Row(
               children: [
-                if (isWide) _DesktopSidebar(title: strings.supplierTitle),
+                if (isWide)
+                  ManagementNavigation(
+                    session: widget.session,
+                    section: ManagementSection.suppliers,
+                    desktop: true,
+                  ),
                 Expanded(
                   child: Column(
                     children: [
-                      _TopBar(title: strings.supplierTitle),
+                      ManagementTopBar(title: strings.supplierTitle),
                       Expanded(
                         child: BlocConsumer<SuppliersCubit, SuppliersState>(
                           listener: (context, state) {
@@ -88,6 +108,20 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                   _WelcomeBanner(
                                     title: strings.supplierDirectory,
                                     subtitle: strings.purchaseHistory,
+                                    action: canReceive
+                                        ? Tooltip(
+                                            message: strings.receivePurchase,
+                                            child: IconButton.filled(
+                                              onPressed: () => _receivePurchase(
+                                                context,
+                                                state,
+                                              ),
+                                              icon: const Icon(
+                                                Icons.add_shopping_cart,
+                                              ),
+                                            ),
+                                          )
+                                        : null,
                                   ),
                                   const SizedBox(height: 20),
                                   _SectionHeader(
@@ -147,20 +181,6 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                   const SizedBox(height: 28),
                                   _SectionHeader(
                                     title: strings.purchaseHistory,
-                                    action: canReceive
-                                        ? Tooltip(
-                                            message: strings.receivePurchase,
-                                            child: IconButton.filled(
-                                              onPressed: () => _receivePurchase(
-                                                context,
-                                                state,
-                                              ),
-                                              icon: const Icon(
-                                                Icons.add_shopping_cart,
-                                              ),
-                                            ),
-                                          )
-                                        : null,
                                   ),
                                   const SizedBox(height: 12),
                                   if (state.purchases.isEmpty)
@@ -248,92 +268,16 @@ class _SuppliersViewState extends State<_SuppliersView> {
   }
 }
 
-class _DesktopSidebar extends StatelessWidget {
-  const _DesktopSidebar({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      width: 232,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: BorderDirectional(
-          end: BorderSide(color: colors.outlineVariant),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'GreenCare',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(color: colors.primary, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 32),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.local_shipping_outlined, color: colors.primary),
-                const SizedBox(width: 12),
-                Expanded(child: Text(title)),
-              ],
-            ),
-          ),
-          const Spacer(),
-          const Divider(),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-            title: Text(AppLocalizations.of(context)!.developmentSession),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 72,
-    padding: const EdgeInsets.symmetric(horizontal: 24),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surface,
-      border: Border(
-        bottom: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-        ),
-        const Icon(Icons.notifications_none),
-        const SizedBox(width: 18),
-        const Icon(Icons.brightness_6_outlined),
-      ],
-    ),
-  );
-}
-
 class _WelcomeBanner extends StatelessWidget {
-  const _WelcomeBanner({required this.title, required this.subtitle});
+  const _WelcomeBanner({
+    required this.title,
+    required this.subtitle,
+    this.action,
+  });
 
   final String title;
   final String subtitle;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -360,6 +304,7 @@ class _WelcomeBanner extends StatelessWidget {
                 ],
               ),
             ),
+            ?action,
           ],
         ),
       ),

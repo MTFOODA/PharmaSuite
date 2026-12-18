@@ -1,0 +1,757 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../app/management_navigation.dart';
+import '../../../features/dev_sessions/domain/dev_session.dart';
+import '../../../l10n/app_localizations.dart';
+import '../data/catalog_repository.dart';
+import '../domain/catalog.dart';
+import 'catalog_cubit.dart';
+
+/// يعرض كتالوج الصيدلية مع إبقاء المنتجات المخصصة مسودات غير موثقة.
+class CatalogPage extends StatelessWidget {
+  const CatalogPage({
+    required this.session,
+    required this.repository,
+    super.key,
+  });
+
+  final DevSession session;
+  final CatalogRepository repository;
+
+  @override
+  Widget build(BuildContext context) {
+    final canManage = session.role == 'owner' || session.role == 'pharmacist';
+    if (!canManage) {
+      return Scaffold(
+        body: Center(
+          child: Text(AppLocalizations.of(context)!.permissionDenied),
+        ),
+      );
+    }
+    return BlocProvider(
+      create: (_) => CatalogCubit(repository, session)..load(),
+      child: _CatalogView(session: session),
+    );
+  }
+}
+
+class _CatalogView extends StatefulWidget {
+  const _CatalogView({required this.session});
+
+  final DevSession session;
+
+  @override
+  State<_CatalogView> createState() => _CatalogViewState();
+}
+
+class _CatalogViewState extends State<_CatalogView> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  String? _categoryId;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final isWide = MediaQuery.sizeOf(context).width >= 850;
+    return Scaffold(
+      bottomNavigationBar: isWide
+          ? null
+          : ManagementNavigation(
+              session: widget.session,
+              section: ManagementSection.catalog,
+              desktop: false,
+            ),
+      body: SafeArea(
+        child: Row(
+          children: [
+            if (isWide)
+              ManagementNavigation(
+                session: widget.session,
+                section: ManagementSection.catalog,
+                desktop: true,
+              ),
+            Expanded(
+              child: Column(
+                children: [
+                  ManagementTopBar(title: strings.catalogTitle),
+                  Expanded(
+                    child: BlocConsumer<CatalogCubit, CatalogState>(
+                      listener: (context, state) {
+                        if (state.error != null && !state.isLoading) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(strings.catalogSaveFailed)),
+                          );
+                        }
+                      },
+                      builder: (context, state) {
+                        final categories = state.categories;
+                        final products = state.products
+                            .where((product) {
+                              final matchesQuery =
+                                  product.nameEnglish.toLowerCase().contains(
+                                    _query.toLowerCase(),
+                                  ) ||
+                                  (product.nameArabic?.toLowerCase().contains(
+                                        _query.toLowerCase(),
+                                      ) ??
+                                      false);
+                              final matchesCategory =
+                                  _categoryId == null ||
+                                  product.categoryId == _categoryId;
+                              return matchesQuery && matchesCategory;
+                            })
+                            .toList(growable: false);
+                        return RefreshIndicator(
+                          onRefresh: context.read<CatalogCubit>().load,
+                          child: ListView(
+                            padding: const EdgeInsets.all(24),
+                            children: [
+                              _CatalogBanner(
+                                title: strings.catalogTitle,
+                                subtitle: strings.catalogDraftNotice,
+                              ),
+                              const SizedBox(height: 24),
+                              _SectionHeading(
+                                title: strings.categories,
+                                action: FilledButton.tonalIcon(
+                                  onPressed: () => _createCategory(context),
+                                  icon: const Icon(Icons.add),
+                                  label: Text(strings.addCategory),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              _CategoryFilters(
+                                categories: categories,
+                                selectedId: _categoryId,
+                                allLabel: strings.allCategories,
+                                useArabic:
+                                    Localizations.localeOf(context)
+                                        .languageCode ==
+                                    'ar',
+                                onSelected: (id) =>
+                                    setState(() => _categoryId = id),
+                              ),
+                              const SizedBox(height: 28),
+                              _SectionHeading(
+                                title: strings.products,
+                                action: FilledButton.icon(
+                                  onPressed: () =>
+                                      _createProduct(context, categories),
+                                  icon: const Icon(Icons.add),
+                                  label: Text(strings.addCustomProduct),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _searchController,
+                                onChanged: (value) =>
+                                    setState(() => _query = value),
+                                decoration: InputDecoration(
+                                  prefixIcon: const Icon(Icons.search),
+                                  hintText: strings.searchProducts,
+                                  border: const OutlineInputBorder(),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              if (state.isLoading)
+                                const Padding(
+                                  padding: EdgeInsets.all(28),
+                                  child: Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                )
+                              else if (state.error != null &&
+                                  state.products.isEmpty)
+                                _CatalogEmptyState(
+                                  icon: Icons.cloud_off_outlined,
+                                  message: strings.catalogLoadFailed,
+                                  action: TextButton(
+                                    onPressed: context
+                                        .read<CatalogCubit>()
+                                        .load,
+                                    child: Text(strings.retry),
+                                  ),
+                                )
+                              else if (products.isEmpty)
+                                _CatalogEmptyState(
+                                  icon: Icons.inventory_2_outlined,
+                                  message: _query.isEmpty
+                                      ? strings.noProducts
+                                      : strings.noMatchingProducts,
+                                )
+                              else
+                                ...products.map(
+                                  (product) => _ProductCard(
+                                    product: product,
+                                    categoryName: _categoryName(
+                                      categories,
+                                      product.categoryId,
+                                      Localizations.localeOf(context)
+                                              .languageCode ==
+                                          'ar',
+                                    ),
+                                    strings: strings,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String? _categoryName(
+    List<ProductCategory> categories,
+    String? id,
+    bool useArabic,
+  ) {
+    if (id == null) {
+      return null;
+    }
+    for (final category in categories) {
+      if (category.id == id) {
+        return useArabic && category.nameArabic?.isNotEmpty == true
+            ? category.nameArabic
+            : category.nameEnglish;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _createCategory(BuildContext context) async {
+    final strings = AppLocalizations.of(context)!;
+    final payload = await showDialog<Map<String, Object?>>(
+      context: context,
+      builder: (_) => const _CategoryFormDialog(),
+    );
+    if (payload == null || !context.mounted) {
+      return;
+    }
+    final created = await context.read<CatalogCubit>().createCategory(payload);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            created ? strings.categoryCreated : strings.catalogSaveFailed,
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _createProduct(
+    BuildContext context,
+    List<ProductCategory> categories,
+  ) async {
+    final strings = AppLocalizations.of(context)!;
+    final payload = await showDialog<Map<String, Object?>>(
+      context: context,
+      builder: (_) => _ProductFormDialog(categories: categories),
+    );
+    if (payload == null || !context.mounted) {
+      return;
+    }
+    final created = await context.read<CatalogCubit>().createProduct(payload);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            created ? strings.productCreated : strings.catalogSaveFailed,
+          ),
+        ),
+      );
+    }
+  }
+}
+
+class _CatalogBanner extends StatelessWidget {
+  const _CatalogBanner({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      color: colors.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Row(
+          children: [
+            Icon(Icons.inventory_2_outlined, size: 36, color: colors.primary),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 4),
+                  Text(subtitle),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.title, this.action});
+
+  final String title;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+      ),
+      ?action,
+    ],
+  );
+}
+
+class _CategoryFilters extends StatelessWidget {
+  const _CategoryFilters({
+    required this.categories,
+    required this.selectedId,
+    required this.allLabel,
+    required this.useArabic,
+    required this.onSelected,
+  });
+
+  final List<ProductCategory> categories;
+  final String? selectedId;
+  final String allLabel;
+  final bool useArabic;
+  final ValueChanged<String?> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      ChoiceChip(
+        label: Text(allLabel),
+        selected: selectedId == null,
+        onSelected: (_) => onSelected(null),
+      ),
+      for (final category in categories)
+        ChoiceChip(
+          label: Text(
+            useArabic && category.nameArabic?.isNotEmpty == true
+                ? category.nameArabic!
+                : category.nameEnglish,
+          ),
+          selected: selectedId == category.id,
+          onSelected: (_) => onSelected(category.id),
+        ),
+    ],
+  );
+}
+
+class _ProductCard extends StatelessWidget {
+  const _ProductCard({
+    required this.product,
+    required this.categoryName,
+    required this.strings,
+  });
+
+  final CatalogProduct product;
+  final String? categoryName;
+  final AppLocalizations strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final useArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              backgroundColor: colors.primaryContainer,
+              child: Icon(Icons.medication_outlined, color: colors.primary),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    useArabic && product.nameArabic?.isNotEmpty == true
+                        ? product.nameArabic!
+                        : product.nameEnglish,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  if (categoryName != null) Text(categoryName!),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Chip(
+                        label: Text(_kindLabel(product.productKind, strings)),
+                      ),
+                      Chip(
+                        label: Text(
+                          _statusLabel(product.listingStatus, strings),
+                        ),
+                      ),
+                      Chip(
+                        label: Text(
+                          product.verificationStatus == 'verified'
+                              ? strings.verified
+                              : strings.unverified,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text('${strings.sellingPrice}: ${product.sellingPrice}'),
+                  Text('${strings.minimumStock}: ${product.minimumStock}'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _kindLabel(String kind, AppLocalizations strings) => switch (kind) {
+    'medicine' => strings.kindMedicine,
+    'health_product' => strings.kindHealthProduct,
+    'device' => strings.kindDevice,
+    _ => kind,
+  };
+
+  String _statusLabel(String status, AppLocalizations strings) =>
+      switch (status) {
+        'draft' => strings.statusDraft,
+        'published' => strings.statusPublished,
+        'unpublished' => strings.statusUnpublished,
+        'archived' => strings.statusArchived,
+        _ => status,
+      };
+}
+
+class _CatalogEmptyState extends StatelessWidget {
+  const _CatalogEmptyState({
+    required this.icon,
+    required this.message,
+    this.action,
+  });
+
+  final IconData icon;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          Icon(icon, size: 32),
+          const SizedBox(height: 10),
+          Text(message, textAlign: TextAlign.center),
+          ?action,
+        ],
+      ),
+    ),
+  );
+}
+
+class _CategoryFormDialog extends StatefulWidget {
+  const _CategoryFormDialog();
+
+  @override
+  State<_CategoryFormDialog> createState() => _CategoryFormDialogState();
+}
+
+class _CategoryFormDialogState extends State<_CategoryFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _slug = TextEditingController();
+  final _nameEnglish = TextEditingController();
+  final _nameArabic = TextEditingController();
+
+  @override
+  void dispose() {
+    _slug.dispose();
+    _nameEnglish.dispose();
+    _nameArabic.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(strings.addCategory),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _field(_slug, strings.categorySlug, required: true),
+              _field(_nameEnglish, strings.categoryNameEnglish, required: true),
+              _field(_nameArabic, strings.categoryNameArabic),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(strings.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (!_formKey.currentState!.validate()) {
+              return;
+            }
+            Navigator.pop(context, <String, Object?>{
+              'slug': _slug.text.trim(),
+              'name_en': _nameEnglish.text.trim(),
+              'name_ar': _nameArabic.text.trim().isEmpty
+                  ? null
+                  : _nameArabic.text.trim(),
+            });
+          },
+          child: Text(strings.createCategory),
+        ),
+      ],
+    );
+  }
+
+  Widget _field(
+    TextEditingController controller,
+    String label, {
+    bool required = false,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: controller,
+      decoration: InputDecoration(labelText: label),
+      validator: (value) {
+        final text = value?.trim() ?? '';
+        if (required && text.isEmpty) {
+          return AppLocalizations.of(context)!.requiredField;
+        }
+        if (identical(controller, _slug) &&
+            text.isNotEmpty &&
+            !RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$').hasMatch(text)) {
+          return AppLocalizations.of(context)!.invalidCategorySlug;
+        }
+        return null;
+      },
+    ),
+  );
+}
+
+class _ProductFormDialog extends StatefulWidget {
+  const _ProductFormDialog({required this.categories});
+
+  final List<ProductCategory> categories;
+
+  @override
+  State<_ProductFormDialog> createState() => _ProductFormDialogState();
+}
+
+class _ProductFormDialogState extends State<_ProductFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameEnglish = TextEditingController();
+  final _nameArabic = TextEditingController();
+  final _descriptionEnglish = TextEditingController();
+  final _descriptionArabic = TextEditingController();
+  final _sellingPrice = TextEditingController();
+  final _minimumStock = TextEditingController(text: '0');
+  String _productKind = 'health_product';
+  String? _categoryId;
+
+  @override
+  void dispose() {
+    _nameEnglish.dispose();
+    _nameArabic.dispose();
+    _descriptionEnglish.dispose();
+    _descriptionArabic.dispose();
+    _sellingPrice.dispose();
+    _minimumStock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    return AlertDialog(
+      title: Text(strings.addCustomProduct),
+      content: SizedBox(
+        width: 520,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _field(
+                  _nameEnglish,
+                  strings.productNameEnglish,
+                  required: true,
+                ),
+                _field(_nameArabic, strings.productNameArabic),
+                _field(_descriptionEnglish, strings.descriptionEnglish),
+                _field(_descriptionArabic, strings.descriptionArabic),
+                DropdownButtonFormField<String>(
+                  initialValue: _productKind,
+                  decoration: InputDecoration(labelText: strings.productKind),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'medicine',
+                      child: Text(strings.kindMedicine),
+                    ),
+                    DropdownMenuItem(
+                      value: 'health_product',
+                      child: Text(strings.kindHealthProduct),
+                    ),
+                    DropdownMenuItem(
+                      value: 'device',
+                      child: Text(strings.kindDevice),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _productKind = value);
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _categoryId,
+                  decoration: InputDecoration(labelText: strings.category),
+                  items: [
+                    for (final category in widget.categories)
+                      DropdownMenuItem(
+                        value: category.id,
+                        child: Text(
+                          isArabic && category.nameArabic?.isNotEmpty == true
+                              ? category.nameArabic!
+                              : category.nameEnglish,
+                        ),
+                      ),
+                  ],
+                  onChanged: (value) => setState(() => _categoryId = value),
+                ),
+                _field(
+                  _sellingPrice,
+                  strings.sellingPrice,
+                  required: true,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  validator: (value) =>
+                      RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(value?.trim() ?? '')
+                      ? null
+                      : strings.invalidAmount,
+                ),
+                _field(
+                  _minimumStock,
+                  strings.minimumStock,
+                  required: true,
+                  keyboardType: TextInputType.number,
+                  validator: (value) {
+                    final stock = int.tryParse(value?.trim() ?? '');
+                    return stock == null || stock < 0
+                        ? strings.invalidQuantity
+                        : null;
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    strings.catalogDraftNotice,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(strings.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (!_formKey.currentState!.validate()) {
+              return;
+            }
+            Navigator.pop(context, <String, Object?>{
+              'name_en': _nameEnglish.text.trim(),
+              'name_ar': _nameArabic.text.trim().isEmpty
+                  ? null
+                  : _nameArabic.text.trim(),
+              'description_en': _descriptionEnglish.text.trim().isEmpty
+                  ? null
+                  : _descriptionEnglish.text.trim(),
+              'description_ar': _descriptionArabic.text.trim().isEmpty
+                  ? null
+                  : _descriptionArabic.text.trim(),
+              'product_kind': _productKind,
+              'category_id': _categoryId,
+              'selling_price': _sellingPrice.text.trim(),
+              'minimum_stock': int.parse(_minimumStock.text.trim()),
+            });
+          },
+          child: Text(strings.createProduct),
+        ),
+      ],
+    );
+  }
+
+  Widget _field(
+    TextEditingController controller,
+    String label, {
+    bool required = false,
+    TextInputType keyboardType = TextInputType.text,
+    String? Function(String?)? validator,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(labelText: label),
+      validator:
+          validator ??
+          (required
+              ? (value) => value == null || value.trim().isEmpty
+                    ? AppLocalizations.of(context)!.requiredField
+                    : null
+              : null),
+    ),
+  );
+}

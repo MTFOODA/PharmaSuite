@@ -4,10 +4,12 @@
 
 - Current phase: PH05 pharmacy operations.
 - Last completed backend task: PH05-T001 supplier and purchase APIs.
-- Current active work: PH01-T005 Flutter foundation and the PH05-T001 supplier
-  UI slice; the Flutter changes below are uncommitted and not live-API tested.
-- Latest pushed checkpoint: `d6780b09cdebcdddb4b7670f8e964d98d661b87d`
-  (`d6780b0`); the current worktree is dirty.
+- Current active work: the first PH04-T005 catalog UI slice is implemented and
+  verified; continue with inventory, shelves, alerts and transfers. PH01-T005
+  and PH05-T001 remain in progress because live client/API behavior is not
+  verified.
+- Latest pushed checkpoint: `1b23df448a83c5b194344ce486fc3bb9a3e8b99a`
+  (`1b23df4`). Current UI and documentation changes are uncommitted.
 - Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
   inventory (`3fe479c`), inventory docs (`844ad0f`), and shelf/alert APIs
   (`9dc922d`) and stock transfers (`34b3e52`) are pushed.
@@ -23,8 +25,10 @@ category listing/creation, pharmacy product search/create/update/publish/
 unpublish, barcode attachment and lookup, and verified-only local global
 catalog search. Only owners and pharmacists can access these routes. Custom
 products start as unverified drafts, and medicine publishing is rejected
-until an authorized verification workflow exists. No external provider or
-Flutter catalog UI is implemented.
+until an authorized verification workflow exists. The first Flutter catalog
+slice now lists categories/products, filters products by text/category, and
+creates categories and unverified draft products; it does not edit/archive or
+publish products. External provider integration remains blocked.
 
 `backend/tests/test_catalog_api.py` uses a newly migrated disposable
 PostgreSQL database, fictional profiles and pharmacies, and targeted cleanup.
@@ -62,37 +66,38 @@ on the inventory API or tests. Inventory API test rows are fictional and remain 
 because the movement ledger is append-only. The test database was dropped
 after the full-suite run; discard each database after the run.
 
-## Active task next action
+## Active task progress and next action
 
 The local fictional-session backend is verified and pushed as `d6780b0`.
-Uncommitted Flutter work adds `flutter_bloc`, `go_router`, `get_it`, and `dio`;
-GetIt setup; a localized GoRouter root with development sessions exposed only
-in debug mode; supplier CRUD-create/list, purchase history, and a multi-line
-purchase receiving form. The API repository loads suppliers/products/active
-locations, posts exact decimal strings with an idempotency UUID, and refreshes
-history after successful posting. Added authorized
-`GET /v1/pharmacies/{pharmacy_id}/inventory/locations`, with no schema change.
+Uncommitted Flutter work adds shared responsive management navigation and a
+localized catalog route. The catalog repository loads categories/products,
+supports product search/category filtering, creates categories, and creates
+custom products through the FastAPI endpoints. The screen only offers
+owner/pharmacist actions and labels new products as drafts; backend membership
+and role authorization remains authoritative. Supplier/purchase UI provides
+supplier list/create, purchase history and multi-line receiving using the
+existing API repository. Tests inject fake repositories.
 
-Verification: localization generation and Dart formatting ran;
-`flutter analyze` reported no issues; all four
-`flutter test --reporter expanded` widget tests passed. They use fake
-repositories, including the owner purchase-post workflow and cashier
-action-hiding checks; no Flutter request was sent to a running API. The
-backend's full `test_inventory_api.py` suite passed **19 tests** on a fresh
-PostgreSQL 17 database migrated through `20261218_06`; this covers actual
-location endpoint role/tenant isolation and existing inventory/transfer/
-purchase behavior. The temporary test database/container was removed. The UI
-and backend were tested separately; do not describe them as end-to-end
-verified.
+Verification on this worktree: `flutter gen-l10n`, `dart format`, `flutter
+analyze` (no issues), `flutter test` (**5 passed**) and `flutter build web`
+(succeeded; CupertinoIcons font-asset and Wasm dry-run warnings). The tests
+cover Arabic RTL at 320x480, supplier/category/custom-draft creation, purchase
+posting, and role-gated controls. They do not prove a running Flutter-to-FastAPI
+workflow. Separately, `backend\.venv\Scripts\python -m pytest
+backend\tests\test_inventory_api.py -q -rs` passed **19 tests** against fresh,
+disposable PostgreSQL 17 migrated through `20261218_06`; its temporary
+database/container was removed.
 
-Next continue with the Figma-aligned catalog/inventory/shelves/transfers screens
-and then other business workflows. Add live client/API integration tests when
-the local app environment can provision fictional products and locations.
-Keep PH01-T005 and PH05-T001 `IN_PROGRESS` until the applicable client/server
-workflow passes. Use the configured API URL for local testing; Android
-emulator networking requires an emulator-reachable host. Preserve server-side
-membership checks and the production-disabled development-session gate. Do not
-enable unverified medicine ordering or payments.
+Next: inspect and commit the verified UI/docs changes as one checkpoint, then
+continue PH04-T005 with inventory, smart-shelf, alert and transfer screens
+using existing backend endpoints. Add focused tests for each workflow and
+provision a disposable backend/API environment for client-server integration
+before marking any UI workflow end-to-end verified. Catalog edit/archive and
+verification/publishing flows are also outstanding. Keep PH01-T005,
+PH04-T005 and PH05-T001 `IN_PROGRESS` until applicable client/server
+acceptance criteria are met. Preserve backend membership checks and the
+production-disabled development-session gate. Do not enable unverified
+medicine ordering or payments.
 
 The project owner has deferred unfinished login/registration flows and Google
 OAuth until core business functionality is implemented. Preserve existing

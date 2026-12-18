@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../catalog/domain/catalog.dart';
 import '../domain/supplier.dart';
 
 abstract interface class SupplierRepository {
@@ -107,9 +108,8 @@ class HttpSupplierRepository implements SupplierRepository {
     );
     return (response.data ?? const [])
         .map(
-          (item) => StockLocation.fromJson(
-            Map<String, Object?>.from(item as Map),
-          ),
+          (item) =>
+              StockLocation.fromJson(Map<String, Object?>.from(item as Map)),
         )
         .toList(growable: false);
   }

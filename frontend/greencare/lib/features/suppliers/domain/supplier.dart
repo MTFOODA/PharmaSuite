@@ -51,25 +51,6 @@ class PurchaseSummary {
       );
 }
 
-class CatalogProduct {
-  const CatalogProduct({
-    required this.id,
-    required this.nameEnglish,
-    this.nameArabic,
-  });
-
-  final String id;
-  final String nameEnglish;
-  final String? nameArabic;
-
-  factory CatalogProduct.fromJson(Map<String, Object?> json) =>
-      CatalogProduct(
-        id: json['id']! as String,
-        nameEnglish: json['name_en']! as String,
-        nameArabic: json['name_ar'] as String?,
-      );
-}
-
 class StockLocation {
   const StockLocation({required this.id, required this.name});
 

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 
+import '../features/catalog/data/catalog_repository.dart';
 import '../features/dev_sessions/data/dev_session_repository.dart';
 import '../features/suppliers/data/supplier_repository.dart';
 
@@ -30,5 +31,8 @@ void configureDependencies() {
   );
   services.registerLazySingleton<SupplierRepository>(
     () => HttpSupplierRepository(services<Dio>()),
+  );
+  services.registerLazySingleton<CatalogRepository>(
+    () => HttpCatalogRepository(services<Dio>()),
   );
 }

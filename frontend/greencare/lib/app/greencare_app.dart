@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/catalog/data/catalog_repository.dart';
+import '../features/catalog/presentation/catalog_page.dart';
 import '../features/dev_sessions/data/dev_session_repository.dart';
 import '../features/dev_sessions/domain/dev_session.dart';
 import '../features/dev_sessions/presentation/dev_sessions_cubit.dart';
@@ -19,11 +21,13 @@ class GreenCareApp extends StatefulWidget {
     this.locale,
     this.devSessionRepository,
     this.supplierRepository,
+    this.catalogRepository,
   });
 
   final Locale? locale;
   final DevSessionRepository? devSessionRepository;
   final SupplierRepository? supplierRepository;
+  final CatalogRepository? catalogRepository;
 
   @override
   State<GreenCareApp> createState() => _GreenCareAppState();
@@ -39,6 +43,7 @@ class _GreenCareAppState extends State<GreenCareApp> {
         widget.devSessionRepository ?? services<DevSessionRepository>();
     final supplierRepository =
         widget.supplierRepository ?? services<SupplierRepository>();
+    final catalogRepository = widget.catalogRepository;
     final routes = <RouteBase>[];
     if (kDebugMode) {
       routes
@@ -62,6 +67,21 @@ class _GreenCareAppState extends State<GreenCareApp> {
               return SuppliersPage(
                 session: session,
                 repository: supplierRepository,
+              );
+            },
+          ),
+        )
+        ..add(
+          GoRoute(
+            path: '/catalog',
+            builder: (context, state) {
+              final session = state.extra;
+              if (session is! DevSession) {
+                return const _AuthenticationDeferredPage();
+              }
+              return CatalogPage(
+                session: session,
+                repository: catalogRepository ?? services<CatalogRepository>(),
               );
             },
           ),

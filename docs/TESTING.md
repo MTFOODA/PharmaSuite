@@ -136,6 +136,16 @@ purchase-history rendering, owner versus cashier controls, and Arabic RTL
 rendering at 320x480 with no layout exception. These widget tests do not prove a
 running FastAPI server or client-server workflow.
 
+The initial Flutter catalog UI and supplier/purchase workflow were verified
+after fixing mobile test scrolling and registering the catalog fake in every
+app test. `flutter gen-l10n`, `dart format`, and `flutter analyze` succeeded;
+`flutter test` passed **5 widget tests**; `flutter build web` succeeded. The
+build emitted the CupertinoIcons font-asset warning and a successful Wasm
+dry-run recommendation. Coverage includes category and unverified-draft
+creation, supplier creation and purchase submission, owner/cashier controls,
+and Arabic RTL at 320x480. All client tests use fake repositories. They do not
+verify an actual HTTP request or end-to-end client/API/database workflow.
+
 The active-location endpoint and inventory/purchase API regression suite ran
 against a fresh PostgreSQL 17 database migrated to `20261218_06`:
 `backend\.venv\Scripts\python -m pytest backend\tests\test_inventory_api.py -q -rs`

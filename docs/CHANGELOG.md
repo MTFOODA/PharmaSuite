@@ -97,3 +97,12 @@
   fresh migrated test database. Widget tests use fake repositories, so live
   Flutter/API integration, supplier editing/archive, and other feature screens
   remain unverified and incomplete.
+- Added the initial bilingual product/category catalog UI with responsive
+  management navigation, category and product loading, local search/category
+  filters, category creation, and custom products created as unverified drafts.
+  Corrected mobile widget tests to scroll to list content and registered the
+  catalog fake in every app test. `flutter analyze` passed, all five widget
+  tests passed, and `flutter build web` succeeded with existing CupertinoIcons
+  and Wasm dry-run warnings. Client tests use fakes; live API integration,
+  catalog edit/archive/publish, and inventory/shelf/alert/transfer screens
+  remain incomplete.

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../catalog/domain/catalog.dart';
 import '../../dev_sessions/domain/dev_session.dart';
 import '../data/supplier_repository.dart';
 import '../domain/supplier.dart';

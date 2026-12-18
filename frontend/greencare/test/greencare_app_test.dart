@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greencare/features/catalog/data/catalog_repository.dart';
+import 'package:greencare/features/catalog/domain/catalog.dart';
 import 'package:greencare/app/greencare_app.dart';
 import 'package:greencare/features/dev_sessions/data/dev_session_repository.dart';
 import 'package:greencare/features/dev_sessions/domain/dev_session.dart';
@@ -15,6 +17,7 @@ void main() {
       GreenCareApp(
         devSessionRepository: _FakeDevSessionRepository(),
         supplierRepository: suppliers,
+        catalogRepository: _FakeCatalogRepository(),
         locale: const Locale('en'),
       ),
     );
@@ -25,6 +28,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Supplier directory').first, findsOneWidget);
     expect(find.text('Fictional Supply Co.'), findsOneWidget);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+    await tester.pumpAndSettle();
     expect(find.textContaining('INV-DEMO-001'), findsOneWidget);
 
     await tester.tap(find.text('Add supplier'));
@@ -53,6 +58,7 @@ void main() {
       GreenCareApp(
         devSessionRepository: _FakeDevSessionRepository(),
         supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: _FakeCatalogRepository(),
         locale: const Locale('ar'),
       ),
     );
@@ -74,6 +80,7 @@ void main() {
       GreenCareApp(
         devSessionRepository: _FakeDevSessionRepository(),
         supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: _FakeCatalogRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -93,6 +100,7 @@ void main() {
       GreenCareApp(
         devSessionRepository: _FakeDevSessionRepository(),
         supplierRepository: suppliers,
+        catalogRepository: _FakeCatalogRepository(),
         locale: const Locale('en'),
       ),
     );
@@ -116,6 +124,55 @@ void main() {
       'INV-UI-001',
     );
     expect(find.text('Purchase received'), findsOneWidget);
+  });
+
+  testWidgets('creates catalog categories and unverified product drafts', (
+    tester,
+  ) async {
+    final catalog = _FakeCatalogRepository();
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: catalog,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy owner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Product Catalog').last);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(find.text('Fictional Catalog Item'), findsOneWidget);
+
+    await tester.tap(find.text('Add custom product'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'New Fictional Medicine',
+    );
+    await _selectDropdown(tester, 1, 'General');
+    await tester.enterText(find.byType(TextFormField).at(4), '12.30');
+    await tester.tap(find.text('Save draft'));
+    await tester.pumpAndSettle();
+
+    expect(catalog.createdProducts, hasLength(1));
+    expect(catalog.createdProducts.single['selling_price'], '12.30');
+    expect(catalog.createdProducts.single['category_id'], 'category-id');
+    expect(find.text('New Fictional Medicine'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView).last, const Offset(0, 700));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add category'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'new-category');
+    await tester.enterText(find.byType(TextFormField).at(1), 'New category');
+    await tester.tap(find.text('Save category'));
+    await tester.pumpAndSettle();
+    expect(catalog.createdCategories, hasLength(1));
+    expect(find.text('New category'), findsOneWidget);
   });
 }
 
@@ -206,6 +263,11 @@ class _FakeSupplierRepository implements SupplierRepository {
       id: 'product-id',
       nameEnglish: 'Fictional Product',
       nameArabic: 'منتج خيالي',
+      productKind: 'health_product',
+      verificationStatus: 'unverified',
+      listingStatus: 'draft',
+      sellingPrice: '1.00',
+      minimumStock: 0,
     ),
   ];
 
@@ -228,4 +290,85 @@ class _FakeSupplierRepository implements SupplierRepository {
       subtotal: '0.00',
     );
   }
+}
+
+class _FakeCatalogRepository implements CatalogRepository {
+  final List<Map<String, Object?>> createdProducts = [];
+  final List<Map<String, Object?>> createdCategories = [];
+
+  @override
+  Future<ProductCategory> createCategory(
+    String pharmacyId,
+    String accessToken,
+    Map<String, Object?> category,
+  ) async {
+    createdCategories.add(category);
+    return ProductCategory(
+      id: 'created-category',
+      slug: category['slug']! as String,
+      nameEnglish: category['name_en']! as String,
+      nameArabic: category['name_ar'] as String?,
+    );
+  }
+
+  @override
+  Future<CatalogProduct> createProduct(
+    String pharmacyId,
+    String accessToken,
+    Map<String, Object?> product,
+  ) async {
+    createdProducts.add(product);
+    return _productFromInput(product);
+  }
+
+  @override
+  Future<List<ProductCategory>> listCategories(
+    String pharmacyId,
+    String accessToken,
+  ) async => [
+    const ProductCategory(
+      id: 'category-id',
+      slug: 'general',
+      nameEnglish: 'General',
+      nameArabic: 'عام',
+    ),
+    ...createdCategories.map(
+      (category) => ProductCategory(
+        id: 'created-category',
+        slug: category['slug']! as String,
+        nameEnglish: category['name_en']! as String,
+        nameArabic: category['name_ar'] as String?,
+      ),
+    ),
+  ];
+
+  @override
+  Future<List<CatalogProduct>> listProducts(
+    String pharmacyId,
+    String accessToken,
+  ) async => [
+    const CatalogProduct(
+      id: 'catalog-product-id',
+      nameEnglish: 'Fictional Catalog Item',
+      productKind: 'health_product',
+      verificationStatus: 'unverified',
+      listingStatus: 'draft',
+      sellingPrice: '3.50',
+      minimumStock: 0,
+    ),
+    ...createdProducts.map(_productFromInput),
+  ];
+
+  CatalogProduct _productFromInput(Map<String, Object?> product) =>
+      CatalogProduct(
+        id: 'created-product',
+        nameEnglish: product['name_en']! as String,
+        nameArabic: product['name_ar'] as String?,
+        categoryId: product['category_id'] as String?,
+        productKind: product['product_kind']! as String,
+        verificationStatus: 'unverified',
+        listingStatus: 'draft',
+        sellingPrice: product['selling_price']! as String,
+        minimumStock: product['minimum_stock']! as int,
+      );
 }
