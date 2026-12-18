@@ -1,8 +1,9 @@
 # Database schema
 
-Alembic revisions `20261218_01` through `20261218_06` define the implemented tables
-below. They were tested only in disposable databases; migrations are not
-automatically applied on startup. The remaining entities in
+Alembic revisions `20261218_01` through `20261218_07` define the schema and
+access protections below. They were tested in disposable databases and have
+not yet been applied to the hosted database; migrations are not automatically
+applied on startup. The remaining entities in
 `REQUEST_MASTER.md`, section 31, are planned. Alembic is authoritative.
 
 | Table | Implemented columns and constraints |
@@ -43,10 +44,15 @@ adjustments, reservations, membership administration, discounts/taxes, invoice
 attachments, and scheduled alert delivery remain unimplemented.
 `database/database_full_migration.sql` is generated from the complete ordered
 Alembic history and checked against its output in tests. Inventory receiving
-FEFO availability and transfer APIs exist; seed categories, RLS policy, and
-public database access do not. Stock reservation, adjustment, purchase, sale,
-and return write workflows must lock and authorize within their database
-transaction before they can be used.
+FEFO availability and transfer APIs exist; seed categories and direct public
+database access do not. Revision `20261218_07` enables RLS without public
+policies and revokes direct `PUBLIC`, `anon`, and `authenticated` table grants
+on all current business tables and `alembic_version`. The table owner still
+bypasses RLS; backend authorization is mandatory. A downgrade of the revision
+marker intentionally retains these protections. Future business tables must
+receive equivalent protections in their own migration transaction. Stock
+reservation, adjustment, purchase, sale, and return write workflows must lock
+and authorize within their database transaction before they can be used.
 
 ## Principal relationships
 
@@ -68,6 +74,6 @@ quarantine separate from sellable stock. The backend must use transactions,
 row locks and idempotency for posting purchases, sales, transfers, reservations,
 fulfillment and refunds. Never run destructive tests against production.
 
-Database roles and policies must deny direct client business access and
-cross-tenant access. Define and test least-privilege database enforcement and
-any applicable RLS when the actual database roles and migrations are designed.
+Direct client business access is denied by the tested migration; cross-tenant
+authorization remains the backend's responsibility. A separate
+least-privilege backend database role is still required.

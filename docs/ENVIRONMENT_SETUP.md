@@ -28,7 +28,7 @@ OAuth and provider credentials belong in secure server or platform
 configuration, never in source control. Example variable files will be added
 with their implementations and must contain no real secrets.
 
-## Hosted Supabase PostgreSQL (not yet connected)
+## Hosted Supabase PostgreSQL (verified TLS; schema not migrated)
 
 The target is the existing Supabase project, with one authoritative business
 database accessed only by FastAPI and Alembic. Obtain the database connection
@@ -60,13 +60,22 @@ shared application database. Keep development sessions disabled in any
 publicly accessible environment, and run fictional workspaces only against an
 isolated development database.
 
-Before any hosted migration, obtain authorized read-only access and inspect the
-existing schemas, tables, Alembic revision, constraints, roles and possible
-name conflicts. Agree on a non-destructive migration plan and verified backup
-with the owner before running migrations using an appropriately authorized
-migration role. Never stamp, reset, downgrade, or blindly apply the generated
-fresh-install SQL to an existing database. Existing hosted schema, records,
-TLS and pooler behavior have **not** been inspected or verified.
+Read-only inspection on 2026-12-18 established a verified-TLS session-pooler
+connection, no existing GreenCare tables or Alembic revision in `public`, and
+the presence of Supabase-managed schemas. A loopback FastAPI server returned
+200 for both health endpoints; readiness checks connectivity, not schema
+readiness. The connection role's default privileges grant broad access to
+Supabase API roles. Locally tested revision `20261218_07` therefore revokes
+direct access and enables RLS as part of the same PostgreSQL migration
+transaction. The hosted database remains unmodified.
+
+Before any hosted migration, confirm a verified restorable backup with the
+owner and review the non-destructive plan, including conflict checks and
+privileges. Apply Alembic revisions `20261218_01` through `20261218_07` in one
+transaction, verify schema and API-role denial afterward, and do not touch
+Supabase-managed schemas. Never stamp, reset, downgrade, or blindly apply the
+fresh-install SQL to an existing database. Hosted transactional inventory and
+the pooler's concurrency behavior remain unverified.
 
 PostgreSQL integration tests commit fictional data and require a separately
 provisioned, disposable database whose name begins `greencare_test_`, not

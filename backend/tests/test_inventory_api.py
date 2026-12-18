@@ -295,7 +295,7 @@ def inventory_api_state(monkeypatch):
         revision = connection.execute(
             text("SELECT version_num FROM alembic_version")
         ).scalar_one()
-        assert revision == head == "20261218_06"
+        assert revision == head == "20261218_07"
         connection.execute(
             insert(profiles),
             [{"id": user} for user in (owner, warehouse_user, cashier, other_owner)],

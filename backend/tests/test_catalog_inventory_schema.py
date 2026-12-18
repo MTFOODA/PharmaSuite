@@ -24,7 +24,7 @@ from sqlalchemy import (
     update,
 )
 from sqlalchemy.engine import Connection, make_url
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.exc import DBAPIError, IntegrityError, SQLAlchemyError
 
 NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
 metadata = MetaData()
@@ -180,12 +180,81 @@ def inventory_fixture():
                 revision = connection.execute(
                     text("SELECT version_num FROM alembic_version")
                 ).scalar_one()
-                assert revision == "20261218_06"
+                assert revision == "20261218_07"
                 yield connection, _seed(connection)
             finally:
                 transaction.rollback()
     finally:
         engine.dispose()
+
+
+def test_business_tables_deny_public_api_roles(inventory_fixture):
+    """تحمي سياسات RLS والصلاحيات جميع جداول العمل من واجهة البيانات العامة."""
+    connection, _ = inventory_fixture
+    tables = connection.execute(
+        text(
+            """
+            SELECT c.oid, c.relname, c.relrowsecurity
+            FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
+            """
+        )
+    ).all()
+    assert len(tables) >= 23
+    assert all(row.relrowsecurity for row in tables)
+    assert connection.execute(
+        text(
+            """
+            SELECT count(*)
+            FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            CROSS JOIN LATERAL aclexplode(c.relacl) a
+            WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
+              AND a.grantee = 0
+            """
+        )
+    ).scalar_one() == 0
+
+    privileges = "SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER"
+    version = connection.dialect.server_version_info
+    if version is not None and version >= (17,):
+        privileges += ",MAINTAIN"
+    for role in ("anon", "authenticated"):
+        if not connection.execute(
+            text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :role)"),
+            {"role": role},
+        ).scalar_one():
+            continue
+        assert not connection.execute(
+            text(
+                """
+                SELECT coalesce(bool_or(has_table_privilege(
+                    :role, c.oid, :privileges
+                )), false)
+                FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
+                """
+            ),
+            {"role": role, "privileges": privileges},
+        ).scalar_one()
+
+
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+def test_public_api_roles_cannot_query_business_tables(inventory_fixture, role):
+    """ارفض قراءة بيانات الصيدليات مباشرة حتى عند وجود أدوار Supabase."""
+    connection, _ = inventory_fixture
+    if not connection.execute(
+        text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :role)"),
+        {"role": role},
+    ).scalar_one():
+        pytest.skip("Supabase-style API role is not present in the test server")
+    savepoint = connection.begin_nested()
+    try:
+        connection.exec_driver_sql(f'SET LOCAL ROLE "{role}"')
+        with pytest.raises(DBAPIError) as error:
+            connection.exec_driver_sql("SELECT * FROM public.pharmacies LIMIT 1")
+        assert error.value.orig.sqlstate == "42501"
+    finally:
+        savepoint.rollback()
 
 
 def _seed(connection: Connection) -> dict[str, object]:

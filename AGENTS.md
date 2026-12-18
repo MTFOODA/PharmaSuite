@@ -30,3 +30,8 @@ comments for non-obvious invariants. Test relevant behavior, preserve existing
 work, and never expose secrets, patient data, backups, or real customer records.
 Do not reset a database, rewrite history, force-push, deploy, change DNS, or
 purchase services without the required authorization.
+
+Supabase's `public` schema has broad default grants to its API roles. Every
+new business table must enable RLS and revoke direct API-role and PUBLIC
+privileges in the same migration transaction; backend authorization remains
+mandatory. Never broaden access to Supabase-managed schemas.

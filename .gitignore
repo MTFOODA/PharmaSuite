@@ -1,4 +1,6 @@
 # Environment and credentials
+/connect.txt
+/prod-ca-2021.crt
 .env
 .env.*
 !.env.example

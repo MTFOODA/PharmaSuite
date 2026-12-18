@@ -12,8 +12,9 @@ reconnect. Cloudflare hosts compiled static Flutter Web assets; a separate
 container-capable service hosts FastAPI and privately connects to PostgreSQL.
 For the current development stage the intended primary business database is
 the existing Supabase project's hosted PostgreSQL. Docker PostgreSQL is an
-alternative deployment, not a synchronized second authority. Hosted database
-access and any data migration are not yet verified.
+alternative deployment, not a synchronized second authority. A verified-TLS
+connection and loopback API health checks succeeded; the hosted schema has not
+been migrated or verified for business transactions.
 
 ## Repository
 

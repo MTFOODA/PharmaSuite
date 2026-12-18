@@ -1,5 +1,24 @@
 # Testing
 
+On 2026-12-18, a read-only verified-TLS connection to the supplied Supabase
+session pooler succeeded. A temporary loopback FastAPI server returned HTTP
+200 for liveness and readiness with development sessions disabled. Read-only
+inspection found no GreenCare tables or Alembic revision in `public`, and
+found broad default grants to the Supabase API roles. No hosted writes or
+business-data tests were performed. Repeating the readiness check with a
+synthetic untrusted CA produced the expected sanitized HTTP 503.
+
+Revision `20261218_07` was tested against isolated PostgreSQL 17 databases
+with fictional `anon` and `authenticated` roles and Supabase-like default
+grants. A fresh upgrade and a `20261218_06` to `20261218_07` upgrade
+succeeded. Privilege checks across all application tables and actual role
+queries confirmed that both API roles are denied; RLS is enabled. Downgrading
+the revision marker left those protections intact and re-upgrade succeeded.
+The complete suite passed **130 tests, 2 skipped**: the verified-TLS test
+requires a TLS-configured disposable test database, and one SQLite variant
+of a concurrency test intentionally skips. SQL artifact comparison passed.
+This does not prove hosted inventory transactions or full-stack behavior.
+
 The Supabase connection configuration checkpoint was verified using a newly
 created, disposable PostgreSQL 17 container with a short-lived synthetic TLS
 certificate: the full backend suite passed **128 tests, 1 intentional SQLite

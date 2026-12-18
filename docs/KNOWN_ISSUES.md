@@ -1,5 +1,11 @@
 # Known issues and blockers
 
+- The hosted Supabase database is reachable over verified TLS, but its business
+  schema is not migrated. `public` default table privileges include both
+  public API roles. Apply the locally tested RLS/revocation revision only as
+  part of the full atomic migration after verified recovery readiness and
+  review. The development-session flag alone does not ensure a private
+  network; keep it disabled on publicly reachable servers.
 - The Flutter client has debug-only session selection, supplier/purchase
   workflows, product/category catalog, and a read-only batch/location inventory
   list. These screens are widget-tested with fake repositories only; no live

@@ -515,4 +515,67 @@ CREATE TABLE purchase_items (
 
 UPDATE alembic_version SET version_num='20261218_06' WHERE alembic_version.version_num = '20261218_05';
 
+-- Running upgrade 20261218_06 -> 20261218_07
+
+ALTER TABLE public."alembic_version" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."categories" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."global_product_barcodes" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."global_product_sources" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."global_products" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."inventory_balances" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."inventory_batches" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."pharmacies" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."pharmacy_memberships" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."pharmacy_products" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."product_barcodes" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."product_location_thresholds" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."profiles" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."purchase_items" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."purchases" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."stock_alerts" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."stock_locations" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."stock_movements" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."stock_transfer_items" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."stock_transfers" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."storage_positions" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."supplier_categories" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."suppliers" ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL PRIVILEGES ON TABLE public."alembic_version", public."categories", public."global_product_barcodes", public."global_product_sources", public."global_products", public."inventory_balances", public."inventory_batches", public."pharmacies", public."pharmacy_memberships", public."pharmacy_products", public."product_barcodes", public."product_location_thresholds", public."profiles", public."purchase_items", public."purchases", public."stock_alerts", public."stock_locations", public."stock_movements", public."stock_transfer_items", public."stock_transfers", public."storage_positions", public."supplier_categories", public."suppliers" FROM PUBLIC;
+
+DO $$
+        DECLARE api_role text;
+        BEGIN
+            FOREACH api_role IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+                IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = api_role) THEN
+                    EXECUTE 'REVOKE ALL PRIVILEGES ON TABLE public."alembic_version", public."categories", public."global_product_barcodes", public."global_product_sources", public."global_products", public."inventory_balances", public."inventory_batches", public."pharmacies", public."pharmacy_memberships", public."pharmacy_products", public."product_barcodes", public."product_location_thresholds", public."profiles", public."purchase_items", public."purchases", public."stock_alerts", public."stock_locations", public."stock_movements", public."stock_transfer_items", public."stock_transfers", public."storage_positions", public."supplier_categories", public."suppliers" FROM '
+                        || quote_ident(api_role);
+                END IF;
+            END LOOP;
+        END $$;;
+
+UPDATE alembic_version SET version_num='20261218_07' WHERE alembic_version.version_num = '20261218_06';
+
 COMMIT;

@@ -18,6 +18,17 @@ loopback binding and network restrictions must be enforced by deployment
 configuration. Further hardening is needed before using this mode outside the
 documented local Compose setup.
 
+Read-only hosted inspection found default table grants to `anon` and
+`authenticated`. Revision `20261218_07`, tested only in disposable
+PostgreSQL, enables RLS without public policies and revokes `PUBLIC` and both
+API roles' direct privileges on every existing GreenCare table and the Alembic
+version table. `TRUNCATE` is not protected by RLS alone, so revocation is
+essential. Future tables must receive equivalent protections within their
+creation transaction. Supabase-managed schemas and the role's global default
+privileges are not modified. Table owners bypass RLS; backend tenant/role
+checks remain authoritative. Hosted application of these protections and a
+least-privilege backend role remain pending.
+
 Verify Supabase tokens and enforce tenant-scoped authorization server-side.
 Public registration must not grant staff roles. Restrict PostgreSQL to private
 network access and use least-privilege database roles. Store prescription files

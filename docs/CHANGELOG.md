@@ -2,6 +2,15 @@
 
 ## 2026-12-18
 
+- Verified a read-only TLS Supabase connection and real loopback FastAPI
+  health requests without accessing application records; an untrusted CA was
+  rejected. Found no GreenCare tables in `public` but detected broad default
+  grants to Supabase API roles.
+  Added locally tested migration `20261218_07` to enable RLS and revoke direct
+  API-role access in the same transaction as the business schema. On isolated
+  PostgreSQL 17, fresh upgrade, protected downgrade/re-upgrade and the full
+  suite passed: 130 tests, 2 intentional skips. Hosted migration and recovery
+  readiness remain pending.
 - Added backend/Alembic configuration for one hosted PostgreSQL URL with
   verified TLS, a bounded connection pool and explicit rejection of unverified
   transaction-pooler connections. Fixed a schema-test fixture that validated
