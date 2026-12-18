@@ -2,10 +2,10 @@
 
 | Target | Current implementation | Required verification |
 | --- | --- | --- |
-| Android | Not initialized | SDK tools/licenses, build, camera and device tests |
-| iOS | Not initialized | macOS build/signing setup, camera and device tests |
-| Windows | Not initialized | C++ workload, build, HID and OAuth callback tests |
-| Web | Not initialized | Web build, browser camera, RTL, SPA routing and OAuth tests |
+| Android | Scaffold; debug and unsigned release builds passed | SDK tools/licenses, release signing, camera and device tests |
+| iOS | Scaffold only | macOS build/signing setup, camera and device tests |
+| Windows | Scaffold; build failed without C++ toolchain | Install C++ workload, build, HID and OAuth callback tests |
+| Web | Scaffold; build passed | Browser camera, SPA routing and OAuth tests |
 
 Check official package documentation before selecting each dependency. A
 package must not prevent compilation on any required target; unavailable

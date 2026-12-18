@@ -3,27 +3,27 @@
 ## Current checkpoint
 
 - Phase: PH01, documentation and environment foundation.
-- Last verified task: PH01-T002; required documentation exists and the two
-  supplied specifications were copied byte-for-byte and hash-checked. Initial
-  `main` commit: `7bbe846`.
-- Active task: PH01-T004, initializing a four-platform Flutter project. Run
-  dependency resolution, analysis and tests; do not claim generated boilerplate
-  implements the requested application.
+- Last verified task: PH01-T004. The initial Flutter app displays an
+  English/Arabic setup-status screen only.
+- Active task: PH02-T001, creating the local PostgreSQL/FastAPI foundation and
+  checking isolated startup, liveness and database readiness.
 - Prototype: both experiences and all primary navigation screens inspected;
   representative forms, desktop/mobile, English/Arabic and light/dark sampled.
   Remaining design verification is recorded in the audit.
-- Application, backend, database schema, Alembic migrations and CI: not yet
-  implemented. No database has been created or modified.
-- Verification so far: `flutter doctor -v`, `flutter --version`, `docker
-  version`, and repository status. No application tests or builds exist yet.
+- Backend, database schema, Alembic migrations and CI are not implemented. No
+  database has been created or modified. `flutter analyze` and three widget
+  tests passed; web, Android debug and Android release builds passed. The
+  release APK is unsigned (`apksigner` verification failed) and must not be
+  distributed. Windows build failed because the Visual Studio toolchain is
+  incomplete; iOS has not been built.
 - Blockers: missing Android SDK command-line tools/licenses and missing Visual
   Studio C++ components; iOS builds require macOS. OAuth/provider credentials,
   legal review and production deployment authorization remain outstanding.
 
 ## Next action
 
-Initialize the Flutter project without overwriting existing work. Read
-`AGENTS.md`, the status table and current Git status first. Audit remaining
-reference states before implementing each screen.
+Create and verify local backend/database infrastructure. Read `AGENTS.md`, the
+status table and current Git status first; audit remaining reference states
+before implementing each product screen.
 Use `git log -1` and `git status --short --branch` for current commit/branch;
 do not assume this document's recorded initial commit is still HEAD.

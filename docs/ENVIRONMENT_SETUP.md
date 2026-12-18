@@ -10,7 +10,14 @@ Edge is available. iOS builds require a macOS host.
 
 Install the missing SDK components through the official Android/Visual Studio
 installers, then run `flutter doctor -v`; accept Android licenses interactively
-only after reviewing them. No dependency installation or build is claimed here.
+only after reviewing them. The initial web and Android debug builds succeeded
+despite the Android doctor warning. A Windows build could not find a suitable
+Visual Studio toolchain.
+
+The generated Android/iOS identifiers use `com.example` and must be replaced
+with owner-controlled identifiers before OAuth or release. Android release
+signing is deliberately not configured; do not distribute unsigned or
+debug-signed packages as production releases.
 
 ## Planned configuration
 

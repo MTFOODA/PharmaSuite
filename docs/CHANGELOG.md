@@ -7,3 +7,7 @@
   dialogs, desktop/mobile, English/Arabic, and light/dark states.
 - Created the documentation baseline; byte-for-byte copies of both supplied
   specifications were checked against their SHA-256 hashes.
+- Created the four-platform Flutter project and localized setup-status screen.
+  Analysis and three widget tests passed; web, Android debug and unsigned
+  Android release builds passed. Windows build reported a missing Visual
+  Studio toolchain; iOS was not built.

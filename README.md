@@ -15,7 +15,19 @@ application: see [implementation status](docs/IMPLEMENTATION_STATUS.md).
 - [Environment setup](docs/ENVIRONMENT_SETUP.md),
   [testing](docs/TESTING.md), and [handover](docs/AGENT_HANDOVER.md).
 
-The application, API, database migrations, and deployment are not yet
+## Run the initial Flutter project
+
+With the Flutter SDK installed:
+
+```powershell
+cd frontend\greencare
+flutter pub get
+flutter gen-l10n
+flutter run
+```
+
+The current app displays a localized setup status only. The API, database
+migrations, authentication and pharmacy/customer features are not yet
 available. Do not use prototype figures, payment states, or sample data in
 production. Do not configure production credentials in the client or commit
 secrets. Deployment requires separate authorization.

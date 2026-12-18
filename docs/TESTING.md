@@ -1,9 +1,12 @@
 # Testing
 
-No application tests or builds have been run because the application does not
-yet exist. Verified on 2026-12-18: `flutter --version`, `flutter doctor -v`,
-`docker version`, and Git repository inspection. Doctor reported the setup
-issues documented in `ENVIRONMENT_SETUP.md`.
+Verified on 2026-12-18: `flutter --version`, `flutter doctor -v`, `docker
+version`, `flutter pub get`, `flutter gen-l10n`, `flutter analyze` and three
+widget tests. `flutter build web`, `flutter build apk --debug` and `flutter
+build apk` succeeded. The release APK is unsigned: `apksigner verify` failed,
+so it must not be distributed. `flutter build windows` failed because the
+Visual Studio toolchain was unavailable. No iOS or physical-device test has
+run. Doctor reported the setup issues documented in `ENVIRONMENT_SETUP.md`.
 
 When implemented, run targeted Flutter formatting, analysis, unit and widget
 tests; backend lint and pytest; isolated PostgreSQL migrations/integration tests;
