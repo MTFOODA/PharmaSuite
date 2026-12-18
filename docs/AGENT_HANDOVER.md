@@ -89,8 +89,12 @@ backend\tests\test_inventory_api.py -q -rs` passed **19 tests** against fresh,
 disposable PostgreSQL 17 migrated through `20261218_06`; its temporary
 database/container was removed.
 
-Next: continue PH04-T005 with a real inventory/availability screen using the
-existing inventory APIs. Add focused tests for each workflow and
+Next: continue PH04-T005 with a paginated, role-authorized inventory listing
+endpoint and Flutter screen. The current backend exposes per-product
+availability but not an aggregate inventory listing; avoid an N+1 client
+request per product. The screen should show batch/location quantities, expiry,
+cost and location-specific minimum stock, preserving expired on-hand quantities
+while reporting their sellable availability as zero. Add focused tests and
 provision a disposable backend/API environment for client-server integration
 before marking any UI workflow end-to-end verified. Catalog edit/archive and
 verification/publishing flows are also outstanding. Keep PH01-T005,
