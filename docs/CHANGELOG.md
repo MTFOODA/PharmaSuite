@@ -2,6 +2,11 @@
 
 ## 2026-12-18
 
+- Local milestone `8d498e7` records the preserved rebuild and catalog/inspection
+  work. Automatic approval review rejected pushing to `origin main`, citing
+  direct default-branch mutation and broad contents without explicit trusted
+  user approval. Publication remains blocked; no alternate push was attempted.
+
 - SB01-T001A: continued the inherited rebuild with a standalone Arabic/English
   global catalog page and token-free repository contract. Added query/barcode/
   type filters, bounded pages, explicit local price/cost/category/minimum stock,

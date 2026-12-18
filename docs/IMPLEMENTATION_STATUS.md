@@ -27,6 +27,11 @@ still NEEDS_VERIFICATION. No hosted writes, Auth/Storage changes or backup
 deletion occurred. Exact next task: obtain approval for a temporary isolated
 branch and validate migration/RLS/RPC there before runtime wiring.
 
+Git milestone `8d498e7` was committed locally. Automatic approval review
+rejected `git push origin main` because direct default-branch publication and
+the broad preserved checkpoint require explicit trusted user approval. No push
+occurred; publishing is BLOCKED pending that approval.
+
 ## Owner-directed Supabase rebuild
 
 The owner replaced the FastAPI/Docker architecture with Flutter + Supabase on

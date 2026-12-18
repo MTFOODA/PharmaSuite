@@ -2,6 +2,12 @@
 
 ## Latest takeover checkpoint — authoritative
 
+- **Git checkpoint:** `8d498e7` contains the preserved inherited rebuild plus
+  this catalog/inspection milestone. Push to `origin main` was rejected by
+  automatic approval review: direct default-branch mutation and broad commit
+  contents require explicit trusted user approval. Nothing was pushed; do not
+  bypass via another branch or indirect command. Await approval to publish.
+
 - Previous SB01-T001 was partial; it remains IN_PROGRESS. New subtask
   SB01-T001A (standalone global catalog UI) is COMPLETED for offline criteria.
 - Official CLI login works and local project link matches `ughstqmynlougwlwsbgm`.
