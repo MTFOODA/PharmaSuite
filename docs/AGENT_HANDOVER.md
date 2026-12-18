@@ -7,7 +7,7 @@
 - Next task: PH05-T001 suppliers and purchases.
 - Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
   inventory (`3fe479c`), inventory docs (`844ad0f`), and shelf/alert APIs
-  (`9dc922d`) are pushed.
+  (`9dc922d`) and stock transfers (`34b3e52`) are pushed.
 - Alembic head: `20261218_05`; migration upgrade/downgrade/re-upgrade and the
   generated SQL artifact were verified on disposable PostgreSQL 17.
 
@@ -61,7 +61,8 @@ after the full-suite run; discard each database after the run.
 
 ## Active task next action
 
-PH04-T004 is implemented and verified. Migration `20261218_05` enables
+PH04-T004 is implemented, verified, and pushed as `34b3e52`. Migration
+`20261218_05` enables
 NULL-safe position-level balances and detailed transfer lines;
 `backend/app/transfers.py` confirms the full transfer transactionally, supports
 explicit batch or FEFO allocation, preserves reserved stock, and writes paired
@@ -69,9 +70,9 @@ append-only ledger movements. Deterministic sorted endpoint locks prevent
 cross-location deadlocks. The final fresh PostgreSQL suite passed 103 tests
 with one intentional SQLite-only concurrency skip; `compileall`, generated SQL
 comparison, migration downgrade/re-upgrade, historical-row backfill, downgrade
-guard, and Pylance checks passed. Commit/push this checkpoint, then start
-PH05-T001 suppliers and purchases. Do not enable unverified medicine ordering
-or payments.
+guard, and Pylance checks passed. Next implement PH05-T001 suppliers and
+purchases, including authorized supplier management and idempotent audited
+purchase receiving. Do not enable unverified medicine ordering or payments.
 
 PH04-T003 is pushed as `9dc922d`: migration `20261218_04`, position
 create/list, per-product/location threshold override with product-level
