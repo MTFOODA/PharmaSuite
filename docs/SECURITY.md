@@ -14,7 +14,9 @@ metadata without logging prescription contents, passwords or tokens.
 The current Compose file is local-development infrastructure only: the API is
 loopback-bound, PostgreSQL is not host-published, and the development database
 user is an initialization superuser. Do not use this identity in production.
-The health endpoints do not implement authentication or business authorization.
+The health endpoints are public. The identity endpoint verifies asymmetric
+Supabase tokens but does not check membership or online session revocation.
+No business authorization has been implemented or audited.
 
 Use atomic, audited and idempotent stock/financial operations; exact monetary
 values; provider-verified webhook signatures; and explicit error responses.

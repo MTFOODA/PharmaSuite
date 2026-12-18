@@ -3,13 +3,16 @@
 import logging
 import os
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
+from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import URL, create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
+
+from app.security import authenticated_subject
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="GreenCare API", version="0.1.0")
@@ -19,6 +22,12 @@ class HealthStatus(BaseModel):
     """Describe the result of a successful health check."""
 
     status: Literal["ok"] = "ok"
+
+
+class IdentityResponse(BaseModel):
+    """Expose only the verified authenticated subject."""
+
+    user_id: UUID
 
 
 @lru_cache
@@ -57,3 +66,11 @@ def readiness() -> HealthStatus:
             detail="Database unavailable or misconfigured",
         ) from error
     return HealthStatus()
+
+
+@app.get("/v1/me", response_model=IdentityResponse)
+def current_identity(
+    subject: Annotated[UUID, Depends(authenticated_subject)],
+) -> IdentityResponse:
+    """Return the identity derived from a verified access token."""
+    return IdentityResponse(user_id=subject)

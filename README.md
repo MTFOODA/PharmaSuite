@@ -27,8 +27,9 @@ flutter run
 ```
 
 The current app displays a localized setup status only. The local API provides
-health checks, and an initial identity/tenant migration is available.
-Authentication and pharmacy/customer features are not yet available.
+health checks and a token-verified identity endpoint; an initial identity/tenant
+migration is available. Sign-in, authorization and pharmacy/customer features
+are not yet available.
 
 ## Local API and database
 

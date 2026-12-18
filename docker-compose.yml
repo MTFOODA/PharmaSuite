@@ -24,6 +24,8 @@ services:
       POSTGRES_DB: pharmacy_suite_db
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in your local environment}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local environment}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_JWT_AUDIENCE: ${SUPABASE_JWT_AUDIENCE:-authenticated}
     depends_on:
       db:
         condition: service_healthy

@@ -33,7 +33,10 @@ with their implementations and must contain no real secrets.
 Copy `.env.example` to `.env` and set a strong, local-only
 `POSTGRES_PASSWORD`. `POSTGRES_USER` and `POSTGRES_PASSWORD` are required;
 `BACKEND_PORT` defaults to 8000. Never commit `.env` or use production
-credentials. From the repository root:
+credentials. `SUPABASE_URL` must be the configured HTTPS project origin for
+the identity endpoint; `SUPABASE_JWT_AUDIENCE` defaults to `authenticated`.
+The example contains the specified public project URL, not a secret. From the
+repository root:
 
 ```powershell
 docker compose up -d --build

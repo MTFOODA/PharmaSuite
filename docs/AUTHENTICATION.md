@@ -5,10 +5,25 @@ URL is recorded in `REQUEST_SUPPLEMENT.md`; do not create a replacement project.
 Flutter may receive only the public URL and public client key. Never expose a
 service-role key, OAuth client secret, database password or payment secret.
 
-Implement email registration/verification, login, reset, logout, session
-restoration and refresh. FastAPI must verify the access token using Supabase's
-documented trusted keys and check signature, issuer, audience, expiration and
-subject; roles and memberships come from the business database. A customer
+The backend now verifies ES256/RS256 access tokens using the configured
+project's HTTPS JWKS endpoint. It checks key ID/algorithm, signature, issuer,
+audience, expiry, UUID subject and `authenticated` role; the key set is cached
+for five minutes. `GET /v1/me` returns only the verified UUID. Missing or
+invalid tokens fail closed; key-discovery outages return 503. Unit tests use
+generated test keys, not live accounts.
+
+The configured project's public JWKS advertised an ES256 key on 2026-12-18.
+That observation does not establish which key signs active user sessions.
+HS256 tokens are currently rejected; Supabase recommends server-side Auth
+verification for shared-secret tokens. Verify the project's actual signing
+configuration and test a real access token before relying on this endpoint.
+Local JWT verification does not check whether a session was subsequently
+revoked; define and test the required revocation policy before production.
+See [Supabase JWT verification](https://supabase.com/docs/guides/auth/jwts).
+
+Email registration/verification, login, reset, logout, session restoration and
+refresh remain unimplemented. Business roles and memberships must come from
+the business database and be enforced on every relevant endpoint. A customer
 must not self-assign staff privileges.
 
 Google OAuth setup requires an authorized Google Cloud project, consent screen,

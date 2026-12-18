@@ -1,8 +1,11 @@
 # Known issues and blockers
 
-- The Flutter project displays a setup status only; the backend has health
-  endpoints only. The database migration covers identity/tenancy only;
-  authentication and business features do not exist. This is not production-ready.
+- The Flutter project displays a setup status only; the backend exposes health
+  and verified identity only. The database migration covers identity/tenancy;
+  sign-in, tenant authorization and business features do not exist.
+- JWT verification has been tested with generated keys, not a real user token.
+  HS256 and online session-revocation checks are not implemented; confirm the
+  active Supabase signing method and required revocation policy before release.
 - Flutter doctor reports missing Android command-line tools and unaccepted or
   unknown licenses, and missing Visual Studio C++ build components. Chrome was
   not detected; Edge is available. iOS builds require macOS.

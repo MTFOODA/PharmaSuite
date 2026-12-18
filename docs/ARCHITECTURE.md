@@ -16,9 +16,10 @@ container-capable service hosts FastAPI and privately connects to PostgreSQL.
 `frontend/greencare` is the Flutter project; `backend` will contain FastAPI,
 Alembic and tests; `database` will contain documented seeds and a
 migration-consistent fresh-install artifact; `docs` holds project continuity.
-The Flutter scaffold, FastAPI health checks, local Compose PostgreSQL stack
-and first identity/tenant migration exist; feature APIs and the remaining
-business schema remain planned.
+The Flutter scaffold, FastAPI health and asymmetric-token identity checks,
+local Compose PostgreSQL stack and first identity/tenant migration exist;
+sign-in, business authorization, feature APIs and remaining business schema
+remain planned.
 
 ## Boundaries
 

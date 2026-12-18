@@ -11,6 +11,15 @@ These endpoints are intentionally unauthenticated and expose no business data.
 Readiness does not verify migrations or application authorization.
 FastAPI's generated OpenAPI is available on the local API at `/docs`.
 
+## Identity
+
+`GET /v1/me` requires a Supabase `Authorization: Bearer <access token>` and
+returns `200 {"user_id":"<uuid>"}` only after asymmetric signature, issuer,
+audience, expiry, subject and authenticated role verification. Missing or
+invalid tokens return 401; missing configuration or key-discovery failures
+return 503. It does not create a profile, verify a current session against
+Supabase, authorize a pharmacy membership, or expose business data.
+
 Other API endpoints are not implemented. Planned resources include authenticated profile and membership,
 catalog/search, inventory/batches/transfers, shelves, suppliers/purchases,
 POS/sales/returns, carts/orders/delivery, prescriptions, payments/webhooks,

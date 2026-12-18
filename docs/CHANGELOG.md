@@ -18,3 +18,6 @@
   generated complete SQL artifact. Five backend tests passed; migration
   upgrade, downgrade, constraints and fresh SQL were verified in disposable
   PostgreSQL databases.
+- Added asymmetric Supabase JWT verification and a subject-only identity
+  endpoint. Twenty-two backend tests passed, including generated-key signature
+  and claim tests. Live user authentication and tenant authorization remain.
