@@ -8,6 +8,13 @@ so it must not be distributed. `flutter build windows` failed because the
 Visual Studio toolchain was unavailable. No iOS or physical-device test has
 run. Doctor reported the setup issues documented in `ENVIRONMENT_SETUP.md`.
 
+The isolated backend environment passed `python -m pip check`, four pytest
+cases and `python -m compileall`. A uniquely named temporary Compose project
+passed startup, liveness, readiness, PostgreSQL persistence across restart,
+special-character password handling and readiness HTTP 503 after database
+shutdown. Its test containers and volume were removed. This is not a migration,
+business-inventory, security or production deployment test.
+
 When implemented, run targeted Flutter formatting, analysis, unit and widget
 tests; backend lint and pytest; isolated PostgreSQL migrations/integration tests;
 and supported platform builds. Critical tests must cover tenant and role

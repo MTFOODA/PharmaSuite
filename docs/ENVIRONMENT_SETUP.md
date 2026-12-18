@@ -28,6 +28,36 @@ OAuth and provider credentials belong in secure server or platform
 configuration, never in source control. Example variable files will be added
 with their implementations and must contain no real secrets.
 
-The intended local PostgreSQL database is `pharmacy_suite_db`, with a separate
-`pharmacy_suite_test_db`. Docker Compose, migrations and seed commands are not
-available yet; never point tests at a real or production database.
+## Local Compose
+
+Copy `.env.example` to `.env` and set a strong, local-only
+`POSTGRES_PASSWORD`. `POSTGRES_USER` and `POSTGRES_PASSWORD` are required;
+`BACKEND_PORT` defaults to 8000. Never commit `.env` or use production
+credentials. From the repository root:
+
+```powershell
+docker compose up -d --build
+docker compose ps
+docker compose logs -f
+Invoke-RestMethod http://127.0.0.1:8000/health/live
+Invoke-RestMethod http://127.0.0.1:8000/health/ready
+docker compose down
+```
+
+Use the configured port if it differs from 8000. The API listens only on
+localhost and PostgreSQL has no published host port. To connect locally with
+`psql`, use `docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'`.
+The named volume persists across ordinary `down` and restarts. Do not use
+`down --volumes` on data you need to keep. Changing `.env` after database
+initialization does not rotate existing PostgreSQL credentials.
+
+The local database is `pharmacy_suite_db`. The test database name
+`pharmacy_suite_test_db` is reserved for future integration tests; it is not
+automatically created. Migrations, seed, backup and restoration workflows are
+not implemented yet. The local initialization user is a PostgreSQL superuser;
+do not reuse this Compose configuration for production. Never point tests at a
+real or production database.
+
+For backend unit tests on Windows, run `python -m venv backend\.venv`,
+`backend\.venv\Scripts\python -m pip install -e "backend[test]"`, then
+`backend\.venv\Scripts\python -m pytest backend\tests -q`.

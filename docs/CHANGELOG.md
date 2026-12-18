@@ -11,3 +11,6 @@
   Analysis and three widget tests passed; web, Android debug and unsigned
   Android release builds passed. Windows build reported a missing Visual
   Studio toolchain; iOS was not built.
+- Added a development-only PostgreSQL/Compose stack and FastAPI liveness and
+  readiness endpoints. Four backend tests passed; isolated persistence and
+  database-unavailable behavior were verified.

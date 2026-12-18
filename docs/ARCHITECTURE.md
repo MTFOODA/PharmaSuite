@@ -16,7 +16,8 @@ container-capable service hosts FastAPI and privately connects to PostgreSQL.
 `frontend/greencare` is the Flutter project; `backend` will contain FastAPI,
 Alembic and tests; `database` will contain documented seeds and a
 migration-consistent fresh-install artifact; `docs` holds project continuity.
-These paths are planned until recorded as implemented in the status table.
+The Flutter scaffold, FastAPI health checks and local Compose PostgreSQL stack
+exist; feature APIs, schema and migrations remain planned.
 
 ## Boundaries
 
@@ -31,3 +32,10 @@ may directly mutate business tables or decide payment success.
 Alembic is the migration authority. A complete generated SQL installation
 artifact must be kept synchronized and checked against the migration history.
 Implementation details and tables are proposed until migrations actually exist.
+
+The current local stack binds the API to loopback and does not publish the
+PostgreSQL port. The API process runs as a non-root container user. Its
+readiness check verifies a database connection only, not schema readiness.
+The Compose database user is the initialization superuser, appropriate only for
+isolated development; production needs separate least-privilege roles and a
+reviewed secret-management and network configuration.

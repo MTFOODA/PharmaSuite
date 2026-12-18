@@ -1,10 +1,17 @@
 # API documentation
 
-No API endpoints are implemented yet. Do not interpret names below as existing
-routes or contracts. FastAPI's generated OpenAPI should become the source of
-truth once an implementation exists.
+## Implemented health endpoints
 
-Planned resources include health, authenticated profile and membership,
+| Method and path | Success | Failure |
+| --- | --- | --- |
+| `GET /health/live` | `200 {"status":"ok"}` when the process responds | No database check is performed. |
+| `GET /health/ready` | `200 {"status":"ok"}` after a PostgreSQL `SELECT 1` | `503 {"detail":"Database unavailable or misconfigured"}` without connection details. |
+
+These endpoints are intentionally unauthenticated and expose no business data.
+Readiness does not verify migrations or application authorization.
+FastAPI's generated OpenAPI is available on the local API at `/docs`.
+
+Other API endpoints are not implemented. Planned resources include authenticated profile and membership,
 catalog/search, inventory/batches/transfers, shelves, suppliers/purchases,
 POS/sales/returns, carts/orders/delivery, prescriptions, payments/webhooks,
 reports, staff, settings and notifications. Sensitive endpoints must verify

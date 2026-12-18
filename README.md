@@ -26,8 +26,24 @@ flutter gen-l10n
 flutter run
 ```
 
-The current app displays a localized setup status only. The API, database
-migrations, authentication and pharmacy/customer features are not yet
-available. Do not use prototype figures, payment states, or sample data in
+The current app displays a localized setup status only. The local API provides
+health checks; database migrations, authentication and pharmacy/customer
+features are not yet available.
+
+## Local API and database
+
+Copy `.env.example` to `.env`, set a local-only PostgreSQL password, then:
+
+```powershell
+docker compose up -d --build
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8000/health/live
+Invoke-RestMethod http://127.0.0.1:8000/health/ready
+docker compose down
+```
+
+The database volume persists when stopped. This Compose configuration is for
+local development only; see [environment setup](docs/ENVIRONMENT_SETUP.md)
+before use. Do not use prototype figures, payment states, or sample data in
 production. Do not configure production credentials in the client or commit
 secrets. Deployment requires separate authorization.

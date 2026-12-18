@@ -11,6 +11,11 @@ network access and use least-privilege database roles. Store prescription files
 privately, validate uploads, authorize short-lived access and audit safe
 metadata without logging prescription contents, passwords or tokens.
 
+The current Compose file is local-development infrastructure only: the API is
+loopback-bound, PostgreSQL is not host-published, and the development database
+user is an initialization superuser. Do not use this identity in production.
+The health endpoints do not implement authentication or business authorization.
+
 Use atomic, audited and idempotent stock/financial operations; exact monetary
 values; provider-verified webhook signatures; and explicit error responses.
 Disable unverified payment and regulated medicine ordering in production.
