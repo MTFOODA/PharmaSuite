@@ -6,6 +6,10 @@
   part of the full atomic migration after verified recovery readiness and
   review. The development-session flag alone does not ensure a private
   network; keep it disabled on publicly reachable servers.
+- The owner reports no verified backup. The hosted database contains Supabase
+  Vault, absent from the local PostgreSQL installation. Secure encrypted
+  backup storage and a compatible isolated restore environment must be
+  established before claiming recovery readiness.
 - The Flutter client has debug-only session selection, supplier/purchase
   workflows, product/category catalog, and a read-only batch/location inventory
   list. These screens are widget-tested with fake repositories only; no live

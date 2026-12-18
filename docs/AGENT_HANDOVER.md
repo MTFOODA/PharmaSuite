@@ -2,6 +2,19 @@
 
 ## Current checkpoint
 
+- The owner confirmed no verified hosted backup exists and requested a secure
+  backup and isolated restore test before migration. Read-only metadata shows
+  the database includes Supabase Vault; the local PostgreSQL installation
+  lacks that extension. No backup or restore has been created. Obtain an
+  approved private encrypted-backup destination and a compatible isolated
+  restore environment before proceeding. Never put dumps, real records, vault
+  contents, keys or credentials in Git, logs, shared temporary locations, or
+  external systems.
+- The owner requested a Supabase-only redesign; the existing FastAPI backend
+  remains in place and no functional parity or migration is claimed.
+- The supplied connection file had broad inherited filesystem permissions;
+  its ACL was restricted to the current Windows user, system and
+  administrators. The file remains ignored by Git.
 - 2026-12-18 resumed PH02-T005: the owner provided local connection and CA
   files, now ignored by Git. A local scan of reachable historical blobs found
   no matches for the supplied credential candidates or selected common secret
@@ -20,7 +33,8 @@
   revision `20261218_07` enables RLS and revokes direct API-role privileges;
   the SQL artifact is synchronized. Fresh PostgreSQL 17 regression: 130
   passed, 2 intentional skips. Obtain confirmation of a verified restorable
-  backup, then apply revisions through `20261218_07` atomically and verify
+  backup and isolated restore, then apply revisions through `20261218_07`
+  atomically and verify
   table security without reading private records. Do not seed or test against
   the hosted application database; use a separate disposable database.
 - Development session issuance and tokens are disabled in production, but

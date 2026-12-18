@@ -2,6 +2,12 @@
 
 ## 2026-12-18
 
+- The owner confirmed that no verified hosted backup exists and requested
+  backup and isolated-restore verification before migration. Read-only
+  metadata identified Supabase Vault in the hosted database; the local
+  PostgreSQL installation lacks that extension. Restricted the supplied
+  connection file's broad inherited Windows permissions. No backup, restore
+  or hosted migration has been performed.
 - Verified a read-only TLS Supabase connection and real loopback FastAPI
   health requests without accessing application records; an untrusted CA was
   rejected. Found no GreenCare tables in `public` but detected broad default
