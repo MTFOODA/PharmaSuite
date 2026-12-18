@@ -5,14 +5,13 @@
 - Current phase: PH05 pharmacy operations.
 - Last completed backend task: PH05-T001 supplier and purchase APIs.
 - Current active work: a read-only inventory listing API and Flutter inventory
-  screen have been implemented and verified on this worktree; prepare the
-  checkpoint and continue with shelves, alerts and transfers. PH01-T005,
+  screen have been implemented, verified and pushed. Continue with shelves,
+  alerts and transfers. PH01-T005,
   PH04-T005 and PH05-T001 remain in progress because live client/API behavior
   is not verified.
-- Latest pushed commit: `d054fa2` (`docs: scope inventory listing UI
-  increment`). Latest pushed feature implementation: `2b6db49` (catalog and
-  supplier Flutter workflows). Current inventory listing/API/UI changes are
-  uncommitted.
+- Latest pushed implementation checkpoint: `44396b7` (`feat: add inventory
+  listing API and Flutter screen`). See `git log` for subsequent documentation
+  follow-ups.
 - Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
   inventory (`3fe479c`), inventory docs (`844ad0f`), and shelf/alert APIs
   (`9dc922d`) and stock transfers (`34b3e52`) are pushed.
@@ -82,7 +81,7 @@ container was removed after testing.
 The local fictional-session backend is verified and pushed as `d6780b0`.
 The pushed Flutter work in `2b6db49` adds shared responsive management
 navigation, catalog listing/category/custom-draft forms, and supplier/purchase
-screens. The current uncommitted increment adds `GET /inventory/products`,
+screens. The inventory checkpoint `44396b7` adds `GET /inventory/products`,
 `InventoryItemResponse`, PostgreSQL API coverage, and feature-first Flutter
 inventory model/repository/Cubit/screen. The inventory screen shows batch and
 location data, on-hand/reserved/available counts, cost, expiry and thresholds;
@@ -104,9 +103,9 @@ and barcode search. No migration was added; Alembic head remains
 `20261218_06`. The disposable database/container was removed. Flutter widgets
 use fake repositories; no running Flutter-to-FastAPI request was verified.
 
-Next: inspect and commit this verified inventory increment, then continue
-PH04-T005 with Smart Shelves, Stock Alerts and transfer UI using their existing
-APIs. Catalog edit/archive/verification remain outstanding. Keep PH01-T005,
+Next: continue PH04-T005 with Smart Shelves, Stock Alerts and transfer UI using
+their existing APIs. Catalog edit/archive/verification remain outstanding.
+Keep PH01-T005,
 PH04-T005 and PH05-T001 `IN_PROGRESS` until applicable client/server acceptance
 criteria are met. Preserve backend membership checks and the
 production-disabled development-session gate. Do not enable unverified
