@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-- Phases: PH03 authentication and authorization; PH08 backend CI.
+- Phases: PH04 catalog and inventory.
 - Last verified subtask: PH08-T001A. GitHub Actions run `50322746304`
   succeeded at `17e6e08`: 71 tests passed, with one intentional SQLite
   concurrency skip. It migrated a disposable PostgreSQL database and used
@@ -18,9 +18,10 @@
   The parent task PH03-T001 remains in progress: registration, sign-in,
   session-revocation policy, staff invitations, operational permissions and a
   live-project token test remain.
-- Migration status: revision `20261218_01` is still the Alembic head; this
-  subtask made no schema changes. The test suite applied it to a disposable
-  PostgreSQL 17 database and removed the container after testing. No existing
+- Migration status: revision `20261218_02` is the Alembic head. Upgrade,
+  downgrade-to-`20261218_01`, and re-upgrade passed in a disposable PostgreSQL
+  17 database. The complete backend suite passed 77 tests with one intentional
+  SQLite-only concurrency skip. Generated SQL is synchronized. No existing
   database was reset or modified.
 - Prototype: both experiences and all primary navigation screens inspected;
   representative forms, desktop/mobile, English/Arabic and light/dark sampled.
@@ -45,37 +46,25 @@
 
 ## Next action
 
-PH08-T001A started from clean `main` at
-`b600219d6bb3f4dc5485c1465cce79295c18d392` and passed GitHub run
-`50322746304` at `17e6e08255052e2f34493b55f5736005723f78d3`. Use
-`git log -1` for the latest checkpoint. Next, continue PH03-T001 with real
-Supabase email authentication and session handling using the official Flutter
-SDK; add a task checkpoint and tests first. The public Supabase client key,
-allowed redirects and a controlled test account are needed for live
-verification. Do not infer platform or release readiness.
+PH04-T001 schema work passed. PH04-T001B is active: implement category,
+product and barcode APIs with pharmacy role checks inside write transactions.
+Keep custom products in draft and reject publishing unverified medicines.
+Then implement inventory receiving, FEFO availability, shelves, alerts and
+transfers. External catalog integration is blocked until the owner provides
+licensed source documentation, authorized access terms and any required
+credentials. Do not enable payments or regulated medicine ordering.
 
-PH03-T001B started from clean `main` at
-`2296d992564296792ec5ce8f5d83d15fadfea393`. It has no schema changes; see
-`git log -1` for the resulting checkpoint. Continue PH03-T001 with real
-Supabase registration/login and session handling where independently testable.
-Public Supabase configuration and live credentials are still required for
-end-to-end verification; do not treat profile provisioning as account creation.
+Latest verified repository commit before the active schema checkpoint was
+`d9d7ee4f2af3092144d139c078f0fe6b3dad249d` on `main`; check `git log -1` and
+`git status --short --branch` before resuming. Migration head is
+`20261218_02`. Backend validation: `backend\.venv\Scripts\python -m pytest
+backend\tests -q -rs`; use a newly created, uniquely named
+`greencare_test_` PostgreSQL database for schema and transaction tests. The
+latest disposable PostgreSQL run passed 77 tests with one intentional SQLite
+concurrency skip. No existing database was reset or modified.
 
-PH03-T001A started from `main` at
-`2e99fe62aadd3688f85bdf6677214a19cb7f2122`; use `git log -1` and
-`git status --short --branch` to identify the resulting checkpoint and any
-subsequent work. Next, continue PH03-T001 with an independently testable
-authentication workflow or proceed with an independent foundation task while
-live Supabase and OAuth configuration remain unavailable. Before implementing
-each task, record its plan/status here and in the status table. For backend
-verification run `backend\.venv\Scripts\python -m pytest backend\tests -q`;
-see `TESTING.md` for the additional disposable PostgreSQL cases.
-
-Verify the actual project's signing algorithm and a real access token without
-exposing credentials. Define the session-revocation policy before production.
-Design and test business schema incrementally and keep the generated SQL
-artifact synchronized. Future write endpoints must authorize within the same
-properly locked transaction; the current read-only guard does not do so.
-Audit remaining reference states before implementing each product screen.
-The Compose user is a development superuser and must be replaced with
-least-privilege production roles.
+Authentication follow-up is still blocked only for live provider verification:
+the owner must provide public client configuration, approved redirect URLs, and
+a controlled test account. Google OAuth additionally needs authorized Google
+Cloud client IDs and platform configuration. Windows C++ tooling is incomplete,
+iOS build verification requires macOS, and no unsigned release is distributable.

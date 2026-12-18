@@ -28,10 +28,10 @@ flutter run
 
 The current app displays a localized setup status only. The local API provides
 health checks, token-verified identity, self-profile provisioning, and
-read-only access to the authenticated user's active pharmacy memberships. An
-initial identity/tenant migration is available. Sign-in, profile editing,
-membership administration, and operational pharmacy/customer features are
-not yet available.
+read-only access to the authenticated user's active pharmacy memberships.
+Alembic revisions `20261218_01` and `20261218_02` provide identity, catalog,
+and inventory schema foundations. Catalog and inventory APIs, sign-in, profile
+editing, and operational pharmacy/customer features are not yet available.
 
 ## Local API and database
 

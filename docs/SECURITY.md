@@ -26,6 +26,13 @@ revocation.
 Future mutations must check and lock authorization within the same transaction
 as the protected change, rather than relying solely on a prior read.
 
+The catalog/inventory schema uses tenant-composite foreign keys, exact decimal
+money, nonnegative balance and reservation constraints, and a database trigger
+that prevents updating or deleting stock-movement ledger rows. These schema
+controls are not a substitute for backend authorization, operational audit
+review, or transactional stock APIs. No product, batch, or pharmacy records
+have been loaded from external or real customer sources.
+
 Use atomic, audited and idempotent stock/financial operations; exact monetary
 values; provider-verified webhook signatures; and explicit error responses.
 Disable unverified payment and regulated medicine ordering in production.

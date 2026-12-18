@@ -40,6 +40,16 @@ subject selection, forbidden fields, repeat and concurrent provisioning,
 transaction and commit failure, and absence of staff memberships. Python
 compilation passed. No live Supabase account or real personal data was used.
 
+The catalog/inventory migration checkpoint was validated on a newly created
+disposable PostgreSQL 17 database: migration upgrade, downgrade to
+`20261218_01`, and re-upgrade succeeded; six schema constraint/ledger tests
+passed. The complete backend suite then passed **77 tests with 1 intentional
+SQLite-only concurrency skip**. It covered cross-tenant foreign keys, exact
+money, unpublished unverified medicines, barcode uniqueness, nonnegative and
+reserved stock, position/location isolation, idempotency, append-only trigger,
+and FEFO index presence. `compileall` and generated SQL artifact comparison
+passed. The test container was stopped and removed.
+
 `.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
 suite on GitHub Actions with fictional service credentials and read-only
 repository permissions. Its YAML structure was parsed and checked locally.

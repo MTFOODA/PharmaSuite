@@ -56,8 +56,10 @@ The named volume persists across ordinary `down` and restarts. Do not use
 initialization does not rotate existing PostgreSQL credentials.
 
 The local database is `pharmacy_suite_db`. The test database name
-`pharmacy_suite_test_db` is not automatically created. Revision `20261218_01`
-creates only the initial identity and tenancy tables. Never run downgrades or
+`pharmacy_suite_test_db` is not automatically created. Revisions
+`20261218_01` and `20261218_02` create identity, tenancy, catalog and inventory
+foundations. Do not confuse schema foundations with implemented catalog or
+inventory API workflows. Never run downgrades or
 destructive migration tests on a real or production database. Seed, backup and
 restoration workflows are not implemented yet. The local initialization user
 is a PostgreSQL superuser; do not reuse this Compose configuration for

@@ -26,3 +26,22 @@ Dependencies include working identity and tenant authorization before private
 business features, and transactional inventory before sales and checkout.
 Production launch additionally requires clinical/legal review, configured
 providers, secure infrastructure, and explicit deployment approval.
+
+## PH04 delivery breakdown
+
+- PH04-T001: tenant-scoped schema for categories, global and pharmacy product
+  records, barcodes, stock locations/positions, batches, balances, immutable
+  movements, alerts and transfer records. Completed in migration
+  `20261218_02`; API behavior is tracked separately.
+- PH04-T001B: authorized category/custom-product APIs, search and barcode
+  lookup; keep drafts isolated and prevent publishing unverified medicines.
+- PH04-T001C: external catalog provider; blocked until licensed source
+  documentation, access terms and any required credentials are supplied.
+- PH04-T002: transactional inventory receiving, exact historical costs,
+  idempotent movements, FEFO availability and concurrency controls.
+- PH04-T003/T004: stock alerts, smart shelves and transfers; each depends on
+  verified inventory operations.
+
+The database schema alone is not a product feature. Do not expose a workflow
+until its backend authorization, transaction semantics, API tests, and client
+behavior have been implemented and verified.

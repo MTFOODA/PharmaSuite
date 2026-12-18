@@ -34,3 +34,8 @@
   and no production credentials. GitHub run `50322746304` succeeded at
   `17e6e08` with 71 tests passed and one intentional SQLite skip; the
   updated actions run on Node 24.
+- Added Alembic revision `20261218_02` for tenant-scoped catalog and inventory
+  foundations, the movement-ledger immutability trigger, and the synchronized
+  full SQL artifact. The complete backend suite passed 77 tests with one
+  intentional SQLite concurrency skip on disposable PostgreSQL; migration
+  downgrade and re-upgrade passed.

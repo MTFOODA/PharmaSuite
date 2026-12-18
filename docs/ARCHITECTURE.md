@@ -18,9 +18,10 @@ Alembic and tests; `database` will contain documented seeds and a
 migration-consistent fresh-install artifact; `docs` holds project continuity.
 The Flutter scaffold, FastAPI health and asymmetric-token identity checks,
 self-profile provisioning, read-only active pharmacy membership authorization,
-local Compose PostgreSQL stack and first identity/tenant migration exist;
-sign-in, operational authorization, feature APIs and remaining business schema
-remain planned.
+local Compose PostgreSQL stack, and identity plus tenant-scoped catalog and
+inventory foundations exist. The first business schema does not yet expose
+operational APIs; authentication sign-in, feature APIs, transaction services,
+and remaining business schema remain planned.
 
 ## Boundaries
 

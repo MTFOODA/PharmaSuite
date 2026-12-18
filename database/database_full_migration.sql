@@ -43,4 +43,288 @@ CREATE INDEX ix_pharmacy_memberships_profile_id ON pharmacy_memberships (profile
 
 INSERT INTO alembic_version (version_num) VALUES ('20261218_01') RETURNING alembic_version.version_num;
 
+-- Running upgrade 20261218_01 -> 20261218_02
+
+CREATE TABLE categories (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    parent_id UUID,
+    slug VARCHAR(140) NOT NULL,
+    name_en VARCHAR(120) NOT NULL,
+    name_ar VARCHAR(120),
+    description_en VARCHAR(500),
+    description_ar VARCHAR(500),
+    display_order INTEGER DEFAULT '0' NOT NULL,
+    is_visible BOOLEAN DEFAULT true NOT NULL,
+    archived_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_categories_id_pharmacy UNIQUE (id, pharmacy_id),
+    CONSTRAINT uq_category_tenant_slug UNIQUE (pharmacy_id, slug),
+    CONSTRAINT fk_categories_parent_same_pharmacy FOREIGN KEY(parent_id, pharmacy_id) REFERENCES categories (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_category_name_en CHECK (length(btrim(name_en)) > 0),
+    CONSTRAINT ck_category_display_order CHECK (display_order >= 0),
+    FOREIGN KEY(pharmacy_id) REFERENCES pharmacies (id) ON DELETE RESTRICT
+);
+
+COMMENT ON TABLE categories IS 'Categories are owned by one pharmacy; parent links cannot cross tenants.';
+
+CREATE INDEX ix_categories_pharmacy_parent ON categories (pharmacy_id, parent_id);
+
+CREATE TABLE global_products (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    name_en VARCHAR(200) NOT NULL,
+    name_ar VARCHAR(200),
+    active_ingredient VARCHAR(200),
+    manufacturer VARCHAR(200),
+    product_kind VARCHAR(24) NOT NULL,
+    verification_status VARCHAR(24) NOT NULL,
+    source_label VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT ck_global_product_name_en CHECK (length(btrim(name_en)) > 0),
+    CONSTRAINT ck_global_product_kind CHECK (product_kind IN ('medicine', 'health_product', 'device')),
+    CONSTRAINT ck_global_product_verification CHECK (verification_status IN ('unverified', 'verified'))
+);
+
+COMMENT ON TABLE global_products IS 'Reference catalog only; pharmacy price and stock belong to pharmacy_products.';
+
+CREATE TABLE global_product_sources (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    global_product_id UUID NOT NULL,
+    provider_name VARCHAR(120) NOT NULL,
+    external_reference VARCHAR(240) NOT NULL,
+    recorded_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_global_product_source_external UNIQUE (provider_name, external_reference),
+    FOREIGN KEY(global_product_id) REFERENCES global_products (id) ON DELETE CASCADE
+);
+
+CREATE TABLE pharmacy_products (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    global_product_id UUID,
+    category_id UUID,
+    name_en VARCHAR(200) NOT NULL,
+    name_ar VARCHAR(200),
+    description_en VARCHAR(1000),
+    description_ar VARCHAR(1000),
+    product_kind VARCHAR(24) NOT NULL,
+    verification_status VARCHAR(24) DEFAULT 'unverified' NOT NULL,
+    listing_status VARCHAR(24) DEFAULT 'draft' NOT NULL,
+    selling_price NUMERIC(12, 2) NOT NULL,
+    minimum_stock INTEGER DEFAULT '0' NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_pharmacy_products_id_pharmacy UNIQUE (id, pharmacy_id),
+    CONSTRAINT fk_pharmacy_products_category_same_tenant FOREIGN KEY(category_id, pharmacy_id) REFERENCES categories (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_pharmacy_products_global_product FOREIGN KEY(global_product_id) REFERENCES global_products (id) ON DELETE RESTRICT,
+    CONSTRAINT ck_pharmacy_product_name_en CHECK (length(btrim(name_en)) > 0),
+    CONSTRAINT ck_pharmacy_product_selling_price CHECK (selling_price >= 0),
+    CONSTRAINT ck_pharmacy_product_minimum_stock CHECK (minimum_stock >= 0),
+    CONSTRAINT ck_pharmacy_product_kind CHECK (product_kind IN ('medicine', 'health_product', 'device')),
+    CONSTRAINT ck_pharmacy_product_verification CHECK (verification_status IN ('unverified', 'verified')),
+    CONSTRAINT ck_pharmacy_product_listing_status CHECK (listing_status IN ('draft', 'published', 'unpublished', 'archived')),
+    CONSTRAINT ck_unverified_medicine_not_published CHECK (listing_status <> 'published' OR product_kind <> 'medicine' OR verification_status = 'verified'),
+    FOREIGN KEY(pharmacy_id) REFERENCES pharmacies (id) ON DELETE RESTRICT
+);
+
+COMMENT ON TABLE pharmacy_products IS 'Tenant-owned price, stock policy, and listing; medicine drafts need verification.';
+
+CREATE INDEX ix_pharmacy_products_tenant_status ON pharmacy_products (pharmacy_id, listing_status);
+
+CREATE INDEX ix_pharmacy_products_category ON pharmacy_products (pharmacy_id, category_id);
+
+CREATE TABLE global_product_barcodes (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    global_product_id UUID NOT NULL,
+    barcode VARCHAR(64) NOT NULL,
+    format VARCHAR(16) NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_global_product_barcode UNIQUE (barcode),
+    CONSTRAINT ck_global_product_barcode_format CHECK (format IN ('ean8', 'ean13', 'upca', 'upce', 'code128', 'gs1')),
+    CONSTRAINT ck_global_product_barcode_length CHECK (length(barcode) BETWEEN 4 AND 64),
+    FOREIGN KEY(global_product_id) REFERENCES global_products (id) ON DELETE CASCADE
+);
+
+CREATE TABLE product_barcodes (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    pharmacy_product_id UUID NOT NULL,
+    barcode VARCHAR(64) NOT NULL,
+    format VARCHAR(16) NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_product_barcode_tenant UNIQUE (pharmacy_id, barcode),
+    CONSTRAINT fk_product_barcode_same_tenant FOREIGN KEY(pharmacy_product_id, pharmacy_id) REFERENCES pharmacy_products (id, pharmacy_id) ON DELETE CASCADE,
+    CONSTRAINT ck_product_barcode_format CHECK (format IN ('ean8', 'ean13', 'upca', 'upce', 'code128', 'gs1')),
+    CONSTRAINT ck_product_barcode_length CHECK (length(barcode) BETWEEN 4 AND 64)
+);
+
+CREATE INDEX ix_product_barcodes_product ON product_barcodes (pharmacy_product_id);
+
+CREATE TABLE stock_locations (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    location_type VARCHAR(24) NOT NULL,
+    is_active BOOLEAN DEFAULT true NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_stock_locations_id_pharmacy UNIQUE (id, pharmacy_id),
+    CONSTRAINT uq_stock_locations_tenant_name UNIQUE (pharmacy_id, name),
+    CONSTRAINT ck_stock_location_name CHECK (length(btrim(name)) > 0),
+    CONSTRAINT ck_stock_location_type CHECK (location_type IN ('warehouse', 'store', 'other')),
+    FOREIGN KEY(pharmacy_id) REFERENCES pharmacies (id) ON DELETE RESTRICT
+);
+
+CREATE TABLE storage_positions (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    location_id UUID NOT NULL,
+    code VARCHAR(40) NOT NULL,
+    description VARCHAR(200),
+    is_active BOOLEAN DEFAULT true NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_storage_positions_id_pharmacy UNIQUE (id, pharmacy_id),
+    CONSTRAINT uq_storage_position_location_scope UNIQUE (id, pharmacy_id, location_id),
+    CONSTRAINT uq_storage_positions_location_code UNIQUE (location_id, code),
+    CONSTRAINT fk_storage_positions_same_tenant FOREIGN KEY(location_id, pharmacy_id) REFERENCES stock_locations (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_storage_position_code CHECK (length(btrim(code)) > 0)
+);
+
+CREATE TABLE inventory_batches (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    pharmacy_product_id UUID NOT NULL,
+    lot_number VARCHAR(100) NOT NULL,
+    expires_on DATE,
+    received_quantity INTEGER NOT NULL,
+    unit_cost NUMERIC(12, 2) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_inventory_batches_id_pharmacy UNIQUE (id, pharmacy_id),
+    CONSTRAINT uq_inventory_batch_lot UNIQUE NULLS NOT DISTINCT (pharmacy_id, pharmacy_product_id, lot_number, expires_on),
+    CONSTRAINT fk_inventory_batches_same_tenant FOREIGN KEY(pharmacy_product_id, pharmacy_id) REFERENCES pharmacy_products (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_inventory_batch_lot CHECK (length(btrim(lot_number)) > 0),
+    CONSTRAINT ck_inventory_batch_received_quantity CHECK (received_quantity > 0),
+    CONSTRAINT ck_inventory_batch_unit_cost CHECK (unit_cost >= 0)
+);
+
+CREATE INDEX ix_inventory_batches_fefo ON inventory_batches (pharmacy_id, pharmacy_product_id, expires_on);
+
+CREATE TABLE inventory_balances (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    batch_id UUID NOT NULL,
+    location_id UUID NOT NULL,
+    storage_position_id UUID,
+    quantity_on_hand INTEGER DEFAULT '0' NOT NULL,
+    quantity_reserved INTEGER DEFAULT '0' NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_inventory_balance_batch_location UNIQUE (pharmacy_id, batch_id, location_id),
+    CONSTRAINT fk_inventory_balances_batch_same_tenant FOREIGN KEY(batch_id, pharmacy_id) REFERENCES inventory_batches (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_inventory_balances_location_same_tenant FOREIGN KEY(location_id, pharmacy_id) REFERENCES stock_locations (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_inventory_balances_position_same_tenant FOREIGN KEY(storage_position_id, pharmacy_id, location_id) REFERENCES storage_positions (id, pharmacy_id, location_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_inventory_balance_on_hand_nonnegative CHECK (quantity_on_hand >= 0),
+    CONSTRAINT ck_inventory_balance_reserved_nonnegative CHECK (quantity_reserved >= 0),
+    CONSTRAINT ck_inventory_balance_reserved_not_overdrawn CHECK (quantity_reserved <= quantity_on_hand)
+);
+
+COMMENT ON TABLE inventory_balances IS 'Available quantity is on-hand minus reservations; expired batches are excluded by queries.';
+
+CREATE INDEX ix_inventory_balances_product_location ON inventory_balances (pharmacy_id, location_id);
+
+CREATE TABLE stock_movements (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    batch_id UUID NOT NULL,
+    location_id UUID NOT NULL,
+    movement_type VARCHAR(24) NOT NULL,
+    quantity_delta INTEGER NOT NULL,
+    idempotency_key UUID NOT NULL,
+    line_number INTEGER DEFAULT '0' NOT NULL,
+    actor_profile_id UUID NOT NULL,
+    reference VARCHAR(120),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_stock_movement_idempotency_line UNIQUE (pharmacy_id, idempotency_key, line_number),
+    CONSTRAINT fk_stock_movements_batch_same_tenant FOREIGN KEY(batch_id, pharmacy_id) REFERENCES inventory_batches (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_stock_movements_location_same_tenant FOREIGN KEY(location_id, pharmacy_id) REFERENCES stock_locations (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_stock_movement_type CHECK (movement_type IN ('receipt', 'adjustment', 'transfer', 'sale', 'return')),
+    CONSTRAINT ck_stock_movement_nonzero CHECK (quantity_delta <> 0),
+    CONSTRAINT ck_stock_movement_line_number CHECK (line_number >= 0),
+    FOREIGN KEY(actor_profile_id) REFERENCES profiles (id) ON DELETE RESTRICT
+);
+
+COMMENT ON TABLE stock_movements IS 'Append-only inventory audit ledger; application APIs never update or delete movement rows.';
+
+CREATE INDEX ix_stock_movements_batch_created ON stock_movements (pharmacy_id, batch_id, created_at);
+
+CREATE TABLE stock_transfers (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    source_location_id UUID NOT NULL,
+    destination_location_id UUID NOT NULL,
+    status VARCHAR(20) DEFAULT 'draft' NOT NULL,
+    idempotency_key UUID NOT NULL,
+    created_by UUID NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    received_at TIMESTAMP WITH TIME ZONE,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_stock_transfer_idempotency UNIQUE (pharmacy_id, idempotency_key),
+    CONSTRAINT uq_stock_transfers_id_pharmacy UNIQUE (id, pharmacy_id),
+    CONSTRAINT fk_stock_transfer_source_same_tenant FOREIGN KEY(source_location_id, pharmacy_id) REFERENCES stock_locations (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_stock_transfer_destination_same_tenant FOREIGN KEY(destination_location_id, pharmacy_id) REFERENCES stock_locations (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_stock_transfer_distinct_locations CHECK (source_location_id <> destination_location_id),
+    CONSTRAINT ck_stock_transfer_status CHECK (status IN ('draft', 'in_transit', 'received', 'cancelled')),
+    FOREIGN KEY(created_by) REFERENCES profiles (id) ON DELETE RESTRICT
+);
+
+CREATE TABLE stock_transfer_items (
+    pharmacy_id UUID NOT NULL,
+    transfer_id UUID NOT NULL,
+    batch_id UUID NOT NULL,
+    quantity INTEGER NOT NULL,
+    PRIMARY KEY (transfer_id, batch_id),
+    CONSTRAINT fk_stock_transfer_items_transfer_same_tenant FOREIGN KEY(transfer_id, pharmacy_id) REFERENCES stock_transfers (id, pharmacy_id) ON DELETE CASCADE,
+    CONSTRAINT fk_stock_transfer_items_batch_same_tenant FOREIGN KEY(batch_id, pharmacy_id) REFERENCES inventory_batches (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_stock_transfer_item_quantity CHECK (quantity > 0)
+);
+
+CREATE TABLE stock_alerts (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    location_id UUID,
+    pharmacy_product_id UUID NOT NULL,
+    alert_type VARCHAR(20) NOT NULL,
+    condition_key VARCHAR(240) NOT NULL,
+    message VARCHAR(500),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    resolved_at TIMESTAMP WITH TIME ZONE,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_stock_alert_location_same_tenant FOREIGN KEY(location_id, pharmacy_id) REFERENCES stock_locations (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_stock_alert_product_same_tenant FOREIGN KEY(pharmacy_product_id, pharmacy_id) REFERENCES pharmacy_products (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_stock_alert_type CHECK (alert_type IN ('low_stock', 'out_of_stock', 'near_expiry', 'expired')),
+    CONSTRAINT ck_stock_alert_condition CHECK (length(btrim(condition_key)) > 0)
+);
+
+CREATE UNIQUE INDEX uq_stock_alert_active_condition ON stock_alerts (pharmacy_id, pharmacy_product_id, condition_key) WHERE resolved_at IS NULL;
+
+CREATE INDEX ix_stock_alerts_tenant_created ON stock_alerts (pharmacy_id, created_at);
+
+CREATE FUNCTION reject_stock_movement_mutation() RETURNS trigger
+        LANGUAGE plpgsql AS $$
+        BEGIN
+            RAISE EXCEPTION 'stock movement rows are append-only';
+        END;
+        $$;
+
+CREATE TRIGGER trg_stock_movements_append_only
+        BEFORE UPDATE OR DELETE ON stock_movements
+        FOR EACH ROW EXECUTE FUNCTION reject_stock_movement_mutation();
+
+UPDATE alembic_version SET version_num='20261218_02' WHERE alembic_version.version_num = '20261218_01';
+
 COMMIT;
