@@ -1,5 +1,82 @@
 # Approved design audit
 
+## Direct reinspection — 2026-12-19 (in progress)
+
+The supplied URL was opened directly and rendered **GreenCare | Pharmacy &
+Shop**, not an unrelated project. Both role switcher options, all 11 management
+and six customer navigation destinations, and representative dialogs were
+inspected in the running prototype. Prototype content is fictional and must
+not be copied as authoritative product, supplier, sales or customer data.
+The current reconstruction is **not visually complete**.
+
+At a requested 1440 × 900 viewport, computed prototype values included a
+236 px white desktop sidebar, a 72 px white header with 28 px horizontal
+padding, and main padding of 20 px top / 28 px horizontal / 32 px bottom.
+Supplier page headings use Manrope, 32 px/800 for the H1 and 17 px/800 for
+card titles; body text uses DM Sans with Noto Sans Arabic fallback. The
+primary button measured 44 px high, 8 px radius, 14 px/700 text and
+`rgb(8, 114, 76)` background. Dark text was `rgb(20, 40, 33)`. The sidebar,
+header and typography need dedicated reconstruction; the existing Material
+defaults are not equivalent. Font assets and licensing have not been verified.
+
+At a requested 390 × 844 viewport, the reference replaces its sidebar with
+a compact header and five-destination bottom bar; the More dialog lists all
+destinations. The management bottom bar is Dashboard, POS, Inventory, Orders,
+More; customer is Shop, Favorites, Cart, My Orders, More. The visible Figma
+community banner can cover mobile controls; inspection used the underlying
+navigation when this occurred. Arabic switches text and direction; a full
+Arabic/large-text and tablet pass is still outstanding. Direct screenshots
+were captured in the current agent session, not committed as reusable assets.
+Browser viewport resizing produced clipped screenshots in some automated
+captures; do not treat those images as mobile/desktop verification until
+their dimensions and content are checked.
+
+### Screen-by-screen baseline and visual verification checklist
+
+Reference screenshots are session captures; actual Flutter captures exist
+only for the management screens already present. A dash means no equivalent
+route or screenshot is available. Reference/Flutter screenshot capture and
+responsive columns do not establish parity.
+
+| Reference screen | Flutter route | Reference layout / material visual differences | Reference screenshots | Flutter screenshots | Responsive / status |
+| --- | --- | --- | --- | --- | --- |
+| Dashboard | — | Hero, four KPI cards, chart, alerts, orders and activity; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Point of Sale | — | Product grid, scan/search, persistent sale basket and payment controls; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Orders | — | Status filter, order cards, prescription-review panel and order dialog; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Inventory | `/inventory` (demo) | Reference location switch, organization/search and dense product rows differ from batch-oriented Flutter cards. | Desktop/mobile captured; dimensions need review | Before captures; dimensions need review | Present, not visually verified |
+| Smart Shelves | — | Location switch, search and A1–C3 position grid; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Product Catalog | `/catalog` (demo) | Reference global preview plus store listings; Flutter has local catalog only. | Desktop/mobile captured; dimensions need review | Before captures; dimensions need review | Present, not visually verified |
+| Stock Alerts | — | Alert and organization filters and item actions; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Suppliers | `/suppliers` (demo) | Reference heading/actions and two side-by-side panels on desktop, stacked on mobile; Flutter has a hero and vertically stacked sections. | Desktop/mobile captured; dimensions need review | Before captures; dimensions need review | Present, not visually verified |
+| Reports | — | Sales graph and financial/inventory summary; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Staff | — | Team members and activity panels; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Settings | — | Pharmacy details and preference panels; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Shop | — | Mint illustrated hero, search/filter/chips and product grid; read-only reference catalog is not a storefront. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Categories | — | Category grid with item counts; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Favorites | — | Product grid or empty state; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Cart | — | Quantity controls and order-summary card; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| My Orders | — | Order list and tracking panel; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Profile | — | Customer details and preferences cards; no equivalent. | Desktop/mobile captured; dimensions need review | — | Unimplemented |
+| Public reference catalog | `/catalog` (normal runtime) | Live attributed reference browsing is not represented by the prototype's fictional shop. | — | Existing before-state only | Preserve behavior; not a shop |
+
+### Interactions inspected
+
+The management prototype exposed global search, notifications, experience
+switcher, order detail, POS receipts/returns and scanner, inventory scan,
+add/edit product and transfer, shelf position creation, catalog category/
+custom/configure, supplier and purchase forms, staff form and payment-method
+preview. The customer prototype exposed product detail, scanner, onboarding,
+login/registration previews and checkout with address, distance and payment
+choices. These are prototype interactions, not evidence that the operations
+are live. Do not implement the prototype's simulated payment, medicine
+verification or clinical-approval behavior as real production operations.
+
+**Audit gaps:** exact color/border/shadow measurements for all components,
+all validation/error/loading states, every nested menu and dialog variant,
+motion, RTL across every destination, tablet breakpoints, and verified
+side-by-side screenshots remain incomplete. The previous section below is
+historical context, not proof of visual parity.
+
 Reference: <https://dairy-cover-39318921.figma.site/>. Inspected on
 2026-12-18 in an isolated Edge profile at desktop and 390-pixel mobile widths.
 The page's HTML metadata refers to another product, but the rendered application

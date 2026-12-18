@@ -1,5 +1,16 @@
 # Implementation status
 
+## UI reconstruction priority — 2026-12-19
+
+**Task `UI-REBUILD-001`: IN_PROGRESS.** The owner paused unrelated feature
+development in favor of design reconstruction. Directly inspect the live
+GreenCare prototype and compare both experiences with the running Flutter
+preview before changing presentation. The prior preview checkpoint is
+complete for existing screens only; it is not Figma parity. Track direct
+observations, screenshots, unverified states and screen-by-screen gaps in
+`FIGMA_DESIGN_AUDIT.md`. Do not modify business logic or present demo data as
+live. Base commit: `79b01fa`.
+
 ## Preview checkpoint — 2026-12-19
 
 **Task `SB01-DEMO-001`: COMPLETED for the existing screens only.** An explicit

@@ -2,6 +2,29 @@
 
 ## Current development runtime checkpoint — authoritative
 
+### UI-REBUILD-001 — 2026-12-19, in progress
+
+- The owner paused feature work and requires direct Figma audit before UI
+  implementation. Opened the supplied interactive site and confirmed it is
+  GreenCare. Inspected both role navigations, all 17 main destinations and
+  representative dialogs, including checkout and protected-action previews.
+  Updated `FIGMA_DESIGN_AUDIT.md` with the screen-by-screen baseline,
+  measured shell/type/button values and explicit remaining audit gaps.
+- Compared the existing demo suppliers screen with the reference; the
+  current hero/stacked layout and limited navigation materially differ.
+  No Flutter presentation changes, database changes or Auth changes yet.
+  Captures in this session exposed a viewport/screenshot mismatch: some
+  requested mobile captures contain clipped desktop content. Do not treat
+  those captures as verification; validate screenshot dimensions **and**
+  visible breakpoint before reuse. Session-local captures are under
+  `C:\Users\moham\.copilot\session-state\d916dccf-b2e8-4545-b728-1b5493458d63\files`;
+  these are not repository assets and may not survive session cleanup.
+- Next: finish the required component, dialog-state, RTL, tablet and
+  desktop/mobile visual audit and obtain reliable screenshots, then start
+  presentation reconstruction and per-screen visual comparisons. Do not
+  claim parity or resume unrelated business-feature development. Base
+  checkpoint: `79b01fa`.
+
 ### SB01-DEMO-001 — 2026-12-19
 
 - Added opt-in `GREENCARE_DEMO_MODE` debug entry with management and customer

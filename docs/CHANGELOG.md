@@ -2,6 +2,11 @@
 
 ## 2026-12-19
 
+- UI-REBUILD-001 (in progress): directly inspected the current GreenCare
+  Figma site, both navigation sets and representative interactive states;
+  documented measured shell values and per-screen implementation gaps. Some
+  automated screenshots showed viewport mismatch, so visual parity is not
+  verified. No UI, database or authentication changes.
 - SB01-DEMO-001: added an opt-in debug-only preview for existing fictional
   supplier, local catalog and inventory screens, plus the real public
   reference catalog. Demo purchases are disabled and ephemeral changes are
