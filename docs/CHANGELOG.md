@@ -31,5 +31,5 @@
   concurrency skip, including PostgreSQL concurrent retries and commit
   failures. No account registration or membership creation was added.
 - Added a backend GitHub Actions workflow using an isolated PostgreSQL service
-  and no production credentials. YAML structure was checked locally; the
-  first remote run is pending verification.
+  and no production credentials. GitHub run `50322437095` succeeded at
+  `634d28c`; updated Node 24 action versions await another remote run.

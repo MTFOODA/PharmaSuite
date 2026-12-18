@@ -42,8 +42,9 @@ compilation passed. No live Supabase account or real personal data was used.
 
 `.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
 suite on GitHub Actions with fictional service credentials and read-only
-repository permissions. Its YAML structure was parsed and checked locally;
-the first remote workflow run has not yet been verified.
+repository permissions. Its YAML structure was parsed and checked locally.
+GitHub run `50322437095` succeeded at `634d28c`; after a Node 20 deprecation
+warning, action versions were updated to Node 24 and need another remote run.
 
 For PostgreSQL cases, provision a **separate disposable** database whose name
 starts with `greencare_test_`, apply `alembic upgrade head`, and set

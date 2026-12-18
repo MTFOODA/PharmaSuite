@@ -43,10 +43,12 @@
 
 PH08-T001A started from clean `main` at
 `b600219d6bb3f4dc5485c1465cce79295c18d392`. The backend-only GitHub Actions
-workflow is authored and its YAML parsed locally, but its remote execution is
-`NEEDS_VERIFICATION`: push the checkpoint, inspect the GitHub workflow run and
-jobs, and record the actual result. It uses a disposable PostgreSQL service and
-no production credentials. Do not infer platform or release readiness.
+workflow is authored and its YAML parsed locally. GitHub run `50322437095`
+succeeded at `634d28c`, but warned that its actions targeted Node 20. The
+workflow was updated to pinned Node 24 action versions; push and verify the
+updated remote run before marking this subtask complete. It uses a disposable
+PostgreSQL service and no production credentials. Do not infer platform or
+release readiness.
 
 PH03-T001B started from clean `main` at
 `2296d992564296792ec5ce8f5d83d15fadfea393`. It has no schema changes; see
