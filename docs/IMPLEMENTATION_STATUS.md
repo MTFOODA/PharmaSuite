@@ -2,6 +2,21 @@
 
 ## UI reconstruction priority — 2026-12-19
 
+**Preview expansion, base `39b05a6`:** Reports now has a fictional chart and
+period selector; Staff has temporary example members; Settings has local form
+and preference controls. Customer Shop separates fictional demo items from the
+public reference catalog; Cart, checkout, My Orders and Profile have local-only
+preview interfaces. Checkout sends no order or payment and reserves no stock.
+Preview state is discarded on exit; customer state is also discarded when
+switching experiences. No database or authorization changes were made.
+
+Localization generation, analysis, 41 tests and a debug Web build passed; two
+live tests skipped without public runtime defines. Tests cover all destination
+navigation, checkout validation/totals/reset and example staff reset. A running
+desktop Web preview showed a demo cart; a requested mobile screenshot clipped.
+The catalog was unconfigured in that build. Full Figma parity, many interactions,
+and authenticated workflows remain incomplete; see the screen checklist.
+
 **Bulk preview, base `f71587a`:** all 17 primary navigation destinations now
 open in debug preview. Added inventory-backed shelf and alert views, report,
 staff and settings panels, and a customer shell with public reference search,

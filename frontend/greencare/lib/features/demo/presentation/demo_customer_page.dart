@@ -7,6 +7,7 @@ import '../../catalog/domain/catalog.dart';
 import '../../catalog/domain/global_catalog_repository.dart';
 import '../../catalog/presentation/global_catalog_cubit.dart';
 import '../../catalog/presentation/global_catalog_page.dart';
+import 'demo_shopping.dart';
 
 enum _CustomerSection { shop, categories, favorites, cart, orders, profile }
 
@@ -25,6 +26,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
   final _favorites = <String, GlobalCatalogProduct>{};
   GlobalCatalogCubit? _catalog;
   final _query = TextEditingController();
+  final _shopping = DemoShoppingCubit();
 
   @override
   void initState() {
@@ -37,6 +39,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
   @override
   void dispose() {
     _catalog?.close();
+    _shopping.close();
     _query.dispose();
     super.dispose();
   }
@@ -230,6 +233,8 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
             ),
           ),
           const SizedBox(height: 16),
+          DemoProducts(cubit: _shopping),
+          const SizedBox(height: 20),
           TextField(
             controller: _query,
             decoration: InputDecoration(
@@ -332,48 +337,15 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
         ],
       );
     }
-    final message = switch (_section) {
-      _CustomerSection.cart => s.cartUnavailable,
-      _CustomerSection.orders => s.customerOrdersUnavailable,
-      _CustomerSection.profile => s.profileUnavailable,
+    return switch (_section) {
+      _CustomerSection.cart => DemoCartView(
+        cubit: _shopping,
+        onBrowse: () => setState(() => _section = _CustomerSection.shop),
+      ),
+      _CustomerSection.orders => DemoCustomerOrdersView(cubit: _shopping),
+      _CustomerSection.profile => DemoCustomerProfileView(cubit: _shopping),
       _ => throw StateError('Unsupported customer section'),
     };
-    final icon = switch (_section) {
-      _CustomerSection.cart => Icons.shopping_cart_outlined,
-      _CustomerSection.orders => Icons.receipt_long_outlined,
-      _ => Icons.person_outline,
-    };
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        Text(
-          switch (_section) {
-            _CustomerSection.cart => s.cartTitle,
-            _CustomerSection.orders => s.myOrders,
-            _ => s.profileTitle,
-          },
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 20),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                Icon(
-                  icon,
-                  size: 48,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(height: 16),
-                Text(message, textAlign: TextAlign.center),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
   }
 
   Widget _productGrid(

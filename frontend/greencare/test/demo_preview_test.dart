@@ -55,7 +55,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Customer application: public catalog only'));
+    await tester.tap(
+      find.text('Customer application: demo and public catalog'),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Save favorite'));
     await tester.pumpAndSettle();
@@ -67,29 +69,106 @@ void main() {
     expect(find.text('Choose a product category'), findsOneWidget);
     await tester.tap(find.text('Cart').first);
     await tester.pumpAndSettle();
-    expect(
-      find.text('Shopping and checkout require an authorized store.'),
-      findsOneWidget,
-    );
+    expect(find.text('Demo order summary'), findsOneWidget);
     await tester.tap(find.text('My Orders').first);
     await tester.pumpAndSettle();
-    expect(
-      find.text('Order history requires a customer account.'),
-      findsOneWidget,
-    );
+    expect(find.text('No demo orders yet.'), findsOneWidget);
     await tester.tap(find.text('Profile').first);
     await tester.pumpAndSettle();
-    expect(
-      find.text('Customer profile and addresses require a customer account.'),
-      findsOneWidget,
-    );
+    expect(find.text('Customer details'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('exit-preview')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Customer application: public catalog only'));
+    await tester.tap(
+      find.text('Customer application: demo and public catalog'),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Favorites').first);
     await tester.pumpAndSettle();
     expect(find.text('No favorite reference products yet.'), findsOneWidget);
+  });
+
+  testWidgets('demo checkout validates and stays local until preview exit', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      DemoPreviewApp(
+        referenceRepository: _ReferenceRepository(),
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.text('Customer application: demo and public catalog'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add demo item').first);
+    await tester.tap(find.text('Cart').first);
+    await tester.pumpAndSettle();
+    expect(find.text('EGP 125.00'), findsWidgets);
+    expect(find.text('EGP 35.00'), findsOneWidget);
+    expect(find.text('EGP 160.00'), findsOneWidget);
+    await tester.tap(find.text('Preview checkout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save demo order locally'));
+    await tester.pumpAndSettle();
+    expect(find.text('Required'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'Example address');
+    await tester.tap(find.text('Save demo order locally'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your basket is empty.'), findsOneWidget);
+    await tester.tap(find.text('My Orders').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Demo order 1'), findsOneWidget);
+    expect(find.text('EGP 160.00'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('exit-preview')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.text('Customer application: demo and public catalog'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My Orders').first);
+    await tester.pumpAndSettle();
+    expect(find.text('No demo orders yet.'), findsOneWidget);
+  });
+
+  testWidgets('example staff validation and state are isolated', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const DemoPreviewApp(locale: Locale('en')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy management'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Staff').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add example team member'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Required'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'Example colleague');
+    await tester.tap(find.text('Save settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Example colleague'), findsOneWidget);
+    await tester.tap(find.text('Settings').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Staff').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Example colleague'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('exit-preview')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy management'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Staff').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Example colleague'), findsNothing);
   });
 
   testWidgets('POS basket is limited, survives navigation and resets on exit', (
@@ -280,6 +359,10 @@ void main() {
     await tester.tap(find.byTooltip('تبديل التجربة'));
     await tester.pumpAndSettle();
     expect(reference.searchCount, 1);
+    await tester.scrollUntilVisible(
+      find.text('Reference result for test'),
+      400,
+    );
     expect(find.text('Reference result for test'), findsOneWidget);
     await tester.tap(find.byTooltip('تبديل التجربة'));
     await tester.pumpAndSettle();
@@ -297,9 +380,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Customer application: public catalog only'));
+    await tester.tap(
+      find.text('Customer application: demo and public catalog'),
+    );
     await tester.pumpAndSettle();
     expect(reference.searchCount, 1);
+    await tester.scrollUntilVisible(
+      find.text('Reference result for test'),
+      400,
+    );
     expect(find.text('Reference result for test'), findsOneWidget);
     expect(find.textContaining('not a store'), findsOneWidget);
     expect(find.text('Configure product'), findsNothing);
@@ -343,22 +432,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('تطبيق العميل: الكتالوج المرجعي فقط'));
+    await tester.tap(find.text('تطبيق العميل: معاينة تجريبية وكتالوج عام'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('السلة'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('التسوق وإتمام الطلب يتطلبان متجراً مخولاً.'),
-      findsOneWidget,
-    );
+    await tester.scrollUntilVisible(find.text('ملخص الطلب التجريبي'), 200);
+    expect(find.text('ملخص الطلب التجريبي'), findsOneWidget);
     await tester.tap(find.text('المزيد'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('الملف الشخصي'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('الملف الشخصي والعناوين تتطلب حساب عميل.'),
-      findsOneWidget,
-    );
+    await tester.scrollUntilVisible(find.text('بيانات العميل'), 200);
+    expect(find.text('بيانات العميل'), findsOneWidget);
   });
 
   test('demo repository rejects financial writes', () async {

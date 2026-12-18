@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../catalog/domain/global_catalog_repository.dart';
 import '../data/demo_repositories.dart';
 import 'demo_operations_page.dart';
+import 'demo_workspace_state.dart';
 
 enum _PreviewRole { management, customer }
 
@@ -23,6 +24,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
   _PreviewRole? _role;
   DemoRepositories? _repositories;
   DemoBasketCubit? _basket;
+  DemoWorkspaceCubit? _workspace;
   Locale? _locale;
   ThemeMode _themeMode = ThemeMode.system;
 
@@ -40,6 +42,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
       } else {
         _repositories ??= DemoRepositories();
         _basket ??= DemoBasketCubit();
+        _workspace ??= DemoWorkspaceCubit();
         _role = _PreviewRole.management;
       }
     });
@@ -62,16 +65,19 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
 
   void _exitPreview() {
     _basket?.close();
+    _workspace?.close();
     setState(() {
       _role = null;
       _repositories = null;
       _basket = null;
+      _workspace = null;
     });
   }
 
   @override
   void dispose() {
     _basket?.close();
+    _workspace?.close();
     super.dispose();
   }
 
@@ -87,6 +93,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
         catalogRepository: repositories.catalog,
         inventoryRepository: repositories.inventory,
         demoBasket: _basket,
+        demoWorkspace: _workspace,
         previewSession: DemoRepositories.session,
         onExitPreview: _exitPreview,
         themeMode: _themeMode,
@@ -140,6 +147,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
                         onPressed: () => setState(() {
                           _repositories = DemoRepositories();
                           _basket = DemoBasketCubit();
+                          _workspace = DemoWorkspaceCubit();
                           _role = _PreviewRole.management;
                         }),
                         icon: const Icon(Icons.local_pharmacy_outlined),

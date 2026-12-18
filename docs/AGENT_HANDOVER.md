@@ -4,6 +4,19 @@
 
 ### UI-REBUILD-001 — 2026-12-19, in progress
 
+- From `39b05a6`, expanded Reports, Staff, Settings and customer Shop, Cart,
+  checkout, My Orders and Profile with isolated fictional interactions. Staff
+  and settings state lasts until preview exit; customer cart, orders and
+  profile are discarded on exit or switching experiences. No real payment,
+  order, account, permission, delivery or inventory write is performed.
+- `flutter gen-l10n`, `flutter analyze`, 41 tests and debug Web build passed;
+  two live tests skipped without runtime defines. Desktop Web cart was inspected
+  with a fictional item and correct totals; mobile screenshot clipped and
+  public catalog was unconfigured. No visual parity is claimed. Continue
+  reconstructing the partial screens and missing interactions against the
+  reference, then verify desktop/mobile; the 17-screen checklist remains
+  partial. Do not treat demo checkout as an authorized integration.
+
 - Bulk preview from `f71587a` adds routes for Smart Shelves, Stock Alerts,
   Reports, Staff and Settings, plus a customer shell covering Shop, Categories,
   Favorites, Cart, My Orders and Profile. Shelf and alert displays use only the

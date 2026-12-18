@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/management_navigation.dart';
 import '../../../app/preview_controls.dart';
@@ -6,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../dev_sessions/domain/dev_session.dart';
 import '../../inventory/data/inventory_repository.dart';
 import '../../inventory/domain/inventory.dart';
+import 'demo_workspace_state.dart';
 
 /// يعرض أقسام الإدارة التجريبية دون منح صلاحيات أو تنفيذ معاملات.
 class DemoWorkspacePage extends StatefulWidget {
@@ -13,12 +15,14 @@ class DemoWorkspacePage extends StatefulWidget {
     required this.section,
     required this.session,
     required this.inventory,
+    required this.workspace,
     super.key,
   });
 
   final ManagementSection section;
   final DevSession session;
   final InventoryRepository inventory;
+  final DemoWorkspaceCubit workspace;
 
   @override
   State<DemoWorkspacePage> createState() => _DemoWorkspacePageState();
@@ -29,11 +33,24 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
   String _query = '';
   String _location = 'all';
   String _alert = 'all';
+  late final TextEditingController _name;
+  late final TextEditingController _radius;
+  String _period = 'week';
+  final _settingsForm = GlobalKey<FormState>();
 
   @override
   void initState() {
     super.initState();
+    _name = TextEditingController(text: widget.workspace.state.pharmacyName);
+    _radius = TextEditingController(text: widget.workspace.state.radius);
     _load();
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _radius.dispose();
+    super.dispose();
   }
 
   void _load() {
@@ -102,78 +119,23 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                           ..._inventoryContent(context)
                         else if (widget.section == ManagementSection.reports)
                           _cards(context, [
-                            _panel(
-                              context,
-                              s.dashboardSalesOverview,
-                              s.reportUnavailable,
-                              Icons.bar_chart,
-                            ),
-                            _panel(
-                              context,
-                              s.dashboardInventoryUnits,
-                              s.demoLimit,
-                              Icons.inventory_2_outlined,
-                            ),
+                            _reportChart(context),
+                            _summary(context),
                           ])
                         else if (widget.section == ManagementSection.staff)
                           _cards(context, [
-                            _panel(
-                              context,
-                              s.teamMembers,
-                              s.teamUnavailable,
-                              Icons.people_outline,
-                            ),
+                            _team(context),
                             _panel(
                               context,
                               s.teamActivity,
-                              s.dashboardUnavailable,
+                              s.demoActivityEmpty,
                               Icons.history,
                             ),
                           ])
                         else
                           _cards(context, [
-                            _panel(
-                              context,
-                              s.pharmacyDetails,
-                              s.settingsUnavailable,
-                              Icons.store_outlined,
-                            ),
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(20),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      s.preferences,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                    ),
-                                    ListTile(
-                                      leading: const Icon(Icons.language),
-                                      title: Text(s.switchLanguage),
-                                      onTap: () =>
-                                          PreviewControls.maybeOf(context)
-                                              ?.onToggleLanguage(
-                                                Localizations.localeOf(context),
-                                              ),
-                                    ),
-                                    ListTile(
-                                      leading: const Icon(
-                                        Icons.dark_mode_outlined,
-                                      ),
-                                      title: Text(s.switchTheme),
-                                      onTap: PreviewControls.maybeOf(context)
-                                          ?.onToggleTheme,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                            _settings(context),
+                            _preferences(context),
                           ]),
                       ],
                     ),
@@ -330,6 +292,291 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
         },
       ),
     ];
+  }
+
+  Widget _reportChart(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final values = _period == 'week'
+        ? [28.0, 52.0, 38.0, 76.0, 55.0, 92.0, 68.0]
+        : [40.0, 30.0, 60.0, 48.0, 68.0, 58.0, 85.0];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.dashboardSalesOverview,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            Text(s.demoReportNotice),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _period,
+              decoration: InputDecoration(labelText: s.demoPeriod),
+              items: [
+                DropdownMenuItem(value: 'week', child: Text(s.demoWeek)),
+                DropdownMenuItem(value: 'month', child: Text(s.demoMonth)),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _period = value);
+              },
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              height: 110,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (final value in values)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: Container(
+                          height: value,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primary
+                                .withValues(alpha: .45),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(s.demoExampleOnly),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _summary(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.demoSummary,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 12),
+            for (final title in [
+              s.dashboardSales,
+              s.dashboardTransactions,
+              s.dashboardInventoryUnits,
+              s.stockAlerts,
+            ])
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(title),
+                trailing: Text(s.dashboardUnavailable),
+              ),
+            Text(s.reportUnavailable),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _team(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: BlocBuilder<DemoWorkspaceCubit, DemoWorkspaceState>(
+          bloc: widget.workspace,
+          builder: (context, state) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                s.teamMembers,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              Text(s.demoStaffNotice),
+              for (final name in [
+                s.demoStaffOwner,
+                s.demoStaffPharmacist,
+                ...state.members,
+              ])
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.person_outline),
+                  ),
+                  title: Text(name),
+                  subtitle: Text(s.demoExampleOnly),
+                ),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  var name = '';
+                  final form = GlobalKey<FormState>();
+                  final added = await showDialog<String>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: Text(s.demoStaffAdd),
+                      content: Form(
+                        key: form,
+                        child: TextFormField(
+                          decoration: InputDecoration(
+                            labelText: s.demoStaffName,
+                          ),
+                          onChanged: (value) => name = value,
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                              ? s.requiredField
+                              : null,
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text(s.cancel),
+                        ),
+                        FilledButton(
+                          onPressed: () {
+                            if (form.currentState!.validate()) {
+                              Navigator.pop(context, name.trim());
+                            }
+                          },
+                          child: Text(s.saveSettings),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (added != null && context.mounted) {
+                    widget.workspace.addMember(added);
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(s.demoStaffAdded)));
+                  }
+                },
+                icon: const Icon(Icons.person_add_outlined),
+                label: Text(s.demoStaffAdd),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _settings(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _settingsForm,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                s.pharmacyDetails,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              Text(s.demoSettingsNotice),
+              TextFormField(
+                controller: _name,
+                decoration: InputDecoration(labelText: s.demoPharmacyName),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? s.requiredField
+                    : null,
+              ),
+              TextFormField(
+                controller: _radius,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: s.demoRadius),
+                validator: (value) {
+                  final n = int.tryParse(value ?? '');
+                  return n == null || n <= 0 ? s.invalidQuantity : null;
+                },
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () {
+                  if (!_settingsForm.currentState!.validate()) return;
+                  widget.workspace.saveSettings(
+                    _name.text.trim(),
+                    _radius.text,
+                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(s.demoSettingsSaved)));
+                },
+                child: Text(s.saveSettings),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _preferences(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: BlocBuilder<DemoWorkspaceCubit, DemoWorkspaceState>(
+          bloc: widget.workspace,
+          builder: (context, state) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.preferences,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              Text(s.demoSettingsNotice),
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(s.switchLanguage),
+                onTap: () =>
+                    PreviewControls.maybeOf(context)
+                        ?.onToggleLanguage(Localizations.localeOf(context)),
+              ),
+              ListTile(
+                leading: const Icon(Icons.dark_mode_outlined),
+                title: Text(s.switchTheme),
+                onTap: PreviewControls.maybeOf(context)?.onToggleTheme,
+              ),
+              CheckboxListTile(
+                value: state.notifications,
+                onChanged: (value) =>
+                    widget.workspace.setNotifications(value ?? false),
+                title: Text(s.demoNotifications),
+              ),
+              OutlinedButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: Text(s.demoPaymentPreview),
+                    content: Text(s.demoCheckoutNotice),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(s.close),
+                      ),
+                    ],
+                  ),
+                ),
+                child: Text(s.demoPaymentPreview),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _cards(BuildContext context, List<Widget> children) => LayoutBuilder(

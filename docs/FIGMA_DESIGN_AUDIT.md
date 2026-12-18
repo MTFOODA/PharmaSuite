@@ -48,15 +48,15 @@ responsive columns do not establish parity.
 | Product Catalog | `/catalog` (demo) | Reference global preview plus store listings; Flutter has local catalog only. | Desktop/mobile captured; dimensions need review | Before captures; dimensions need review | Present, not visually verified |
 | Stock Alerts | `/alerts` (demo) | Filters and fictional row-level alerts; aggregate accuracy and item actions incomplete. | Desktop/mobile captured; dimensions need review | — | Partial |
 | Suppliers | `/suppliers` (demo) | Reference heading/actions and two side-by-side panels on desktop, stacked on mobile; Flutter has a hero and vertically stacked sections. | Desktop/mobile captured; dimensions need review | Before captures; dimensions need review | Present, not visually verified |
-| Reports | `/reports` (demo) | Panels show unavailable data; no chart or financial summary. | Desktop/mobile captured; dimensions need review | — | Partial |
-| Staff | `/staff` (demo) | Panels show access limitations; no member controls. | Desktop/mobile captured; dimensions need review | — | Partial |
-| Settings | `/settings` (demo) | Preference controls and access notice; pharmacy form missing. | Desktop/mobile captured; dimensions need review | — | Partial |
-| Shop | Customer preview | Public reference grid/search, no real storefront or illustrated hero. | Desktop/mobile captured; dimensions need review | — | Partial |
+| Reports | `/reports` (demo) | Fictional chart and period selector; real financial summary unavailable. | Desktop/mobile captured; dimensions need review | — | Partial |
+| Staff | `/staff` (demo) | Example member list and local add dialog; actual accounts, roles and activity remain absent. | Desktop/mobile captured; dimensions need review | — | Partial |
+| Settings | `/settings` (demo) | Local pharmacy form and preferences; authorized persistence and full design remain absent. | Desktop/mobile captured; dimensions need review | — | Partial |
+| Shop | Customer preview | Public reference grid/search and separate fictional items; no real storefront or illustrated hero. | Desktop/mobile captured; dimensions need review | — | Partial |
 | Categories | Customer preview | Reference-kind list, not the reference category grid. | Desktop/mobile captured; dimensions need review | — | Partial |
 | Favorites | Customer preview | Temporary reference favorites, not store products. | Desktop/mobile captured; dimensions need review | — | Partial |
-| Cart | Customer preview | Access notice only; order summary and checkout absent. | Desktop/mobile captured; dimensions need review | — | Incomplete |
-| My Orders | Customer preview | Access notice only; order tracking absent. | Desktop/mobile captured; dimensions need review | — | Incomplete |
-| Profile | Customer preview | Access notice only; account and preferences forms absent. | Desktop/mobile captured; dimensions need review | — | Incomplete |
+| Cart | Customer preview | Fictional basket, summary and checkout; differs in imagery, composition and typography. | Desktop/mobile captured; dimensions need review | Desktop inspected; mobile clipped | Partial; not visually verified |
+| My Orders | Customer preview | Local example orders and tracking panel; no real tracking. | Desktop/mobile captured; dimensions need review | — | Partial |
+| Profile | Customer preview | Temporary example form and preferences; no account persistence. | Desktop/mobile captured; dimensions need review | — | Partial |
 | Public reference catalog | `/catalog` (normal runtime) | Live attributed reference browsing is not represented by the prototype's fictional shop. | — | Existing before-state only | Preserve behavior; not a shop |
 
 ### Interactions inspected
@@ -83,15 +83,15 @@ or visually verified until direct desktop/mobile comparison is finished.
 | Product Catalog | No | Partial | No | No | Preview / injected repository |
 | Stock Alerts | No | Partial | No | No | Preview inventory rows |
 | Suppliers | No | Partial | No | No | Preview / injected repository |
-| Reports | No | Partial | No | No | No |
-| Staff | No | Partial | No | No | No |
-| Settings | No | Partial | No | No | Preview preferences |
-| Shop | No | Partial | No | No | Public reference catalog |
+| Reports | No | Partial | No | No | Fictional chart only |
+| Staff | No | Partial | No | No | Temporary examples |
+| Settings | No | Partial | No | No | Temporary settings and preferences |
+| Shop | No | Partial | No | No | Public reference catalog and separate demo items |
 | Categories | No | Partial | No | No | Reference filters |
 | Favorites | No | Partial | No | No | Temporary local favorites |
-| Cart | No | Partial | No | No | No |
-| My Orders | No | Partial | No | No | No |
-| Profile | No | Partial | No | No | No |
+| Cart | No | Partial | No | No | Local demo checkout only |
+| My Orders | No | Partial | No | No | Local examples only |
+| Profile | No | Partial | No | No | Temporary example details |
 
 The management prototype exposed global search, notifications, experience
 switcher, order detail, POS receipts/returns and scanner, inventory scan,

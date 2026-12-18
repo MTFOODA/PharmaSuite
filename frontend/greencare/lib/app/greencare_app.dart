@@ -15,6 +15,7 @@ import '../features/demo/presentation/demo_dashboard_page.dart';
 import '../features/demo/presentation/demo_customer_page.dart';
 import '../features/demo/presentation/demo_operations_page.dart';
 import '../features/demo/presentation/demo_workspace_page.dart';
+import '../features/demo/presentation/demo_workspace_state.dart';
 import '../features/inventory/data/inventory_repository.dart';
 import '../features/inventory/presentation/inventory_page.dart';
 import '../features/suppliers/data/supplier_repository.dart';
@@ -43,6 +44,7 @@ class GreenCareApp extends StatefulWidget {
     this.onToggleLanguage,
     this.onToggleTheme,
     this.demoBasket,
+    this.demoWorkspace,
   });
 
   final Locale? locale;
@@ -59,6 +61,7 @@ class GreenCareApp extends StatefulWidget {
   final ValueChanged<Locale>? onToggleLanguage;
   final VoidCallback? onToggleTheme;
   final DemoBasketCubit? demoBasket;
+  final DemoWorkspaceCubit? demoWorkspace;
 
   @override
   State<GreenCareApp> createState() => _GreenCareAppState();
@@ -160,32 +163,35 @@ class _GreenCareAppState extends State<GreenCareApp> {
               },
             ),
           ]);
-          for (final entry in {
-            '/shelves': ManagementSection.shelves,
-            '/alerts': ManagementSection.alerts,
-            '/reports': ManagementSection.reports,
-            '/staff': ManagementSection.staff,
-            '/settings': ManagementSection.settings,
-          }.entries) {
-            routes.add(
-              GoRoute(
-                path: entry.key,
-                builder: (context, state) {
-                  final session = state.extra;
-                  if (session is! DevSession) {
-                    return const _AuthenticationDeferredPage();
-                  }
-                  return _withPreviewBanner(
-                    context,
-                    DemoWorkspacePage(
-                      section: entry.value,
-                      session: session,
-                      inventory: inventoryRepository,
-                    ),
-                  );
-                },
-              ),
-            );
+          if (widget.demoWorkspace != null) {
+            for (final entry in {
+              '/shelves': ManagementSection.shelves,
+              '/alerts': ManagementSection.alerts,
+              '/reports': ManagementSection.reports,
+              '/staff': ManagementSection.staff,
+              '/settings': ManagementSection.settings,
+            }.entries) {
+              routes.add(
+                GoRoute(
+                  path: entry.key,
+                  builder: (context, state) {
+                    final session = state.extra;
+                    if (session is! DevSession) {
+                      return const _AuthenticationDeferredPage();
+                    }
+                    return _withPreviewBanner(
+                      context,
+                      DemoWorkspacePage(
+                        section: entry.value,
+                        session: session,
+                        inventory: inventoryRepository,
+                        workspace: widget.demoWorkspace!,
+                      ),
+                    );
+                  },
+                ),
+              );
+            }
           }
         }
       }

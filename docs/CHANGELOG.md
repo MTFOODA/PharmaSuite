@@ -2,6 +2,10 @@
 
 ## 2026-12-19
 
+- UI-REBUILD-001: expanded fictional reports, staff, settings, customer cart,
+  checkout, orders and profile previews. Analysis, 41 tests and debug Web build
+  passed; two live tests skipped. Desktop cart inspected; mobile capture clipped
+  and visual parity remains unverified. No real orders or payments.
 - UI-REBUILD-001: added remaining preview destinations, inventory-row shelf
   and alert views, reporting/staff/settings panels and customer reference
   browsing, categories and local favorites. Cart/orders/profile remain
