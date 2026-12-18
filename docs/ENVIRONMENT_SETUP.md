@@ -38,6 +38,7 @@ credentials. From the repository root:
 ```powershell
 docker compose up -d --build
 docker compose ps
+docker compose run --rm --no-deps api alembic upgrade head
 docker compose logs -f
 Invoke-RestMethod http://127.0.0.1:8000/health/live
 Invoke-RestMethod http://127.0.0.1:8000/health/ready
@@ -52,11 +53,18 @@ The named volume persists across ordinary `down` and restarts. Do not use
 initialization does not rotate existing PostgreSQL credentials.
 
 The local database is `pharmacy_suite_db`. The test database name
-`pharmacy_suite_test_db` is reserved for future integration tests; it is not
-automatically created. Migrations, seed, backup and restoration workflows are
-not implemented yet. The local initialization user is a PostgreSQL superuser;
-do not reuse this Compose configuration for production. Never point tests at a
-real or production database.
+`pharmacy_suite_test_db` is not automatically created. Revision `20261218_01`
+creates only the initial identity and tenancy tables. Never run downgrades or
+destructive migration tests on a real or production database. Seed, backup and
+restoration workflows are not implemented yet. The local initialization user
+is a PostgreSQL superuser; do not reuse this Compose configuration for
+production.
+
+Regenerate `database\database_full_migration.sql` from Alembic after each
+migration using `backend\.venv\Scripts\python -m alembic -c backend\alembic.ini
+upgrade head --sql` and save its standard output as UTF-8. The backend test
+suite compares the artifact with the generated SQL, ignoring trailing
+whitespace on individual lines.
 
 For backend unit tests on Windows, run `python -m venv backend\.venv`,
 `backend\.venv\Scripts\python -m pip install -e "backend[test]"`, then

@@ -3,17 +3,19 @@
 ## Current checkpoint
 
 - Phase: PH02, backend and database foundation.
-- Last verified task: PH02-T001. Local Compose starts FastAPI and PostgreSQL;
-  health and database connectivity work. The initial Flutter app displays an
-  English/Arabic setup-status screen only.
-- Active task: none. Next task is PH02-T002, Alembic migrations and schema.
+- Last verified task: PH02-T002. Revision `20261218_01` adds profiles,
+  pharmacies and inactive-by-default staff memberships. Upgrade, downgrade,
+  constraints, re-upgrade and the generated fresh SQL artifact were tested in
+  disposable PostgreSQL databases. Local Compose starts FastAPI and PostgreSQL.
+- Active task: none. Continue with authentication/authorization and remaining
+  feature-specific business schema.
 - Prototype: both experiences and all primary navigation screens inspected;
   representative forms, desktop/mobile, English/Arabic and light/dark sampled.
   Remaining design verification is recorded in the audit.
-- The API exposes only liveness and database-readiness checks; business schema,
-  Alembic migrations and CI are not implemented. An isolated disposable test
-  database and volume were created for verification and removed afterwards.
-  Four backend tests passed; Compose persistence and unavailable-database 503
+- The API exposes only liveness and database-readiness checks. Remaining
+  business schema, authentication and CI are not implemented. Disposable test
+  databases and volumes were created for verification and removed afterwards.
+  Five backend tests passed; Compose persistence and unavailable-database 503
   behavior were verified. `flutter analyze` and three widget tests passed;
   web, Android debug and Android release builds passed. The
   release APK is unsigned (`apksigner` verification failed) and must not be
@@ -25,10 +27,11 @@
 
 ## Next action
 
-Begin Alembic migration infrastructure and schema design, including isolated
-migration tests and a synchronized complete SQL artifact. Read `AGENTS.md`,
-the status table and current Git status first; audit remaining reference states
-before implementing each product screen. The Compose user is a development
-superuser and must be replaced with least-privilege production roles.
+Begin Supabase token verification and tenant authorization; design and test
+business schema incrementally with each feature. Keep the generated SQL
+artifact synchronized. Read `AGENTS.md`, the status table and current Git status
+first; audit remaining reference states before implementing each product screen.
+The Compose user is a development superuser and must be replaced with
+least-privilege production roles.
 Use `git log -1` and `git status --short --branch` for current commit/branch;
 do not assume this document's recorded initial commit is still HEAD.

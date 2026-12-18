@@ -1,9 +1,22 @@
 # Database schema
 
-No schema or migrations have been applied. This is the intended model, not a
-claim that the tables exist. The complete entity list and detailed invariants
-are in `REQUEST_MASTER.md`, section 31; the supplement makes Alembic
-authoritative.
+Alembic revision `20261218_01` defines the first three tables below. It was
+tested only in disposable databases; it is not automatically applied on
+startup. The remaining entities in `REQUEST_MASTER.md`, section 31, are
+planned, not implemented. Alembic is authoritative.
+
+| Table | Implemented columns and constraints |
+| --- | --- |
+| `profiles` | UUID primary key supplied from the verified Supabase subject, optional display name and creation timestamp. The database itself does not verify tokens. |
+| `pharmacies` | Generated UUID primary key, required nonblank English name, optional Arabic name and creation timestamp. |
+| `pharmacy_memberships` | Composite pharmacy/profile primary key, restrictive foreign keys, checked staff role, creation timestamp and `is_active` defaulting to false. Indexed by profile. |
+
+The five allowed staff roles are owner, pharmacist, cashier,
+warehouse employee and delivery employee. Customer profiles do not acquire a
+staff membership merely by registration. Actual token validation, membership
+administration, permission enforcement and audit logging remain unimplemented.
+The checked-in `database_full_migration.sql` is generated from Alembic and
+currently contains only this initial schema.
 
 ## Principal relationships
 

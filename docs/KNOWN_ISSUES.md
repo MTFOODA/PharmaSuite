@@ -1,8 +1,8 @@
 # Known issues and blockers
 
 - The Flutter project displays a setup status only; the backend has health
-  endpoints only. Database migrations and business features do not exist; this
-  is not production-ready.
+  endpoints only. The database migration covers identity/tenancy only;
+  authentication and business features do not exist. This is not production-ready.
 - Flutter doctor reports missing Android command-line tools and unaccepted or
   unknown licenses, and missing Visual Studio C++ build components. Chrome was
   not detected; Edge is available. iOS builds require macOS.

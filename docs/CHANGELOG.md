@@ -14,3 +14,7 @@
 - Added a development-only PostgreSQL/Compose stack and FastAPI liveness and
   readiness endpoints. Four backend tests passed; isolated persistence and
   database-unavailable behavior were verified.
+- Added Alembic, the initial identity/pharmacy/membership migration and its
+  generated complete SQL artifact. Five backend tests passed; migration
+  upgrade, downgrade, constraints and fresh SQL were verified in disposable
+  PostgreSQL databases.
