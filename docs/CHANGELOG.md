@@ -39,3 +39,9 @@
   full SQL artifact. The complete backend suite passed 77 tests with one
   intentional SQLite concurrency skip on disposable PostgreSQL; migration
   downgrade and re-upgrade passed.
+- Added tenant- and role-protected pharmacy catalog endpoints for categories,
+  custom draft products, product updates/listing state, barcode checks and
+  lookups, and verified local-reference search. The PostgreSQL-backed backend
+  suite passed 92 tests with one intentional SQLite-only concurrency skip;
+  EAN/UPC and UPC-E test vectors exposed and fixed EAN-13 checksum weighting.
+  No external provider or Flutter catalog UI was added.

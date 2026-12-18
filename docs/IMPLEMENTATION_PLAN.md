@@ -35,6 +35,7 @@ providers, secure infrastructure, and explicit deployment approval.
   `20261218_02`; API behavior is tracked separately.
 - PH04-T001B: authorized category/custom-product APIs, search and barcode
   lookup; keep drafts isolated and prevent publishing unverified medicines.
+  Implemented and tested in PH04-T001B; see the status table for validation.
 - PH04-T001C: external catalog provider; blocked until licensed source
   documentation, access terms and any required credentials are supplied.
 - PH04-T002: transactional inventory receiving, exact historical costs,

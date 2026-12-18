@@ -56,10 +56,16 @@ The named volume persists across ordinary `down` and restarts. Do not use
 initialization does not rotate existing PostgreSQL credentials.
 
 The local database is `pharmacy_suite_db`. The test database name
-`pharmacy_suite_test_db` is not automatically created. Revisions
+`pharmacy_suite_test_db` is not automatically created. PostgreSQL integration
+tests require a separate, newly created database whose name begins
+`greencare_test_`; set `GREENCARE_TEST_DATABASE_URL` to its
+`postgresql+psycopg` URL. API tests commit fictional, uniquely identified test
+rows and remove those exact rows during teardown. Never point it at the local
+development database or an existing user database. Revisions
 `20261218_01` and `20261218_02` create identity, tenancy, catalog and inventory
-foundations. Do not confuse schema foundations with implemented catalog or
-inventory API workflows. Never run downgrades or
+foundations. Category, custom-product, listing-state, barcode, and local
+verified-reference catalog endpoints are implemented; inventory API workflows
+are not. Never run downgrades or
 destructive migration tests on a real or production database. Seed, backup and
 restoration workflows are not implemented yet. The local initialization user
 is a PostgreSQL superuser; do not reuse this Compose configuration for
@@ -73,4 +79,7 @@ whitespace on individual lines.
 
 For backend unit tests on Windows, run `python -m venv backend\.venv`,
 `backend\.venv\Scripts\python -m pip install -e "backend[test]"`, then
-`backend\.venv\Scripts\python -m pytest backend\tests -q`.
+`backend\.venv\Scripts\python -m pytest backend\tests -q`. Before running
+PostgreSQL integration tests, create and migrate a separate database named
+`greencare_test_<unique_suffix>`, set `GREENCARE_TEST_DATABASE_URL` for the
+test process, and confirm the URL names only that disposable database.

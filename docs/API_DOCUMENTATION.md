@@ -46,14 +46,46 @@ supplied by the client grants access.
 | `GET /v1/pharmacies/{pharmacy_id}` | `200` with the caller's active membership for that pharmacy. | `404` for nonexistent, inactive, or another user's pharmacy; `401`/`503` as above. |
 
 Each membership contains `pharmacy_id`, `name_en`, nullable `name_ar`, and the
-caller's `role`. A reusable backend dependency can restrict a future endpoint to
+caller's `role`. A reusable backend dependency can restrict endpoints to
 explicitly permitted staff roles, returning `403` for an active member with an
-insufficient role. No operational endpoint or membership administration is
-implemented. Mutation endpoints must additionally keep authorization and
+insufficient role. Membership administration and business operations beyond
+the catalog remain unimplemented. Mutations must keep authorization and
 changes in a transaction with appropriate locking and audit controls.
 
-Other API endpoints are not implemented. Planned resources include authenticated profile and membership,
-catalog/search, inventory/batches/transfers, shelves, suppliers/purchases,
+## Pharmacy catalog
+
+All catalog routes below require a verified Supabase bearer token and an active
+membership in `{pharmacy_id}` with the `owner` or `pharmacist` role. Membership
+authorization and each route's database work occur in the same transaction;
+membership rows are locked during the operation. Inactive, nonexistent, and
+other tenants' pharmacies return `404`; an active member with a disallowed role
+receives `403`.
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /v1/pharmacies/{pharmacy_id}/categories` | List non-archived pharmacy categories ordered by display order and English name. |
+| `POST /v1/pharmacies/{pharmacy_id}/categories` | Create a bilingual category. Accepts `slug`, `name_en`, optional `name_ar`, descriptions, same-pharmacy `parent_id`, `display_order`, and `is_visible`; returns `201`. |
+| `GET /v1/pharmacies/{pharmacy_id}/products` | List and search only this pharmacy's products. Optional `query`, `listing_status`, `category_id`, `limit` (1–100), and `offset` (0–10000). |
+| `POST /v1/pharmacies/{pharmacy_id}/products` | Create a custom product as `unverified` and `draft`; accepts bilingual names/descriptions, `product_kind`, exact two-decimal `selling_price`, optional category, and minimum stock; returns `201`. Client-supplied identity, verification, and listing state are rejected. |
+| `PATCH /v1/pharmacies/{pharmacy_id}/products/{product_id}` | Update the editable product fields. Verification status, product kind, tenant, and listing state cannot be changed here. Explicit null is rejected for required English name, price, and minimum stock; nullable descriptions/category/Arabic name can be cleared. |
+| `POST /v1/pharmacies/{pharmacy_id}/products/{product_id}/publish` | Publish an eligible product. Unverified medicines return `409`; they must be reviewed through an authorized verification workflow, which is not yet implemented. |
+| `POST /v1/pharmacies/{pharmacy_id}/products/{product_id}/unpublish` | Stop listing without deleting the product. |
+| `POST /v1/pharmacies/{pharmacy_id}/products/{product_id}/barcodes` | Add an `ean8`, `ean13`, `upca`, `upce`, `code128`, or `gs1` barcode after format/check-digit validation; returns `201`, duplicate pharmacy-scoped values return `409`. |
+| `GET /v1/pharmacies/{pharmacy_id}/products/by-barcode/{barcode}` | Exact barcode lookup within the authorized pharmacy; unknown or other-tenant values return `404`. |
+| `GET /v1/pharmacies/{pharmacy_id}/global-catalog?query=...` | Search only locally stored reference products marked verified. No external provider is called or implied. |
+
+Malformed input returns `422`; database constraint conflicts return a stable
+`409` without SQL details. Database connectivity failures use the existing
+sanitized `503` response. Category slugs and barcodes are unique within a
+pharmacy. A published medicine must be marked verified by an authorized
+verification process; the current API intentionally has no endpoint that
+grants that state.
+
+The catalog API does not include external provider integration, image uploads,
+inventory receiving, stock or shelf workflows, customer storefront access, or
+Flutter screens. Those are separate tasks and must not be presented as live.
+
+Planned resources include inventory/batches/transfers, shelves, suppliers/purchases,
 POS/sales/returns, carts/orders/delivery, prescriptions, payments/webhooks,
 reports, staff, settings and notifications. Sensitive endpoints must verify
 Supabase access-token signature, issuer, audience, expiration and subject,

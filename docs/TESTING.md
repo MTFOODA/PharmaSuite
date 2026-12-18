@@ -50,6 +50,18 @@ reserved stock, position/location isolation, idempotency, append-only trigger,
 and FEFO index presence. `compileall` and generated SQL artifact comparison
 passed. The test container was stopped and removed.
 
+The catalog API checkpoint was validated on a separate, newly created
+disposable PostgreSQL 17 container and database named `greencare_test_catalog`.
+Alembic upgrade to head succeeded. The complete backend suite passed **92 tests
+with 1 intentional SQLite-only concurrency skip**; this includes PostgreSQL API
+tests for category and product creation, same-tenant restrictions, owner and
+pharmacist permissions, forbidden roles, draft/unverified publication rules,
+partial-update null validation, exact-price representation, search, barcode
+check digits/conflicts/tenant lookup, and verified-only local reference search.
+Python compilation passed and Pylance reported no diagnostics for the changed
+API and test files. The temporary test database/container was removed after
+verification. No live provider, production data, or existing database was used.
+
 `.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
 suite on GitHub Actions with fictional service credentials and read-only
 repository permissions. Its YAML structure was parsed and checked locally.

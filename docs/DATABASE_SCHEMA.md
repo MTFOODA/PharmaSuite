@@ -27,10 +27,9 @@ Revision `20261218_02` adds tenant-scoped catalog and inventory foundations:
 The five allowed staff roles are owner, pharmacist, cashier,
 warehouse employee and delivery employee. Customer profiles do not acquire a
 staff membership merely by registration. The API can provision a profile for
-the verified token subject and checks active membership for its read-only
-pharmacy endpoints; membership
-administration, operational permission enforcement and audit logging remain
-unimplemented.
+the verified token subject, checks active membership for its pharmacy endpoints,
+and restricts catalog operations to owners and pharmacists. Inventory mutation,
+membership administration, and operational audit logging remain unimplemented.
 `database/database_full_migration.sql` is generated from the complete ordered
 Alembic history and checked against its output in tests. No operational
 inventory API, seed categories, RLS policy, or public database access exists

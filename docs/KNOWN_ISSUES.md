@@ -1,11 +1,12 @@
 # Known issues and blockers
 
-- The Flutter project displays a setup status only; the backend exposes health,
-  verified identity, self-profile provisioning and read-only active pharmacy
-  memberships. The migration covers identity/tenancy; sign-in, profile editing,
-  membership administration and business operations do not exist. Operational
-  permission enforcement and atomic authorization for business mutations
-  remain unimplemented.
+- The Flutter project displays a setup status only. The backend exposes health,
+  verified identity, self-profile provisioning, active pharmacy memberships,
+  and owner/pharmacist-protected category, custom-product, listing, barcode,
+  and verified local-reference catalog APIs. Sign-in, profile editing,
+  membership administration, inventory, and remaining business modules do not
+  exist. Transactional authorization exists for catalog operations; inventory
+  and financial mutations still require implementation and tests.
 - JWT verification has been tested with generated keys, not a real user token.
   HS256 and online session-revocation checks are not implemented; confirm the
   active Supabase signing method and required revocation policy before release.
