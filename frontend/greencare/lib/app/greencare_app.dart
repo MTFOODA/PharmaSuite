@@ -28,6 +28,9 @@ class GreenCareApp extends StatefulWidget {
     this.catalogRepository,
     this.inventoryRepository,
     this.referenceRepository,
+    this.previewSession,
+    this.onExitPreview,
+    this.previewCustomer = false,
   });
 
   final Locale? locale;
@@ -36,6 +39,9 @@ class GreenCareApp extends StatefulWidget {
   final CatalogRepository? catalogRepository;
   final InventoryRepository? inventoryRepository;
   final GlobalCatalogRepository? referenceRepository;
+  final DevSession? previewSession;
+  final VoidCallback? onExitPreview;
+  final bool previewCustomer;
 
   @override
   State<GreenCareApp> createState() => _GreenCareAppState();
@@ -47,7 +53,7 @@ class _GreenCareAppState extends State<GreenCareApp> {
   @override
   void initState() {
     super.initState();
-    // لا تنشئ جلسات وهمية في التشغيل الفعلي؛ الحقن القديم لاختبارات الواجهات فقط.
+    // الجلسة التجريبية محلية فقط ولا تستخدم في مسار التشغيل العام.
     if (widget.devSessionRepository == null) {
       final reference =
           widget.referenceRepository ??
@@ -59,13 +65,16 @@ class _GreenCareAppState extends State<GreenCareApp> {
         routes: [
           GoRoute(
             path: '/catalog',
-            builder: (_, _) => reference == null
-                ? const _RuntimeConfigurationPage()
-                : GlobalCatalogPage(
-                    repository: reference,
-                    pharmacyId: '',
-                    canConfigure: false,
-                  ),
+            builder: (context, _) => _withPreviewBanner(
+              context,
+              reference == null
+                  ? const _RuntimeConfigurationPage()
+                  : GlobalCatalogPage(
+                      repository: reference,
+                      pharmacyId: '',
+                      canConfigure: false,
+                    ),
+            ),
           ),
         ],
       );
@@ -97,9 +106,13 @@ class _GreenCareAppState extends State<GreenCareApp> {
               if (session is! DevSession) {
                 return const _AuthenticationDeferredPage();
               }
-              return SuppliersPage(
-                session: session,
-                repository: supplierRepository,
+              return _withPreviewBanner(
+                context,
+                SuppliersPage(
+                  session: session,
+                  repository: supplierRepository,
+                  purchaseEnabled: widget.previewSession == null,
+                ),
               );
             },
           ),
@@ -112,9 +125,13 @@ class _GreenCareAppState extends State<GreenCareApp> {
               if (session is! DevSession) {
                 return const _AuthenticationDeferredPage();
               }
-              return CatalogPage(
-                session: session,
-                repository: catalogRepository ?? services<CatalogRepository>(),
+              return _withPreviewBanner(
+                context,
+                CatalogPage(
+                  session: session,
+                  repository:
+                      catalogRepository ?? services<CatalogRepository>(),
+                ),
               );
             },
           ),
@@ -127,10 +144,13 @@ class _GreenCareAppState extends State<GreenCareApp> {
             if (session is! DevSession) {
               return const _AuthenticationDeferredPage();
             }
-            return InventoryPage(
-              session: session,
-              repository:
-                  inventoryRepository ?? services<InventoryRepository>(),
+            return _withPreviewBanner(
+              context,
+              InventoryPage(
+                session: session,
+                repository:
+                    inventoryRepository ?? services<InventoryRepository>(),
+              ),
             );
           },
         ),
@@ -144,8 +164,9 @@ class _GreenCareAppState extends State<GreenCareApp> {
     );
     _router = GoRouter(
       initialLocation: kDebugMode
-          ? '/dev-sessions'
+          ? (widget.previewSession == null ? '/dev-sessions' : '/suppliers')
           : '/authentication-deferred',
+      initialExtra: kDebugMode ? widget.previewSession : null,
       routes: routes,
     );
   }
@@ -154,6 +175,55 @@ class _GreenCareAppState extends State<GreenCareApp> {
   void dispose() {
     _router.dispose();
     super.dispose();
+  }
+
+  /// يُظهر وصف البيانات التجريبية داخل المسار ليبقى متاحاً لقارئات الشاشة.
+  Widget _withPreviewBanner(BuildContext context, Widget child) {
+    if (!kDebugMode || widget.onExitPreview == null) {
+      return child;
+    }
+    final strings = AppLocalizations.of(context)!;
+    return Column(
+      children: [
+        Material(
+          color: Theme.of(context).colorScheme.tertiaryContainer,
+          child: SafeArea(
+            bottom: false,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Text(
+                      widget.previewCustomer
+                          ? strings.demoCustomerNotice
+                          : strings.demoNotice,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ),
+                Semantics(
+                  label: strings.demoExit,
+                  button: true,
+                  child: InkWell(
+                    key: const ValueKey('exit-preview'),
+                    onTap: widget.onExitPreview,
+                    child: const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Icon(Icons.exit_to_app),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(child: child),
+      ],
+    );
   }
 
   @override
@@ -170,6 +240,7 @@ class _GreenCareAppState extends State<GreenCareApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: widget.locale,
+      debugShowCheckedModeBanner: widget.onExitPreview == null,
       theme: ThemeData(
         colorScheme: lightColors,
         scaffoldBackgroundColor: const Color(0xFFF3F7F4),

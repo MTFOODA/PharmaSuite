@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/dependencies.dart';
 import 'app/greencare_app.dart';
+import 'features/demo/presentation/demo_preview_app.dart';
 
 /// تهيئة SDK بقيم عامة فقط؛ لا يستخدم التطبيق رموز التطوير القديمة.
 Future<void> main() async {
@@ -13,5 +15,8 @@ Future<void> main() async {
     await Supabase.initialize(url: url, publishableKey: key);
     configureDependencies(supabaseClient: Supabase.instance.client);
   }
-  runApp(const GreenCareApp());
+  const demoRequested = bool.fromEnvironment('GREENCARE_DEMO_MODE');
+  runApp(
+    kDebugMode && demoRequested ? const DemoPreviewApp() : const GreenCareApp(),
+  );
 }

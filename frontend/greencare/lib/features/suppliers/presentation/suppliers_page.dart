@@ -17,23 +17,26 @@ class SuppliersPage extends StatelessWidget {
   const SuppliersPage({
     required this.session,
     required this.repository,
+    this.purchaseEnabled = true,
     super.key,
   });
 
   final DevSession session;
   final SupplierRepository repository;
+  final bool purchaseEnabled;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => SuppliersCubit(repository, session)..load(),
-    child: _SuppliersView(session: session),
+    child: _SuppliersView(session: session, purchaseEnabled: purchaseEnabled),
   );
 }
 
 class _SuppliersView extends StatefulWidget {
-  const _SuppliersView({required this.session});
+  const _SuppliersView({required this.session, required this.purchaseEnabled});
 
   final DevSession session;
+  final bool purchaseEnabled;
 
   @override
   State<_SuppliersView> createState() => _SuppliersViewState();
@@ -54,7 +57,8 @@ class _SuppliersViewState extends State<_SuppliersView> {
     final strings = AppLocalizations.of(context)!;
     final isWide = MediaQuery.sizeOf(context).width >= 850;
     final canManage = context.read<SuppliersCubit>().canManage;
-    final canReceive = context.read<SuppliersCubit>().canReceive;
+    final canReceive =
+        widget.purchaseEnabled && context.read<SuppliersCubit>().canReceive;
     return LayoutBuilder(
       builder: (context, constraints) {
         return Scaffold(

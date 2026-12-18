@@ -10,10 +10,11 @@
   the local link matches the requested project. Public-only local runtime
   configuration is ignored by Git. No Auth users exist; protected RPC success
   paths require scoped permission to provision a fictional test identity.
-- Runtime DI is Supabase-only; public reference browsing works. Management
-  screens remain backed by legacy contracts in injected widget tests until
-  their protected Supabase slices are completed. HTTP session issuance is
-  no longer registered or called by the application entry point.
+- Normal runtime DI is Supabase-only; public reference browsing works.
+  An explicitly enabled debug preview exposes management screens using
+  ephemeral fictional repositories, not protected Supabase slices. Purchase
+  receiving is disabled and the customer entry is reference browsing only.
+  HTTP session issuance is not registered or called by the runtime.
 - Authentication UI is intentionally deferred. Management screens need
   isolated, real Supabase Auth users and authorized memberships; do not restore
   anonymous development management access.

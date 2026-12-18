@@ -2,6 +2,13 @@
 
 ## 2026-12-19
 
+- SB01-DEMO-001: added an opt-in debug-only preview for existing fictional
+  supplier, local catalog and inventory screens, plus the real public
+  reference catalog. Demo purchases are disabled and ephemeral changes are
+  discarded on exit. Analysis and 33 local tests passed (two live tests
+  skipped), plus the flag-enabled entry test. Browser checks exercised both
+  choices and real public catalog results; a release Web build with the flag
+  enabled did not show demo. No hosted writes or Auth changes.
 - SB02-UI-002: require a specific matching location before showing stock
   under pharmacy/warehouse type selections, preventing all-location stock
   from being mislabeled. EN/AR localization, analysis and 27 local tests

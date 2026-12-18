@@ -2,6 +2,31 @@
 
 ## Current development runtime checkpoint — authoritative
 
+### SB01-DEMO-001 — 2026-12-19
+
+- Added opt-in `GREENCARE_DEMO_MODE` debug entry with management and customer
+  choices; README contains the exact command. Management opens existing
+  suppliers, local catalog and inventory against separate in-memory fictional
+  repositories. Supplier/category/product drafts are temporary and discarded
+  on exit; receiving purchases is disabled. The customer choice opens only the
+  real public reference catalog. Banner and exit are localized and exposed to
+  browser accessibility; no authentication bypass or private database access.
+- Modified `lib/main.dart`, `lib/app/greencare_app.dart`, suppliers presentation,
+  localization ARBs and added `lib/features/demo/` and focused entry/preview
+  tests. No migrations, hosted writes, Auth changes or privileged credentials.
+- Verification: formatter, localization generation, analysis, 33 local tests
+  passed with two live tests skipped; the flag-enabled entry-point test passed.
+  Browser exercised both choices, accessible exit and live attributed catalog.
+  Release Web build with flag enabled showed normal unconfigured-catalog state,
+  not preview; existing CupertinoIcons warning. No Android, Windows or iOS
+  build performed in this task.
+- Still blocked/incomplete: real authorized inventory/purchasing, Egyptian
+  medicine-provider access, and most customer and management screens. The
+  preview does not implement shopping, orders, stock writes or payments.
+  Next: implement secure, tested protected inventory transactions and further
+  actual screens; keep RLS and identity authorization intact.
+- Base commit: `697da38`; this checkpoint's commit records the task.
+
 ### SB02-UI-002 — 2026-12-19
 
 - The injected inventory UI requires an explicit matching location when the

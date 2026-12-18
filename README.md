@@ -43,6 +43,28 @@ issuance is no longer registered or called by the runtime. The public catalog
 provides reference browsing only; pharmacy changes still require real identity
 and tenant authorization. See [source notices](docs/THIRD_PARTY_NOTICES.md).
 
+## Development preview
+
+From `frontend\greencare`, run the debug-only preview with public catalog
+configuration:
+
+```powershell
+flutter run -d edge --dart-define=GREENCARE_DEMO_MODE=true --dart-define-from-file=..\..\supabase\.temp\public-runtime.json
+```
+
+The public configuration file must contain only the Supabase URL and
+publishable key. Without it, omit the final argument; management preview still
+works, but the public catalog displays its configuration message. The flag is
+ignored in profile and release builds.
+
+The management option opens the existing suppliers, local catalog and inventory
+screens with fictional in-memory data. New demo suppliers, categories and
+drafts disappear when exiting the preview; purchase receiving is unavailable.
+The customer option opens only the live public reference catalog, **not** a
+shop or checkout. Use the exit control in the banner to switch experiences.
+No real pharmacy data, inventory transactions, orders or payments are provided
+by the preview.
+
 ## Database source
 
 Ordered SQL migrations live in `supabase\migrations`. A dedicated

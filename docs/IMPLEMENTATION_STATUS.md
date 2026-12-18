@@ -1,10 +1,35 @@
 # Implementation status
 
+## Preview checkpoint — 2026-12-19
+
+**Task `SB01-DEMO-001`: COMPLETED for the existing screens only.** An explicit
+debug-only build flag opens management and customer entry choices. Management
+uses isolated, temporary fictional repositories for suppliers, local catalog,
+categories and read-only inventory. The customer choice opens the existing
+live public reference catalog, not a store. Purchase receiving is disabled;
+there are no simulated financial transactions, hosted writes or identity
+changes. Preview banners and exit controls are accessible and localized.
+
+Verified formatter, localization generation, Flutter analysis, 33 local tests
+(two opt-in live tests skipped), and a flag-enabled entry-point test. Browser
+verification exercised management, exit, customer entry and attributed live
+catalog results with public configuration. A release Web build with the flag
+enabled showed the normal configuration page rather than demo; the existing
+CupertinoIcons warning remains. No Android/iOS/Windows builds were run here.
+See README for the run command.
+
+**Remaining:** most requested management and customer screens, real protected
+repositories and transactions, verified Egyptian medicine providers and
+production authorization remain incomplete. Next: implement the next real
+protected inventory slice and its secure transactional backend, alongside
+additional previewable screens without representing fixtures as live data.
+Base commit: `697da38`; checkpoint commit will include this entry.
+
 ## Prioritized remaining work — 2026-12-19
 
-The runtime currently exposes only public reference catalog browsing. The
-inventory, supplier/purchase and local-catalog screens exist in an injected
-test harness, but are not connected to an authorized runtime workspace.
+The normal runtime exposes only public reference catalog browsing. An opt-in
+debug preview now exposes fictional inventory, supplier and local-catalog
+screens; none is connected to an authorized runtime workspace.
 Checklist items are incomplete unless a full database/API, UI, integration
 and test path is verified; historical backend or fake-widget tests do not
 establish runtime parity.
