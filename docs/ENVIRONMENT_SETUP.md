@@ -64,11 +64,12 @@ rows. Inventory tests intentionally retain fictional ledger rows because the
 movement table is append-only; discard the entire disposable test database
 after the suite. Never point tests at the local development database or an
 existing user database. Revisions
-`20261218_01` through `20261218_03` create identity, tenancy, catalog and
+`20261218_01` through `20261218_04` create identity, tenancy, catalog and
 inventory foundations. Category, custom-product, listing-state, barcode, and local
 verified-reference catalog endpoints are implemented, as are transactional
-inventory receiving and expiry-safe availability. Adjustments, reservations,
-transfers, alert generation, and shelf workflows are not. Never run downgrades or
+inventory receiving, expiry-safe availability, storage positions, location
+thresholds, and manual alert reconciliation. Adjustments, reservations,
+transfers, and scheduled alert delivery are not. Never run downgrades or
 destructive migration tests on a real or production database. Seed, backup and
 restoration workflows are not implemented yet. The local initialization user
 is a PostgreSQL superuser; do not reuse this Compose configuration for

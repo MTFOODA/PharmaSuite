@@ -17,8 +17,9 @@ user is an initialization superuser. Do not use this identity in production.
 The health endpoints are public. The identity endpoint verifies asymmetric
 Supabase tokens but does not check online session revocation. Read-only
 pharmacy endpoints query active membership for the verified subject and do not
-reveal inaccessible pharmacies. A role-allowlist dependency is tested but
-does not yet protect any operational endpoint. This is not a security audit.
+reveal inaccessible pharmacies. Catalog, inventory, shelf, threshold, and alert
+endpoints enforce role allowlists in their request transactions. This is not a
+security audit.
 Profile provisioning derives its ID only from the verified token, rejects
 unexpected fields and creates no membership; it commits before reporting
 success. It is not a substitute for Supabase registration or session
@@ -38,8 +39,11 @@ search returns only locally stored verified rows; no external provider is
 integrated. Inventory receipts authorize owners, pharmacists, or warehouse
 employees inside the transaction, lock idempotency keys, store exact receipt
 cost, and atomically create balances and append-only movements. Availability
-excludes expired batches, reservations, and inactive locations. No real
-product, batch, or customer data has been loaded.
+excludes expired batches, reservations, and inactive locations. Position,
+threshold, and alert routes enforce tenant membership; reconciliation is
+transaction-locked and derives conditions from database balances. Alert
+delivery is manual, and no notification credentials or scheduler are
+configured. No real product, batch, or customer data has been loaded.
 
 Use atomic, audited and idempotent stock/financial operations; exact monetary
 values; provider-verified webhook signatures; and explicit error responses.

@@ -4,14 +4,11 @@
 
 - Current phase: PH04, catalog and inventory.
 - Last completed task: PH04-T002 inventory receiving and availability API.
-- Current active task: PH04-T003 smart shelves and stock alerts.
-- Progress: reviewed the alert/shelf requirements and existing schema. The
-  specification requires per-product/per-location thresholds but the current
-  schema only has a product-level minimum. Add a scoped override and build
-  position/alert APIs; no PH04-T003 code has been changed yet.
+- Current active task: PH04-T004 stock transfers; PH04-T003 has been
+  implemented, verified, documented, and is ready to checkpoint.
 - Current branch: `main`. Catalog (`216e6f5`), catalog docs (`dfa2f78`),
   inventory (`3fe479c`), and inventory docs (`844ad0f`) are pushed.
-- Alembic head: `20261218_03`. Migration upgrade/downgrade/re-upgrade and the
+- Alembic head: `20261218_04`; migration upgrade/downgrade/re-upgrade and the
   generated SQL artifact were verified on disposable PostgreSQL 17.
 
 ## Completed catalog API
@@ -63,16 +60,19 @@ after the full-suite run; discard each database after the run.
 
 ## Active task next action
 
-Implement PH04-T003: add a migration for per-product/per-location minimum
-threshold overrides (fall back to the product-level minimum), tenant-scoped
-storage-position CRUD, and a reconciliation service/API for low/out-of-stock
-and batch-level near-expiry/expired alerts. Deduplicate active conditions and
-resolve stale ones transactionally. Verify on disposable PostgreSQL with
-multiple batches/locations, reserved and expired stock, repeated reconciliation,
-threshold changes, and tenant/role denial. Do not claim scheduled delivery is
-live until a scheduler is configured.
+Commit and push the verified PH04-T003 changes. The implementation is migration
+`20261218_04`, position create/list, per-product/location threshold override
+with product-level fallback, and pharmacy-locked reconciliation/listing for
+low, out-of-stock, near-expiry, and expired conditions. On a newly migrated
+disposable PostgreSQL 17 database, the full suite passed 98 tests with one
+intentional SQLite-only skip. `compileall`, migration upgrade/downgrade/
+re-upgrade, and generated SQL artifact checks passed. Scheduled delivery,
+notifications, and Flutter shelves/alerts remain unimplemented.
 
-Then continue PH04 smart shelves, alert generation, and transfers. Suppliers,
+Then implement PH04-T004 stock transfers using the existing transfer schema:
+lock/authorize and post source/destination batch balances atomically,
+idempotently, with append-only movement audit. Do not treat header/item rows as
+a completed workflow. Suppliers,
 purchases, POS, customer commerce, orders/delivery, reports, payments and
 remaining modules are not implemented. Do not enable unverified medicine
 ordering or payments.

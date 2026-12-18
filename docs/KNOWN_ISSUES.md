@@ -3,12 +3,13 @@
 - The Flutter project displays a setup status only. The backend exposes health,
   verified identity, self-profile provisioning, active pharmacy memberships,
   and owner/pharmacist-protected category, custom-product, listing, barcode,
-  verified local-reference catalog APIs, transactional batch receiving, and
-  read-only FEFO availability. Sign-in, profile editing, membership
-  administration, inventory adjustments/reservations/transfers/alerts, and
-  remaining business modules do not exist. Inventory receipt and catalog
-  authorization are tested; remaining stock and financial mutations require
-  implementation and tests.
+  verified local-reference catalog APIs, transactional batch receiving,
+  read-only FEFO availability, storage-position listing/creation, per-location
+  stock thresholds, and manual low/out/expiry alert reconciliation. Flutter
+  sign-in, profile editing, membership administration, inventory
+  adjustments/reservations/transfers, scheduled alert delivery, and remaining
+  business modules do not exist. Those remaining stock and financial mutations
+  require implementation and tests.
 - JWT verification has been tested with generated keys, not a real user token.
   HS256 and online session-revocation checks are not implemented; confirm the
   active Supabase signing method and required revocation policy before release.

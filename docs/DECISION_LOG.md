@@ -27,3 +27,11 @@ unit cost and its own idempotency/audit record; do not merge costs with a
 weighted average. Migration `20261218_03` removes the lot uniqueness constraint.
 Downgrading to `20261218_02` can restore that constraint only when repeated
 product/lot/expiry combinations are absent; never merge or discard their costs.
+
+## 2026-12-18: Per-location stock thresholds
+
+Stock-alert reconciliation uses an optional pharmacy/product/location threshold
+and falls back to the product-level minimum when no override exists. It derives
+alerts from available database balances, including expiry at the batch/location
+level; staff can trigger reconciliation manually, but no scheduler or
+notification delivery is configured.

@@ -49,8 +49,9 @@ Each membership contains `pharmacy_id`, `name_en`, nullable `name_ar`, and the
 caller's `role`. A reusable backend dependency can restrict endpoints to
 explicitly permitted staff roles, returning `403` for an active member with an
 insufficient role. Membership administration and business operations beyond
-the catalog remain unimplemented. Mutations must keep authorization and
-changes in a transaction with appropriate locking and audit controls.
+the catalog, inventory, and alert APIs documented below remain unimplemented.
+Mutations keep authorization and changes in a transaction with appropriate
+locking and audit controls.
 
 ## Pharmacy catalog
 
@@ -82,9 +83,8 @@ verification process; the current API intentionally has no endpoint that
 grants that state.
 
 The catalog API does not include external provider integration, image uploads,
-customer storefront access, or Flutter screens. The inventory API below is a
-separate backend feature; adjustments, transfers, alerts, and shelf workflows
-remain unimplemented.
+customer storefront access, or Flutter screens. Inventory and alert APIs below
+are separate backend features.
 
 ## Pharmacy inventory
 
@@ -117,10 +117,36 @@ unit.
 Availability is calculated as `quantity_on_hand - quantity_reserved`, excludes
 expired and zero-available balances, and orders finite expiries earliest first.
 It is a read operation only; sale reservations, stock decrements, adjustments,
-transfers, alert generation, and shelf management are not implemented.
+and transfers are not implemented.
+
+## Smart shelves and stock alerts
+
+These staff routes require an active `owner`, `pharmacist`, or
+`warehouse_employee` membership in the path pharmacy.
+
+| Method and path | Behavior |
+| --- | --- |
+| `POST /v1/pharmacies/{pharmacy_id}/storage-positions` | Create a named position in an active tenant location; duplicate location codes return `409`. |
+| `GET /v1/pharmacies/{pharmacy_id}/locations/{location_id}/positions` | List active positions for that authorized location. |
+| `PUT /v1/pharmacies/{pharmacy_id}/products/{product_id}/locations/{location_id}/minimum-stock` | Set a nonnegative product/location threshold. Without an override, the product's `minimum_stock` is used. |
+| `POST /v1/pharmacies/{pharmacy_id}/alerts/reconcile?expiry_days=30` | Reconcile `low_stock`, `out_of_stock`, `near_expiry`, and `expired` alerts from sellable balances; `expiry_days` accepts 30, 60, or 90. |
+| `GET /v1/pharmacies/{pharmacy_id}/alerts` | List active alerts. `alert_type` filters a category; `active_only=false` includes resolved history. |
+
+Low stock uses on-hand minus reserved and excludes expired batches. A positive
+quantity at or below the per-location threshold is low stock; zero available
+quantity is out of stock. Expiry conditions are batch- and location-specific,
+so one expired batch does not mark other valid batches expired. Reconciliation
+locks the pharmacy's alert scan, inserts only missing active conditions, and
+resolves conditions that no longer exist. Repeated and concurrent runs are
+safe.
+
+`alerts/reconcile` is currently a staff-triggered backend operation. No periodic
+scheduler, push notification delivery, shelf drag-and-drop UI, position
+reassignment, stock movement to another position, or alert restocking action
+has been configured.
 
 Planned resources include remaining inventory adjustments/reservations/transfers,
-shelves, suppliers/purchases, POS/sales/returns, carts/orders/delivery,
+smart-shelf management and Flutter screens, suppliers/purchases, POS/sales/returns, carts/orders/delivery,
 prescriptions, payments/webhooks, reports, staff, settings and notifications.
 Sensitive endpoints must verify
 Supabase access-token signature, issuer, audience, expiration and subject,

@@ -180,7 +180,7 @@ def inventory_fixture():
             revision = connection.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-            assert revision == "20261218_03"
+            assert revision == "20261218_04"
             yield connection, _seed(connection)
         finally:
             transaction.rollback()

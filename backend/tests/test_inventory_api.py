@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from threading import Barrier
+from threading import Barrier
 from uuid import uuid4
 
 import pytest
@@ -28,6 +29,7 @@ from sqlalchemy import (
     insert,
     select,
     text,
+    update,
 )
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
@@ -119,6 +121,27 @@ balances = Table(
     Column("quantity_reserved", Integer(), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
 )
+thresholds = Table(
+    "product_location_thresholds",
+    metadata,
+    Column("pharmacy_id", Uuid(), nullable=False),
+    Column("pharmacy_product_id", Uuid(), nullable=False),
+    Column("location_id", Uuid(), nullable=False),
+    Column("minimum_stock", Integer(), nullable=False),
+)
+stock_alerts = Table(
+    "stock_alerts",
+    metadata,
+    Column("id", Uuid(), primary_key=True),
+    Column("pharmacy_id", Uuid(), nullable=False),
+    Column("location_id", Uuid()),
+    Column("pharmacy_product_id", Uuid(), nullable=False),
+    Column("alert_type", String(20), nullable=False),
+    Column("condition_key", String(240), nullable=False),
+    Column("message", String(500)),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("resolved_at", DateTime(timezone=True)),
+)
 movements = Table(
     "stock_movements",
     metadata,
@@ -164,7 +187,7 @@ def inventory_api_state(monkeypatch):
         revision = connection.execute(
             text("SELECT version_num FROM alembic_version")
         ).scalar_one()
-        assert revision == head == "20261218_03"
+        assert revision == head == "20261218_04"
         connection.execute(
             insert(profiles),
             [{"id": user} for user in (owner, warehouse_user, cashier, other_owner)],
@@ -490,3 +513,141 @@ def test_availability_is_fefo_expiry_safe_reserved_adjusted_and_tenant_scoped(
     assert client.get(
         url, params={"location_id": str(data["other_location"])}
     ).json()["batches"] == []
+
+
+def test_shelves_thresholds_and_alert_reconciliation_are_tenant_scoped(
+    inventory_api_state,
+):
+    """ينشئ المواقع والحدود وينشئ التنبيه مرة واحدة ثم يحل الشرط الزائل."""
+    client, engine, subject, data = inventory_api_state
+    pharmacy_id = data["pharmacy"]
+    position_url = f"/v1/pharmacies/{pharmacy_id}/storage-positions"
+    created_position = client.post(
+        position_url,
+        json={
+            "location_id": str(data["location"]),
+            "code": "B-2",
+            "description": "Fictional test shelf",
+        },
+    )
+    assert created_position.status_code == 201
+    positions_url = (
+        f"/v1/pharmacies/{pharmacy_id}/locations/{data['location']}/positions"
+    )
+    assert {
+        row["code"] for row in client.get(positions_url).json()
+    } == {"A-1", "B-2"}
+    assert client.post(
+        position_url,
+        json={"location_id": str(data["location"]), "code": "B-2"},
+    ).status_code == 409
+    assert client.post(
+        position_url,
+        json={"location_id": str(data["other_location"]), "code": "OTHER"},
+    ).status_code == 404
+
+    threshold_url = (
+        f"/v1/pharmacies/{pharmacy_id}/products/{data['product']}/locations/"
+        f"{data['location']}/minimum-stock"
+    )
+    assert client.put(threshold_url, json={"minimum_stock": 2}).json()[
+        "minimum_stock"
+    ] == 2
+    subject["id"] = data["cashier"]
+    assert client.put(threshold_url, json={"minimum_stock": 2}).status_code == 403
+    subject["id"] = data["owner"]
+    assert client.put(
+        f"/v1/pharmacies/{pharmacy_id}/products/{data['other_product']}/locations/"
+        f"{data['location']}/minimum-stock",
+        json={"minimum_stock": 2},
+    ).status_code == 404
+
+    near_batch, expired_batch = uuid4(), uuid4()
+    with engine.begin() as connection:
+        for batch_id, lot, expiry, quantity, reserved in (
+            (
+                near_batch,
+                "NEAR-ALERT",
+                data["today"] + timedelta(days=14),
+                3,
+                2,
+            ),
+            (
+                expired_batch,
+                "EXPIRED-ALERT",
+                data["today"] - timedelta(days=2),
+                4,
+                0,
+            ),
+        ):
+            connection.execute(
+                insert(batches).values(
+                    id=batch_id,
+                    pharmacy_id=pharmacy_id,
+                    pharmacy_product_id=data["product"],
+                    lot_number=lot,
+                    expires_on=expiry,
+                    received_quantity=quantity,
+                    unit_cost=Decimal("1.11"),
+                    created_at=data["created_at"],
+                )
+            )
+            connection.execute(
+                insert(balances).values(
+                    id=uuid4(),
+                    pharmacy_id=pharmacy_id,
+                    batch_id=batch_id,
+                    location_id=data["location"],
+                    storage_position_id=None,
+                    quantity_on_hand=quantity,
+                    quantity_reserved=reserved,
+                    updated_at=data["created_at"],
+                )
+            )
+
+    reconcile_url = f"/v1/pharmacies/{pharmacy_id}/alerts/reconcile"
+    barrier = Barrier(2)
+
+    def reconcile():
+        barrier.wait(timeout=10)
+        return client.post(reconcile_url)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(lambda _: reconcile(), range(2)))
+    assert [response.status_code for response in responses] == [200, 200]
+    assert sorted(response.json()["created"] for response in responses) == [0, 3]
+    assert all(response.json()["active"] == 3 for response in responses)
+    repeated = client.post(reconcile_url)
+    assert repeated.json() == {"created": 0, "resolved": 0, "active": 3}
+    current = client.get(f"/v1/pharmacies/{pharmacy_id}/alerts")
+    assert current.status_code == 200
+    assert {row["alert_type"] for row in current.json()} == {
+        "low_stock",
+        "near_expiry",
+        "expired",
+    }
+
+    with engine.begin() as connection:
+        connection.execute(
+            update(balances)
+            .where(balances.c.batch_id == near_batch)
+            .values(quantity_on_hand=5, quantity_reserved=0)
+        )
+        connection.execute(
+            update(batches)
+            .where(batches.c.id == near_batch)
+            .values(expires_on=data["today"] + timedelta(days=120))
+        )
+        connection.execute(
+            update(balances)
+            .where(balances.c.batch_id == expired_batch)
+            .values(quantity_on_hand=0)
+        )
+    resolved = client.post(reconcile_url)
+    assert resolved.json() == {"created": 0, "resolved": 3, "active": 0}
+    assert client.get(f"/v1/pharmacies/{pharmacy_id}/alerts").json() == []
+    assert len(
+        client.get(
+            f"/v1/pharmacies/{pharmacy_id}/alerts", params={"active_only": "false"}
+        ).json()
+    ) == 3

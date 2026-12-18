@@ -52,3 +52,10 @@
   Migration upgrade/downgrade/re-upgrade passed; the full backend suite passed
   97 tests with one intentional SQLite-only concurrency skip. Checkpoint
   `3fe479c55fda195d2e1879e4511defbdce47f933`.
+- Added `20261218_04`, tenant-scoped shelf-position create/list and per-location
+  stock thresholds, plus transactional reconciliation/listing for low, out,
+  near-expiry and expired alerts. A fresh PostgreSQL 17 suite passed 98 tests
+  with one intentional SQLite-only concurrency skip; migration
+  upgrade/downgrade/re-upgrade, generated SQL, and Python compilation passed.
+  Alert reconciliation is currently manual; scheduler, notification delivery
+  and Flutter shelf/alert screens remain unimplemented.

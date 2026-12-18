@@ -32,10 +32,12 @@ read-only access to the authenticated user's active pharmacy memberships,
 plus tenant- and role-protected pharmacy catalog endpoints for categories,
 custom products, listing state, barcode lookup, and verified local reference
 search, transactional inventory receiving, and expiry-safe FEFO availability.
-Alembic revisions `20261218_01` through `20261218_03` provide identity,
-catalog, and inventory schema. Flutter catalog/inventory UI, stock adjustments,
-transfers, alerts, sign-in, profile editing, and other pharmacy/customer
-features are not yet available.
+Tenant-scoped storage positions, per-location stock thresholds, and
+reconcilable stock alerts are also available through FastAPI. Alembic revisions
+`20261218_01` through `20261218_04` provide identity, catalog, and inventory
+schema. Flutter catalog/inventory UI, stock adjustments, reservations,
+transfers, scheduled alert delivery, sign-in, profile editing, and other
+pharmacy/customer features are not yet available.
 
 ## Local API and database
 

@@ -333,4 +333,26 @@ ALTER TABLE inventory_batches DROP CONSTRAINT uq_inventory_batch_lot;
 
 UPDATE alembic_version SET version_num='20261218_03' WHERE alembic_version.version_num = '20261218_02';
 
+-- Running upgrade 20261218_03 -> 20261218_04
+
+CREATE TABLE product_location_thresholds (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    pharmacy_id UUID NOT NULL,
+    pharmacy_product_id UUID NOT NULL,
+    location_id UUID NOT NULL,
+    minimum_stock INTEGER NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_product_location_threshold UNIQUE (pharmacy_id, pharmacy_product_id, location_id),
+    CONSTRAINT fk_product_location_threshold_product FOREIGN KEY(pharmacy_product_id, pharmacy_id) REFERENCES pharmacy_products (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_product_location_threshold_location FOREIGN KEY(location_id, pharmacy_id) REFERENCES stock_locations (id, pharmacy_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_product_location_threshold_nonnegative CHECK (minimum_stock >= 0)
+);
+
+COMMENT ON TABLE product_location_thresholds IS 'Optional location override; otherwise pharmacy_products.minimum_stock applies.';
+
+CREATE INDEX ix_product_location_threshold_location ON product_location_thresholds (pharmacy_id, location_id);
+
+UPDATE alembic_version SET version_num='20261218_04' WHERE alembic_version.version_num = '20261218_03';
+
 COMMIT;

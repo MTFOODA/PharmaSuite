@@ -76,6 +76,17 @@ database because the stock ledger is append-only; discard the dedicated test
 database after the run. Downgrade to `20261218_02` is safe only when no repeated
 product/lot/expiry receipts exist.
 
+The smart-shelf/alert checkpoint added migration `20261218_04` and was verified
+on a newly created disposable PostgreSQL 17 database. Alembic upgraded through
+head; the complete suite passed **98 tests with 1 intentional
+SQLite-only concurrency skip**. Focused integration coverage includes
+concurrent/repeated alert reconciliation, tenant and role denial, location
+threshold override/fallback, reserved and expired balances, and stale-alert
+resolution. `compileall` and the generated migration SQL artifact comparison
+passed. Migration downgrade/re-upgrade had also passed before the full suite.
+The disposable database contains only fictional test records and must be
+discarded after use.
+
 `.github/workflows/backend.yml` configures the same migrated PostgreSQL-backed
 suite on GitHub Actions with fictional service credentials and read-only
 repository permissions. Its YAML structure was parsed and checked locally.
