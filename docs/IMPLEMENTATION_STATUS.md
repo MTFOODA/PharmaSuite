@@ -2,7 +2,8 @@
 
 ## Smart Shelves and shared motion — 2026-12-19
 
-Continued from pushed `cb56571`. Added explicit preview pharmacy/warehouse →
+Code checkpoint `eda84d0` is pushed to `development/supabase-runtime`, preserving
+`cb56571` and earlier commits. Added explicit preview pharmacy/warehouse →
 cabinet → shelf → drawer hierarchy, localized names, classification search,
 product-location reveal, breadcrumbs, expandable drawers/cabinets, highlighted
 product selection and add/rename/classify dialogs. Codes/IDs/parents cannot
@@ -32,9 +33,13 @@ No system settings changed. iOS cannot be built on this Windows host. Tests expo
 and fixed collapsed-sidebar avatar constraints and a zero-duration AnimatedSize
 layout mutation; reduced-motion expansion now omits the animated render object.
 Prior `cb56571` CI failed only formatting in two comment-added files; those were
-formatted and will be verified by the next remote run. PR creation was attempted
+formatted. Remote [CI run 50522323994](https://github.com/MTFOODA/Pharmacy-Suite/actions/runs/50522323994)
+for `eda84d0` **passed**, including exact format, analysis, tests, release Web build
+and SQL artifact verification. PR creation was attempted
 but GitHub integration returned 403 (`Resource not accessible by integration`);
-no PR was created and no repository protection was bypassed.
+no PR was created and no repository protection was bypassed. A reviewable draft
+is saved in `PULL_REQUEST_DRAFT.md`; the documentation-only follow-up does not
+change the verified Dart/SQL code.
 
 ## Pricing workbench milestone — 2026-12-19
 

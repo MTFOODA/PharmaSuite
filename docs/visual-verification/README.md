@@ -39,6 +39,9 @@ No Figma images are present, so none of these links is a paired comparison.
 Debug Web and Android builds pass. Windows compilation was attempted but Flutter
 requires plugin symlink/Developer Mode support; settings were not changed. iOS
 requires a macOS build host. Builds provide no visual or hardware-motion acceptance.
+Remote [CI run 50522323994](https://github.com/MTFOODA/Pharmacy-Suite/actions/runs/50522323994)
+for code checkpoint `eda84d0` passed, including release Web. Visual acceptance
+remains pending despite this successful run.
 
 ## Per-screen acceptance checklist
 

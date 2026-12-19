@@ -5,7 +5,9 @@
 Prior pricing milestone is pushed as `cb56571`; final pricing Web/Android builds
 passed. Its remote run `50487739520` failed the format step in
 `preview_pricing_repository.dart` and `pricing_workspace_cubit.dart` after
-documentation comments were added. Both are formatted in the current batch.
+documentation comments were added. Both are fixed in code checkpoint `eda84d0`,
+pushed on the same branch. Remote run `50522323994` is verified **success**:
+format, analyze, tests, release Web and SQL artifact checks all passed.
 
 - New `features/shelves` domain/Cubit/presentation consumes the existing
   inventory interface and an injected StorageLayoutRepository. Only an explicit
@@ -36,7 +38,9 @@ documentation comments were added. Both are formatted in the current batch.
   command passed all 62 tracked Dart files with zero changes. Seven migrations and
   RLS remain unchanged. Authentication is still deferred.
 - GitHub PR creation through the connector returned 403 (integration permission);
-  no PR exists from that attempt. `gh` CLI was not available. Continue branch
+  no PR exists from that attempt. `gh` CLI was not available. The ready-to-review
+  description and branch comparison link are in `docs/PULL_REQUEST_DRAFT.md`.
+  This final handover update changes documentation only. Continue branch
   pushes normally; do not alter app permissions, main or protections to bypass it.
 - Next: restore direct visual tools and compare the exact current Figma states,
   then finish remaining screens/secondary interactions using observed evidence.
