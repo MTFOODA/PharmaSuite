@@ -31,6 +31,7 @@ class PricingWorkspaceCubit extends Cubit<PricingWorkspaceState> {
   int _generation = 0;
   String? _pendingPayload, _pendingKey;
   Future<void> Function(String)? _retryAction;
+
   /// يعيد نفس التعديل ومفتاحه بعد فشل الشبكة، أو يعيد القراءة عند فشل التحميل.
   Future<bool> retry() async {
     final payload = _pendingPayload;

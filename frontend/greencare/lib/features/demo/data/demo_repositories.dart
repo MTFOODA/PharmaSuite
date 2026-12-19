@@ -7,6 +7,7 @@ import '../../inventory/domain/inventory.dart';
 import '../../suppliers/data/supplier_repository.dart';
 import '../../suppliers/domain/supplier.dart';
 import 'preview_pricing_repository.dart';
+import 'preview_storage_repository.dart';
 
 /// بيانات عرض مؤقتة بالكامل ولا تتصل بسجلات الصيدليات أو مخازنها.
 class DemoRepositories {
@@ -25,6 +26,7 @@ class DemoRepositories {
   final CatalogRepository catalog = _DemoCatalogRepository();
   final InventoryRepository inventory = _DemoInventoryRepository();
   final PreviewPricingRepository pricing = PreviewPricingRepository();
+  final PreviewStorageRepository storage = PreviewStorageRepository();
   late final SupplierRepository suppliers;
 }
 

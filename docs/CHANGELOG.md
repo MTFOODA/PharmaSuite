@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-19 — Smart Shelves and shared accessible motion
+
+- Added a separate preview storage hierarchy, searchable named/classified
+  cabinets/shelves/drawers, product-location reveal/highlight, breadcrumbs,
+  expandable drawers and local create/rename dialogs. Preserved inventory
+  linkage and rejected duplicate codes/invalid parents. No live stock writes.
+- Added shared motion tokens, RTL-aware route transitions, shared dialog styles,
+  customer tab/theme transitions and persistent collapsible management navigation.
+  Reduced-motion expansion bypasses animated layout; no repeating effects.
+- Clean analysis and 70 local tests passed (three live skips); focused tests
+  cover 12 viewport/language/theme cases and intermediate navigation frames.
+  Saved clearly labelled widget renders and a 17-screen pending comparison
+  checklist. Actual Figma/browser/native tools were unavailable; visual fidelity,
+  exact animation fidelity and hardware smoothness remain pending.
+- Final 16 focused tests and exact CI format check pass after the last selection/
+  font refinement. Debug Web and Android builds pass; Windows check recorded in
+  the implementation status. iOS needs macOS tooling.
+- Corrected two formatting-only failures identified in remote `cb56571` CI.
+  PR creation returned GitHub integration 403; no PR/protection bypass occurred.
+
 ## 2026-12-19 — pricing workbench and catalog review states
 
 - Added bilingual responsive pricing evidence, package/source attribution,

@@ -5,6 +5,7 @@ import '../features/dev_sessions/domain/dev_session.dart';
 import '../l10n/app_localizations.dart';
 import 'greencare_theme.dart';
 import 'preview_controls.dart';
+import 'greencare_motion.dart';
 
 enum ManagementSection {
   dashboard,
@@ -18,6 +19,18 @@ enum ManagementSection {
   reports,
   staff,
   settings,
+}
+
+/// تفضيل عرض محلي يستمر بين المسارات ويُزال عند إغلاق تجربة التطبيق.
+class ManagementNavigationScope extends InheritedNotifier<ValueNotifier<bool>> {
+  const ManagementNavigationScope({
+    required ValueNotifier<bool> collapsed,
+    required super.child,
+    super.key,
+  }) : super(notifier: collapsed);
+  static ValueNotifier<bool>? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<ManagementNavigationScope>()
+      ?.notifier;
 }
 
 /// يوفر تنقلاً متجاوباً بين الوحدات المتاحة دون عرض مسارات غير منفذة.
@@ -38,6 +51,8 @@ class ManagementNavigation extends StatelessWidget {
     final strings = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     final preview = PreviewControls.maybeOf(context);
+    final navigation = ManagementNavigationScope.maybeOf(context);
+    final collapsed = navigation?.value ?? false;
     final items = <_ManagementItem>[
       if (preview != null)
         _ManagementItem(
@@ -122,105 +137,176 @@ class ManagementNavigation extends StatelessWidget {
         context.go(item.path, extra: session);
 
     if (desktop) {
-      return Container(
-        width: GreenCareTokens.sidebarWidth,
+      return AnimatedContainer(
+        duration: GreenCareMotion.duration(context),
+        curve: GreenCareMotion.curve,
+        width: collapsed ? 76 : GreenCareTokens.sidebarWidth,
         decoration: BoxDecoration(
           color: colors.surface,
           border: BorderDirectional(
             end: BorderSide(color: colors.outlineVariant),
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
+        child: ClipRect(
+          child: OverflowBox(
+            minWidth: collapsed ? 76 : GreenCareTokens.sidebarWidth,
+            maxWidth: collapsed ? 76 : GreenCareTokens.sidebarWidth,
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(
+              width: collapsed ? 76 : GreenCareTokens.sidebarWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: colors.primary,
-                      borderRadius: BorderRadius.circular(12),
+                  if (navigation != null)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: IconButton(
+                        tooltip: collapsed
+                            ? strings.expandSidebar
+                            : strings.collapseSidebar,
+                        onPressed: () => navigation.value = !collapsed,
+                        icon: Icon(collapsed ? Icons.menu_open : Icons.menu),
+                      ),
                     ),
-                    child: Icon(Icons.add, color: colors.onPrimary, size: 28),
-                  ),
-                  const SizedBox(width: 10),
+                  if (!collapsed)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: colors.primary,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.add,
+                              color: colors.onPrimary,
+                              size: 28,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'GreenCare',
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w800),
+                                ),
+                                Text(
+                                  strings.demoManagement,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       children: [
-                        Text(
-                          'GreenCare',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        Text(
-                          strings.demoManagement,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
+                        if (!collapsed)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                            child: Text(
+                              strings.workspace.toUpperCase(),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(letterSpacing: 1.1),
+                            ),
+                          ),
+                        for (final item in items)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: AnimatedContainer(
+                              duration: GreenCareMotion.duration(
+                                context,
+                                GreenCareMotion.quick,
+                              ),
+                              curve: GreenCareMotion.curve,
+                              decoration: BoxDecoration(
+                                color: item.section == section
+                                    ? colors.primaryContainer
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Material(
+                                color: Colors.transparent,
+                                child: ListTile(
+                                  dense: true,
+                                  minLeadingWidth: 20,
+                                  horizontalTitleGap: 12,
+                                  leading: Tooltip(
+                                    message: item.label,
+                                    child: Icon(item.icon, size: 20),
+                                  ),
+                                  title: collapsed
+                                      ? null
+                                      : Text(
+                                          item.label,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                  selected: item.section == section,
+                                  onTap: () => navigate(item),
+                                  contentPadding: collapsed
+                                      ? const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                        )
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                    child: Text(
-                      strings.workspace.toUpperCase(),
-                      style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(letterSpacing: 1.1),
-                    ),
-                  ),
-                  for (final item in items)
+                  if (preview != null && !collapsed)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Material(
-                        color: item.section == section
-                            ? colors.primaryContainer
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
-                        child: ListTile(
-                          dense: true,
-                          minLeadingWidth: 20,
-                          horizontalTitleGap: 12,
-                          leading: Icon(item.icon, size: 20),
-                          title: Text(
-                            item.label,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          selected: item.section == section,
-                          onTap: () => navigate(item),
-                        ),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: OutlinedButton.icon(
+                        onPressed: preview.onSwitchExperience,
+                        icon: const Icon(Icons.swap_horiz),
+                        label: Text(strings.switchExperience),
                       ),
                     ),
+                  const Divider(),
+                  if (collapsed)
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Tooltip(
+                        message: strings.developmentSession,
+                        child: CircleAvatar(
+                          backgroundColor: colors.primaryContainer,
+                          child: Icon(
+                            Icons.person_outline,
+                            color: colors.primary,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: colors.primaryContainer,
+                        child: Icon(
+                          Icons.person_outline,
+                          color: colors.primary,
+                        ),
+                      ),
+                      title: collapsed
+                          ? null
+                          : Text(strings.developmentSession),
+                    ),
                 ],
               ),
             ),
-            if (preview != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: OutlinedButton.icon(
-                  onPressed: preview.onSwitchExperience,
-                  icon: const Icon(Icons.swap_horiz),
-                  label: Text(strings.switchExperience),
-                ),
-              ),
-            const Divider(),
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: colors.primaryContainer,
-                child: Icon(Icons.person_outline, color: colors.primary),
-              ),
-              title: Text(strings.developmentSession),
-            ),
-          ],
+          ),
         ),
       );
     }

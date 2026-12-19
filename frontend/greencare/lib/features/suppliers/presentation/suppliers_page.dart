@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/greencare_motion.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/management_navigation.dart';
@@ -309,7 +312,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
 
   Future<void> _createSupplier(BuildContext context) async {
     final strings = AppLocalizations.of(context)!;
-    final payload = await showDialog<Map<String, Object?>>(
+    final payload = await showGreenCareDialog<Map<String, Object?>>(
       context: context,
       builder: (_) => const _SupplierFormDialog(),
     );
@@ -334,7 +337,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
     SuppliersState state,
   ) async {
     final strings = AppLocalizations.of(context)!;
-    final payload = await showDialog<Map<String, Object?>>(
+    final payload = await showGreenCareDialog<Map<String, Object?>>(
       context: context,
       builder: (_) => _PurchaseFormDialog(
         suppliers: state.suppliers.where((supplier) => supplier.isActive),

@@ -1,0 +1,85 @@
+# Visual and motion verification
+
+Latest requested reference: https://dairy-cover-39318921.figma.site/.
+The latest interactive appearance is the acceptance source; the older measured
+audit is fallback evidence only. No screen is visually accepted in this batch.
+
+## 2026-12-19 consolidated attempt
+
+- Browser tool: `The browser access host is unavailable`.
+- Windows Computer Use skill initialized; `sky.list_apps()` returned
+  `Computer Use native pipe is unavailable ... os error 2`.
+- Direct web retrieval of the reference also failed. No access barrier was bypassed.
+- Identical-viewport Figma/Flutter screenshots and animation recordings could
+  therefore not be captured. **Direct visual and animation verification: Pending.**
+- `2026-12-19/widget-renders/` contains optional Flutter widget-test renders,
+  generated from the actual presentation widgets with bundled fonts. They are
+  not live browser/native screenshots, Figma screenshots, golden baselines or
+  evidence of matching the reference. The selected drawer is visible after
+  scrolling. They are retained for layout review only.
+
+Required viewport matrix: desktop **1440 × 900**, tablet **768 × 1024**, mobile
+**390 × 844**; each English LTR / Arabic RTL and light / dark. Smart Shelves has
+automated overflow/interaction coverage across these 12 combinations. Direct
+comparison of each combination remains pending for every screen.
+
+### Flutter widget renders (layout evidence only)
+
+| Viewport | English light | English dark | Arabic light | Arabic dark |
+| --- | --- | --- | --- | --- |
+| 1440 × 900 | [Render](2026-12-19/widget-renders/shelves-1440-en-light.png) | [Render](2026-12-19/widget-renders/shelves-1440-en-dark.png) | [Render](2026-12-19/widget-renders/shelves-1440-ar-light.png) | [Render](2026-12-19/widget-renders/shelves-1440-ar-dark.png) |
+| 768 × 1024 | [Render](2026-12-19/widget-renders/shelves-768-en-light.png) | [Render](2026-12-19/widget-renders/shelves-768-en-dark.png) | [Render](2026-12-19/widget-renders/shelves-768-ar-light.png) | [Render](2026-12-19/widget-renders/shelves-768-ar-dark.png) |
+| 390 × 844 | [Render](2026-12-19/widget-renders/shelves-390-en-light.png) | [Render](2026-12-19/widget-renders/shelves-390-en-dark.png) | [Render](2026-12-19/widget-renders/shelves-390-ar-light.png) | [Render](2026-12-19/widget-renders/shelves-390-ar-dark.png) |
+
+The 16 focused tests pass, including the 12 matrix cases, inventory-linkage and
+hierarchy validation, search reveal/rename and intermediate sidebar frames.
+Bundled text fonts and MaterialIcons are explicitly loaded for these renders.
+The full suite passes 70 local tests with three opt-in live checks skipped.
+No Figma images are present, so none of these links is a paired comparison.
+Debug Web and Android builds pass. Windows compilation was attempted but Flutter
+requires plugin symlink/Developer Mode support; settings were not changed. iOS
+requires a macOS build host. Builds provide no visual or hardware-motion acceptance.
+
+## Per-screen acceptance checklist
+
+P = Pending direct verification. Automated preview checks do not replace it.
+
+| Screen | Visual fidelity | Responsive layout | Animation fidelity | Interactive behavior | Remaining differences/work |
+| --- | --- | --- | --- | --- | --- |
+| Dashboard | P | P | P | Local preview navigation tested | Latest composition, motion and data panels unaccepted |
+| Point of Sale | P | P | P | Local basket tested | Latest layout; live quote/stock/receipt flow incomplete |
+| Orders | P | P | P | Preview filters/details | Latest layout and real order processing incomplete |
+| Inventory | P | P | P | Existing filters/repository tests | Latest layout, edit/transfer interactions incomplete |
+| Smart Shelves / Drawers | P | 12 automated variants; direct P | P | Hierarchy, search reveal, drawer opening, naming/classification tested locally | Latest Figma comparison; genuine layout persistence and inventory assignments incomplete |
+| Product Catalog | P | P | P | Price/offer forms and preview persistence tested | Latest composition, imagery and authorized live acceptance incomplete |
+| Stock Alerts | P | P | P | Preview filters | Latest layout and restock workflow incomplete |
+| Suppliers | P | P | P | Existing forms/repository tests | Latest layout and live authorized acceptance incomplete |
+| Reports | P | P | P | Fictional period selector | Real reporting/export and latest charts incomplete |
+| Staff | P | P | P | Local example dialog | Real permissions/accounts deferred; latest design unaccepted |
+| Settings | P | P | P | Local settings/preferences | Real settings persistence and latest design unaccepted |
+| Shop | P | P | P | Public references separate from fictional products | Latest imagery/product details and live storefront incomplete |
+| Categories | P | P | P | Local/reference filters | Latest category layout and motion unaccepted |
+| Favorites | P | P | P | Temporary favorites tested | Latest composition and live persistence incomplete |
+| Cart / Checkout | P | P | P | Isolated local checkout tested | Server repricing, stock/order/payment flow incomplete |
+| My Orders | P | P | P | Local history | Live tracking/immutable real receipts incomplete |
+| Profile | P | P | P | Local example form | Latest design unaccepted; final authentication deferred |
+
+## Motion implementation versus evidence
+
+`GreenCareMotion` centralizes provisional 120 ms feedback, 220 ms normal motion
+and 320 ms expansion with `easeOutCubic`. Dialog reversal uses `easeInCubic`.
+Page fades/short directional slides mirror RTL. Drawer expansion, selection
+borders, hover/focus surfaces, sidebar width, customer tabs and theme changes
+share these settings. Durations/easing are **implementation choices awaiting
+observation**, not measured Figma values. No perpetual pulse/timer was added.
+
+Reduced-motion/accessibility navigation disables custom movement; expansion
+removes AnimatedSize entirely in that mode. Tests sample sidebar intermediate
+frames and drawer selection for layout errors. Hardware smoothness, frame-time
+profiling, hover parity, scroll effects and recorded intermediate-state matching
+remain pending on Android, iOS, Windows and Web.
+
+When tools recover: open the same screen/state at identical dimensions, capture
+both screenshots and short interaction recordings, record differences here,
+fix them, then mark individual checklist cells accepted. Never turn P into
+accepted merely because analysis, tests or builds succeed.

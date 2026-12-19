@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/greencare_motion.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/management_navigation.dart';
@@ -426,7 +429,7 @@ class _DemoOrdersPageState extends State<DemoOrdersPage> {
                                 ),
                                 subtitle: Text(strings.ordersFictional),
                                 trailing: Text(statusLabel(order.status)),
-                                onTap: () => showDialog<void>(
+                                onTap: () => showGreenCareDialog<void>(
                                   context: context,
                                   builder: (context) => AlertDialog(
                                     title: Text(strings.ordersDetails),

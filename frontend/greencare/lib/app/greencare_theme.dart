@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'greencare_motion.dart';
+
 /// ألوان ومسافات الواجهة المستمدة من هوية GreenCare المعتمدة.
 abstract final class GreenCareTokens {
   static const brand = Color(0xFF08724C);
@@ -47,6 +49,16 @@ abstract final class GreenCareTheme {
           ? const Color(0xFF102019)
           : GreenCareTokens.canvas,
       useMaterial3: true,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: GreenCarePageTransitions(),
+          TargetPlatform.iOS: GreenCarePageTransitions(),
+          TargetPlatform.windows: GreenCarePageTransitions(),
+          TargetPlatform.macOS: GreenCarePageTransitions(),
+          TargetPlatform.linux: GreenCarePageTransitions(),
+          TargetPlatform.fuchsia: GreenCarePageTransitions(),
+        },
+      ),
       textTheme: baseText.copyWith(
         headlineMedium: baseText.headlineMedium?.copyWith(
           fontFamily: 'Manrope',

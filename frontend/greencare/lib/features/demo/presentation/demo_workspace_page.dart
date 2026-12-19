@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/greencare_motion.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/management_navigation.dart';
@@ -419,7 +422,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                 onPressed: () async {
                   var name = '';
                   final form = GlobalKey<FormState>();
-                  final added = await showDialog<String>(
+                  final added = await showGreenCareDialog<String>(
                     context: context,
                     builder: (context) => AlertDialog(
                       title: Text(s.demoStaffAdd),
@@ -557,7 +560,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                 title: Text(s.demoNotifications),
               ),
               OutlinedButton(
-                onPressed: () => showDialog<void>(
+                onPressed: () => showGreenCareDialog<void>(
                   context: context,
                   builder: (context) => AlertDialog(
                     title: Text(s.demoPaymentPreview),

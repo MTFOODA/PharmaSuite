@@ -1,5 +1,41 @@
 # Implementation status
 
+## Smart Shelves and shared motion — 2026-12-19
+
+Continued from pushed `cb56571`. Added explicit preview pharmacy/warehouse →
+cabinet → shelf → drawer hierarchy, localized names, classification search,
+product-location reveal, breadcrumbs, expandable drawers/cabinets, highlighted
+product selection and add/rename/classify dialogs. Codes/IDs/parents cannot
+change during rename; duplicate codes and invalid/cross-location parents are
+rejected. This is a separately injected **local preview** layout repository,
+not live storage configuration, assignment or inventory movement.
+
+Centralized provisional motion for route fades/directional slides, eight
+presentation modules' dialogs, theme changes, customer section tabs, drawer
+expansion/selection, hover/focus and a collapsible shared management sidebar.
+Sidebar state persists across navigation. Custom motion honors reduced-motion
+and accessible-navigation settings; no perpetual pulse/timer. Actual Figma
+duration/easing/scroll/hover fidelity remains unverified.
+
+Direct Figma/browser and Windows capture tools were attempted and unavailable;
+web retrieval also failed. See `visual-verification/README.md` for exact errors,
+the required viewport matrix and all 17 per-screen acceptance rows. Saved 12
+Flutter widget-test renders with bundled fonts, explicitly **not** live paired
+Figma comparisons or visual acceptance. No screen is marked visually complete.
+
+Full regression: clean analysis and 70 local tests passed, three live skips.
+Final analysis and all 16 focused tests passed after the last selection/font
+refinement. Saved all 12 renders with text and icon fonts; debug Web and Android
+builds passed. Windows build was attempted with the installed Visual Studio 18
+C++ toolchain but stopped at Flutter's plugin symlink/Developer Mode requirement.
+No system settings changed. iOS cannot be built on this Windows host. Tests exposed
+and fixed collapsed-sidebar avatar constraints and a zero-duration AnimatedSize
+layout mutation; reduced-motion expansion now omits the animated render object.
+Prior `cb56571` CI failed only formatting in two comment-added files; those were
+formatted and will be verified by the next remote run. PR creation was attempted
+but GitHub integration returned 403 (`Resource not accessible by integration`);
+no PR was created and no repository protection was bypassed.
+
 ## Pricing workbench milestone — 2026-12-19
 
 Previous `ba35960`/`39641f2` milestone is preserved; remote CI for `39641f2`
@@ -28,8 +64,7 @@ Checks: localization generation, formatting, clean analysis and **54 local tests
 passed**, three opt-in live tests skipped. SQL artifact matches all seven existing
 migrations. Android debug preview build passed after regenerating the latest
 localizations (the first Android attempt failed on missing generated getters).
-Web debug preview passed before the final save-label correction; its final
-rebuild is running. Windows/iOS were not rerun. Visual parity remains
+Web debug preview final rebuild also passed. Windows/iOS were not rerun. Visual parity remains
 pending; all 17-screen checklist rows remain partial. Verified catalog coverage
 is unchanged: 1,000 community candidates are unverified, not EDA records.
 

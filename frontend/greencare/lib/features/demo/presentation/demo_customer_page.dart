@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/greencare_motion.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/greencare_theme.dart';
@@ -235,7 +238,16 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ),
-                  Expanded(child: _content(context)),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: GreenCareMotion.duration(context),
+                      switchInCurve: GreenCareMotion.curve,
+                      child: KeyedSubtree(
+                        key: ValueKey(_section),
+                        child: _content(context),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -493,7 +505,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                         Wrap(
                           children: [
                             TextButton(
-                              onPressed: () => showDialog<void>(
+                              onPressed: () => showGreenCareDialog<void>(
                                 context: context,
                                 builder: (context) => AlertDialog(
                                   title: Text(s.productDetails),

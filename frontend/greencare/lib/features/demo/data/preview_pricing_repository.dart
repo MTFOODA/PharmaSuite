@@ -7,8 +7,10 @@ class PreviewPricingRepository implements PricingWorkspaceRepository {
   final _items = <String, PricingWorkspace>{};
   final _requests = <String, String>{};
   int _offerSequence = 0;
+
   /// قراءة محلية لبطاقة المنتج دون تقديم بيانات المعاينة كسعر من الخادم.
   PricingWorkspace? peek(String productId) => _items[productId];
+
   /// التسجيل المتكرر لا يمحو الأسعار والعروض التي عدّلها المستخدم في المعاينة.
   void register(CatalogProduct product) {
     _items.putIfAbsent(

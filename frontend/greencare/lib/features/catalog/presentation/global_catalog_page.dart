@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/greencare_motion.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -196,7 +199,7 @@ class _GlobalCatalogViewState extends State<_GlobalCatalogView> {
 
   Future<void> _configure(GlobalCatalogProduct product) async {
     final cubit = context.read<GlobalCatalogCubit>();
-    await showDialog<void>(
+    await showGreenCareDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => BlocProvider.value(

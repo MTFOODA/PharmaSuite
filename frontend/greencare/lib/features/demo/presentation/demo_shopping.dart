@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/greencare_motion.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -322,7 +325,7 @@ class DemoCartView extends StatelessWidget {
                       FilledButton(
                         onPressed: state.cart.isEmpty
                             ? null
-                            : () => showDialog<void>(
+                            : () => showGreenCareDialog<void>(
                                 context: context,
                                 builder: (_) =>
                                     _DemoCheckoutDialog(cubit: cubit),

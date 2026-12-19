@@ -291,7 +291,30 @@
   "optionalPurchaseCost": "تكلفة الشراء (اختياري)",
   "selectionNoStockNotice": "حفظ المسودة لا يستلم مخزوناً. سجل الدفعات والصلاحية من خلال المشتريات.",
   "saveDraft": "حفظ مسودة",
-  "requiredField": "مطلوب"
+  "requiredField": "مطلوب",
+  "storageHierarchyDescription": "الصيدلية / المخزن · الخزانة · الرف · الدرج",
+  "storagePreviewNotice": "معاينة مؤقتة لتصميم التخزين. الأسماء والتصنيفات محلية ولا يُنقل أي مخزون.",
+  "addStorageUnit": "إضافة وحدة تخزين",
+  "editStorageUnit": "تعديل الاسم والتصنيف",
+  "storageCabinets": "خزائن",
+  "storageDrawers": "أدراج",
+  "storageCabinet": "خزانة",
+  "storageShelf": "رف",
+  "storageDrawer": "درج",
+  "parentStorageUnit": "وحدة التخزين الأب",
+  "storageCode": "رمز الموضع",
+  "storageNameEnglish": "اسم الموضع (إنجليزي)",
+  "storageNameArabic": "اسم الموضع (عربي)",
+  "storageClassification": "التصنيف (اختياري)",
+  "duplicateStorageCode": "هذا الرمز موجود بالفعل في موقع التخزين.",
+  "findProductLocation": "ابحث عن منتج أو درج أو رمز أو تصنيف",
+  "expandStorage": "فتح الخزانة",
+  "collapseStorage": "طي الخزانة",
+  "expandSidebar": "توسيع قائمة التنقل",
+  "collapseSidebar": "طي قائمة التنقل",
+  "emptyStorageDrawer": "لا توجد دفعات محملة مرتبطة مباشرة بهذا الموضع.",
+  "storageSaved": "تم حفظ معاينة التخزين محليًا.",
+  "storageSaveFailed": "تعذر الحفظ. راجع الرمز ووحدة التخزين الأب."
   ,"pendingPharmacistReview": "بانتظار مراجعة الصيدلي"
   ,"verificationRejected": "مرفوض"
   ,"verificationRestricted": "مقيد"

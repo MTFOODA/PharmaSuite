@@ -1,5 +1,47 @@
 # Agent handover
 
+## Smart Shelves / shared motion follow-up — 2026-12-19 (authoritative)
+
+Prior pricing milestone is pushed as `cb56571`; final pricing Web/Android builds
+passed. Its remote run `50487739520` failed the format step in
+`preview_pricing_repository.dart` and `pricing_workspace_cubit.dart` after
+documentation comments were added. Both are formatted in the current batch.
+
+- New `features/shelves` domain/Cubit/presentation consumes the existing
+  inventory interface and an injected StorageLayoutRepository. Only an explicit
+  local preview implementation is supplied. It seeds named cabinets/shelves/
+  drawers for the two fictional locations; no hierarchy inferred from arbitrary
+  inventory labels, no live storage write/stock movement/assignment endpoint.
+- Preview supports product/name/code/classification search, reveal/open/location
+  highlight, breadcrumbs, cabinet and drawer expansion, add and rename/classify.
+  Node identity/code/parent/kind remain immutable when renamed; creation validates
+  parent kind and location and duplicate codes. Names survive management route
+  changes until preview exit. Loaded inventory remains capped at the existing
+  preview page (notice shown). Do not treat this as full live warehouse support.
+- `GreenCareMotion` centralizes provisional durations/curves, directional route
+  transitions, dialog styles across eight presentation modules, theme/tab/sidebar
+  transitions and hover/selection/expansion. Navigation collapse preference lives
+  at app scope. Reduced motion removes AnimatedSize rather than setting only a
+  zero duration (the latter produced a real layout mutation in tests).
+- Consolidated visual attempt: browser access host unavailable, native Computer
+  Use pipe unavailable (os error 2), web reference retrieval failed. No paired
+  captures or recordings, no latest-design acceptance. Twelve font-loaded widget
+  renders and all-screen pending checklist are under `docs/visual-verification/`;
+  these are not screenshots of the live Flutter browser or Figma. Actual motion
+  timings, hover/scroll fidelity and device performance still require observation.
+- Analysis clean; full suite 70 pass / three opt-in live skips; final 16 focused
+  tests pass after the last selection/font refinement. Web/Android debug builds
+  pass; Windows attempt stopped at plugin symlink/Developer Mode support (no
+  settings changed), iOS unavailable on this Windows host. Exact CI format
+  command passed all 62 tracked Dart files with zero changes. Seven migrations and
+  RLS remain unchanged. Authentication is still deferred.
+- GitHub PR creation through the connector returned 403 (integration permission);
+  no PR exists from that attempt. `gh` CLI was not available. Continue branch
+  pushes normally; do not alter app permissions, main or protections to bypass it.
+- Next: restore direct visual tools and compare the exact current Figma states,
+  then finish remaining screens/secondary interactions using observed evidence.
+  Keep latest visual fidelity separate from tested local behavior and live data.
+
 ## Pricing workbench follow-up — 2026-12-19 (authoritative)
 
 Continued from `ba35960`/`39641f2`, preserving the existing pricing architecture
@@ -31,8 +73,7 @@ and seven migrations. Remote CI for `39641f2` passed (run `50422716697`).
   migrations using the script's read-only comparison because local execution
   policy prevented invoking the script. Android debug passed after regenerating
   the latest localization getters; its first attempt preceded regeneration and
-  failed. Web debug passed before the final label change; final rebuild pending
-  at commit preparation. Windows/iOS not rerun.
+  failed. Web debug final rebuild passed. Windows/iOS not rerun.
 - No hosted writes, Auth changes, infra purchases, deployment, main push or force
   push. The earlier proposed CLI read/new-migration command did not execute after
   automatic approval review hit a usage limit; no alternative hosted write used.

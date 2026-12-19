@@ -291,7 +291,30 @@
   "optionalPurchaseCost": "Purchase cost (optional)",
   "selectionNoStockNotice": "Saving a draft does not receive stock. Record batches and expiry through purchasing.",
   "saveDraft": "Save draft",
-  "requiredField": "Required"
+  "requiredField": "Required",
+  "storageHierarchyDescription": "Pharmacy / warehouse · Cabinet · Shelf · Drawer",
+  "storagePreviewNotice": "Temporary storage design preview. Names and classifications are local; stock is not moved.",
+  "addStorageUnit": "Add storage unit",
+  "editStorageUnit": "Edit name and classification",
+  "storageCabinets": "Cabinets",
+  "storageDrawers": "Drawers",
+  "storageCabinet": "Cabinet",
+  "storageShelf": "Shelf",
+  "storageDrawer": "Drawer",
+  "parentStorageUnit": "Parent storage unit",
+  "storageCode": "Location code",
+  "storageNameEnglish": "Location name (English)",
+  "storageNameArabic": "Location name (Arabic)",
+  "storageClassification": "Classification (optional)",
+  "duplicateStorageCode": "This code already exists in this stock location.",
+  "findProductLocation": "Find a product, drawer, code or classification",
+  "expandStorage": "Expand cabinet",
+  "collapseStorage": "Collapse cabinet",
+  "expandSidebar": "Expand navigation",
+  "collapseSidebar": "Collapse navigation",
+  "emptyStorageDrawer": "No loaded stock assigned directly to this position.",
+  "storageSaved": "Storage preview saved locally.",
+  "storageSaveFailed": "Could not save. Review the code and parent storage unit."
   ,"pendingPharmacistReview": "Pending pharmacist review"
   ,"verificationRejected": "Rejected"
   ,"verificationRestricted": "Restricted"

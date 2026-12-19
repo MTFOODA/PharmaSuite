@@ -92,6 +92,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
         supplierRepository: repositories.suppliers,
         catalogRepository: repositories.catalog,
         pricingRepository: repositories.pricing,
+        storageRepository: repositories.storage,
         inventoryRepository: repositories.inventory,
         demoBasket: _basket,
         demoWorkspace: _workspace,

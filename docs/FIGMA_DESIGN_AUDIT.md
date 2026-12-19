@@ -1,5 +1,16 @@
 # Approved design audit
 
+## Latest-design / motion request — 2026-12-19
+
+The latest actual interactive site is the primary acceptance source. Browser
+host, native Computer Use pipe and web retrieval were attempted but unavailable;
+no fresh interaction or timing observation is claimed. Do not treat the older
+audit below as evidence of the current appearance. Added provisional shared
+accessible motion and a richer explicit Smart Shelves preview in one batch.
+`visual-verification/README.md` records the required dimensions, per-screen
+pending acceptance and clearly labelled Flutter-only widget renders. All
+17-screen visual statuses remain Partial / unverified.
+
 ## Pricing and review-state presentation — 2026-12-19
 
 Added a responsive bilingual catalog prices/offers workbench with evidence,

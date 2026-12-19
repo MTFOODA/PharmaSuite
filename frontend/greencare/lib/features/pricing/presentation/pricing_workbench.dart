@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/greencare_motion.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -332,7 +335,7 @@ class _PricingView extends StatelessWidget {
       '${value.toUtc().toIso8601String().replaceFirst('T', ' ').substring(0, 16)} UTC';
 
   Future<void> _regular(BuildContext context, PricingWorkspace data) async {
-    final price = await showDialog<EgpAmount>(
+    final price = await showGreenCareDialog<EgpAmount>(
       context: context,
       builder: (_) => _RegularPriceDialog(regular: data.regular),
     );
@@ -346,7 +349,7 @@ class _PricingView extends StatelessWidget {
     PricingWorkspace data, [
     PricingOfferRecord? existing,
   ]) async {
-    final change = await showDialog<OfferChange>(
+    final change = await showGreenCareDialog<OfferChange>(
       context: context,
       builder: (_) => _ScheduledOfferDialog(data: data, existing: existing),
     );
@@ -357,7 +360,7 @@ class _PricingView extends StatelessWidget {
 
   Future<void> _cancel(BuildContext context, PricingOfferRecord offer) async {
     final s = AppLocalizations.of(context)!;
-    final confirm = await showDialog<bool>(
+    final confirm = await showGreenCareDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(s.cancelOffer),

@@ -20,11 +20,14 @@ import '../features/demo/presentation/demo_workspace_page.dart';
 import '../features/demo/presentation/demo_workspace_state.dart';
 import '../features/inventory/data/inventory_repository.dart';
 import '../features/inventory/presentation/inventory_page.dart';
+import '../features/shelves/domain/storage_layout.dart';
+import '../features/shelves/presentation/smart_shelves_page.dart';
 import '../features/suppliers/data/supplier_repository.dart';
 import '../features/suppliers/presentation/suppliers_page.dart';
 import '../l10n/app_localizations.dart';
 import 'dependencies.dart';
 import 'greencare_theme.dart';
+import 'greencare_motion.dart';
 import 'management_navigation.dart';
 import 'preview_controls.dart';
 
@@ -48,6 +51,7 @@ class GreenCareApp extends StatefulWidget {
     this.demoBasket,
     this.demoWorkspace,
     this.pricingRepository,
+    this.storageRepository,
   });
 
   final Locale? locale;
@@ -66,6 +70,7 @@ class GreenCareApp extends StatefulWidget {
   final DemoBasketCubit? demoBasket;
   final DemoWorkspaceCubit? demoWorkspace;
   final PricingWorkspaceRepository? pricingRepository;
+  final StorageLayoutRepository? storageRepository;
 
   @override
   State<GreenCareApp> createState() => _GreenCareAppState();
@@ -73,6 +78,7 @@ class GreenCareApp extends StatefulWidget {
 
 class _GreenCareAppState extends State<GreenCareApp> {
   late final GoRouter _router;
+  final _navigationCollapsed = ValueNotifier(false);
 
   @override
   void initState() {
@@ -185,12 +191,19 @@ class _GreenCareAppState extends State<GreenCareApp> {
                     }
                     return _withPreviewBanner(
                       context,
-                      DemoWorkspacePage(
-                        section: entry.value,
-                        session: session,
-                        inventory: inventoryRepository,
-                        workspace: widget.demoWorkspace!,
-                      ),
+                      entry.value == ManagementSection.shelves &&
+                              widget.storageRepository != null
+                          ? SmartShelvesPage(
+                              session: session,
+                              inventory: inventoryRepository,
+                              layout: widget.storageRepository!,
+                            )
+                          : DemoWorkspacePage(
+                              section: entry.value,
+                              session: session,
+                              inventory: inventoryRepository,
+                              workspace: widget.demoWorkspace!,
+                            ),
                     );
                   },
                 ),
@@ -294,6 +307,7 @@ class _GreenCareAppState extends State<GreenCareApp> {
 
   @override
   void dispose() {
+    _navigationCollapsed.dispose();
     _router.dispose();
     super.dispose();
   }
@@ -372,16 +386,21 @@ class _GreenCareAppState extends State<GreenCareApp> {
 
   @override
   Widget build(BuildContext context) {
-    final app = MaterialApp.router(
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: widget.locale,
-      debugShowCheckedModeBanner: widget.onExitPreview == null,
-      theme: GreenCareTheme.create(Brightness.light),
-      darkTheme: GreenCareTheme.create(Brightness.dark),
-      themeMode: widget.themeMode,
-      routerConfig: _router,
+    final app = ManagementNavigationScope(
+      collapsed: _navigationCollapsed,
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: widget.locale,
+        debugShowCheckedModeBanner: widget.onExitPreview == null,
+        theme: GreenCareTheme.create(Brightness.light),
+        darkTheme: GreenCareTheme.create(Brightness.dark),
+        themeMode: widget.themeMode,
+        themeAnimationDuration: GreenCareMotion.duration(context),
+        themeAnimationCurve: GreenCareMotion.curve,
+        routerConfig: _router,
+      ),
     );
     if (kDebugMode &&
         widget.previewSession != null &&

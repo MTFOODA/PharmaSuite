@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/greencare_motion.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/management_navigation.dart';
@@ -118,7 +121,7 @@ class _CatalogViewState extends State<_CatalogView> {
         (PreviewControls.maybeOf(context) != null ? _previewPricing : null);
     if (repository != null) {
       if (repository is PreviewPricingRepository) repository.register(product);
-      await showDialog<void>(
+      await showGreenCareDialog<void>(
         context: context,
         builder: (_) => PricingWorkbench(
           repository: repository,
@@ -356,7 +359,7 @@ class _CatalogViewState extends State<_CatalogView> {
 
   Future<void> _createCategory(BuildContext context) async {
     final strings = AppLocalizations.of(context)!;
-    final payload = await showDialog<Map<String, Object?>>(
+    final payload = await showGreenCareDialog<Map<String, Object?>>(
       context: context,
       builder: (_) => const _CategoryFormDialog(),
     );
@@ -380,7 +383,7 @@ class _CatalogViewState extends State<_CatalogView> {
     List<ProductCategory> categories,
   ) async {
     final strings = AppLocalizations.of(context)!;
-    final payload = await showDialog<Map<String, Object?>>(
+    final payload = await showGreenCareDialog<Map<String, Object?>>(
       context: context,
       builder: (_) => _ProductFormDialog(
         categories: categories,
