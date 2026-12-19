@@ -2,6 +2,9 @@
 
 ## 2026-12-19 — reconstruction, Egyptian references and EGP foundation
 
+Code checkpoint `ba35960` pushed to `development/supabase-runtime`; remote CI
+run `50422652519` was in progress at handover. No main/forced push.
+
 - Preserved the inherited six-file visual batch; fixed its sidebar overflow and
   scroll-test failures. Bundled approved Manrope/DM Sans/Arabic typography with
   font licenses. Shared styling reaches all preview destinations; visual parity

@@ -13,6 +13,9 @@ through web tools; use the direct measured audit without claiming new parity.
 
 ### Verified implementation batch
 
+Git code checkpoint: `ba35960`, pushed to the existing development branch.
+Remote CI run `50422652519` is in progress; local checks below are completed.
+
 - Preserved the six inherited visual edits and bundled the audited Manrope,
   DM Sans and Noto Sans Arabic fonts with licenses. Shared typography applies
   across all 17 reachable preview destinations. Screen parity remains Partial.

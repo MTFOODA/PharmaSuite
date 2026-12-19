@@ -2,6 +2,12 @@
 
 ## Latest batch — 2026-12-19 (authoritative)
 
+Code milestone `ba35960` is committed and pushed to
+`development/supabase-runtime`; prior `01ba9d2` and inherited work were preserved.
+The worktree was clean after the push. GitHub Actions run `50422652519` was
+in progress at the final check; do not claim remote CI success yet. The prior
+`01ba9d2` workflow run succeeded. No main-branch push or force push occurred.
+
 - Resumed branch `development/supabase-runtime` at `01ba9d2` with six uncommitted
   visual files. Preserved them. Reproduced prior exit 1: formatting and analysis
   passed; tests failed on customer sidebar logo overflow and offscreen supplier
