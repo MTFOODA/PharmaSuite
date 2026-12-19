@@ -7,6 +7,7 @@ import '../../catalog/domain/catalog.dart';
 import '../../catalog/domain/global_catalog_repository.dart';
 import '../../catalog/presentation/global_catalog_cubit.dart';
 import '../../catalog/presentation/global_catalog_page.dart';
+import '../../catalog/presentation/verification_badge.dart';
 import 'demo_shopping.dart';
 
 enum _CustomerSection { shop, categories, favorites, cart, orders, profile }
@@ -486,11 +487,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         if (product.brand != null) Text(product.brand!),
-                        Text(
-                          product.verificationStatus == 'verified'
-                              ? s.verified
-                              : s.unverified,
-                        ),
+                        VerificationBadge(status: product.verificationStatus),
                         if (product.sourceName != null)
                           Text('${s.source}: ${product.sourceName}'),
                         Wrap(

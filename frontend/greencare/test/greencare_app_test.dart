@@ -206,6 +206,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Product Catalog').last);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add custom product'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add custom product'));
     await tester.pumpAndSettle();
 

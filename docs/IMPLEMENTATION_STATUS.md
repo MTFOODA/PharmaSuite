@@ -1,5 +1,38 @@
 # Implementation status
 
+## Pricing workbench milestone — 2026-12-19
+
+Previous `ba35960`/`39641f2` milestone is preserved; remote CI for `39641f2`
+is verified successful (run `50422716697`). Added the prices/offers workbench
+using existing tenant/product-scoped RLS reads and protected mutation RPCs,
+with a separately injected temporary preview repository. No migration or
+infrastructure recreation; no hosted writes in this batch.
+The earlier CLI read/new-migration command was not executed because automatic
+approval review hit a usage limit; no alternative hosted write was attempted.
+Implemented bilingual responsive evidence/package panels, exact regular-price
+editing, fixed/percentage/promotional discounts, optional Cairo schedules,
+offer editing/cancellation and actor/timestamp price history. Regulatory-review
+gates remain enforced; applying a fixed reviewed official price uses the existing
+RPC. HTTP adapter tests verify schema/filter scoping, exact decimal payloads,
+source-claim separation and UTC parsing. Live authorized mutation tests remain
+pending, not replaced by mocks or preview acceptance.
+
+Preview workbench changes persist across management navigation until preview
+exit; immediate sample offers render crossed-out originals. Scheduled preview
+dates stay wall-clock strings and are not advertised as active offers. Customer
+and management offer state is not yet shared. Added verification-state badges
+and management filters for unverified/pending/verified/rejected; this does not
+implement or authorize pharmacist verification transitions.
+
+Checks: localization generation, formatting, clean analysis and **54 local tests
+passed**, three opt-in live tests skipped. SQL artifact matches all seven existing
+migrations. Android debug preview build passed after regenerating the latest
+localizations (the first Android attempt failed on missing generated getters).
+Web debug preview passed before the final save-label correction; its final
+rebuild is running. Windows/iOS were not rerun. Visual parity remains
+pending; all 17-screen checklist rows remain partial. Verified catalog coverage
+is unchanged: 1,000 community candidates are unverified, not EDA records.
+
 ## Active batch — 2026-12-19
 
 Inherited UI-REBUILD-001 is partial; preserving six uncommitted reconstruction

@@ -1,5 +1,16 @@
 # Approved design audit
 
+## Pricing and review-state presentation — 2026-12-19
+
+Added a responsive bilingual catalog prices/offers workbench with evidence,
+package/source attribution, regular-price editing, discounts, schedules,
+cancellation and audit panels. Shared review-state chips now distinguish all
+stored statuses; management offers four review-state filters. Widget checks
+cover desktop navigation persistence and 320-pixel Arabic protected controls.
+These are functional layout checks; no fresh screenshot comparison was possible.
+All 17 primary-screen checklist statuses below remain Partial / not visually
+verified. Live mutation acceptance and review workflow transitions remain pending.
+
 ## Reconstruction batch — 2026-12-19
 
 Preserved and completed checks for the six inherited visual edits: dashboard

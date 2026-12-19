@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-19 — pricing workbench and catalog review states
+
+- Added bilingual responsive pricing evidence, package/source attribution,
+  regular-price editing, reviewed official-price application, offer discount
+  preview, Cairo schedule inputs, edit/cancel and price audit history. Reused
+  existing tenant-protected RPCs; no schema or financial architecture recreation.
+- Added a separately injected temporary preview pricing repository and retained
+  edits across management navigation. Protected medicine changes remain locked.
+  Added review-state badges/filters without granting client verification powers.
+- Fixed early dialog-controller disposal and offscreen catalog tests. Adapter,
+  idempotent-retry, overlap, navigation persistence, schedule/cancel/history and
+  narrow Arabic tests pass. Clean analysis; 54 local tests pass, three live skips;
+  seven-migration SQL artifact unchanged and synchronized. Platform build results
+  are recorded in IMPLEMENTATION_STATUS.md.
+- Visual parity, authoritative medicine verification and real transaction price/
+  stock integration remain incomplete. No new verified catalog data or live
+  authorized mutation coverage is claimed. Prior `39641f2` CI is confirmed green.
+
 ## 2026-12-19 — reconstruction, Egyptian references and EGP foundation
 
 Code checkpoint `ba35960` pushed to `development/supabase-runtime`; remote CI

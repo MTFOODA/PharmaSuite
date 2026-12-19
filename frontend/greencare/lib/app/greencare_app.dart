@@ -7,6 +7,8 @@ import '../features/catalog/data/catalog_repository.dart';
 import '../features/catalog/domain/global_catalog_repository.dart';
 import '../features/catalog/presentation/global_catalog_page.dart';
 import '../features/catalog/presentation/catalog_page.dart';
+import '../features/pricing/domain/pricing_workspace.dart';
+import '../features/pricing/data/pricing_repository.dart';
 import '../features/dev_sessions/data/dev_session_repository.dart';
 import '../features/dev_sessions/domain/dev_session.dart';
 import '../features/dev_sessions/presentation/dev_sessions_cubit.dart';
@@ -45,6 +47,7 @@ class GreenCareApp extends StatefulWidget {
     this.onToggleTheme,
     this.demoBasket,
     this.demoWorkspace,
+    this.pricingRepository,
   });
 
   final Locale? locale;
@@ -62,6 +65,7 @@ class GreenCareApp extends StatefulWidget {
   final VoidCallback? onToggleTheme;
   final DemoBasketCubit? demoBasket;
   final DemoWorkspaceCubit? demoWorkspace;
+  final PricingWorkspaceRepository? pricingRepository;
 
   @override
   State<GreenCareApp> createState() => _GreenCareAppState();
@@ -236,6 +240,12 @@ class _GreenCareAppState extends State<GreenCareApp> {
                 context,
                 CatalogPage(
                   session: session,
+                  pricingRepository:
+                      widget.pricingRepository ??
+                      (widget.previewSession == null &&
+                              services.isRegistered<PricingRepository>()
+                          ? services<PricingRepository>()
+                          : null),
                   repository:
                       catalogRepository ?? services<CatalogRepository>(),
                 ),

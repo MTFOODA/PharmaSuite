@@ -1,5 +1,49 @@
 # Agent handover
 
+## Pricing workbench follow-up — 2026-12-19 (authoritative)
+
+Continued from `ba35960`/`39641f2`, preserving the existing pricing architecture
+and seven migrations. Remote CI for `39641f2` passed (run `50422716697`).
+
+- Catalog now opens a shared responsive prices/offers workbench. It loads
+  pharmacy/product-scoped evidence, package description, offers and recent audit
+  entries through existing RLS. Mutations reuse `set_pharmacy_price` and
+  `save_product_offer`, with exact decimal strings, actor-derived identity and
+  a UUID request key retained for retry. No client review approval or RLS change.
+- Added regular-price editor, reviewed official-price application, fixed/percent
+  discount preview, Cairo wall-clock inputs, edit/cancel confirmation and history.
+  UTC schedules require explicit Cairo re-entry when editing; existing expiry
+  also requires confirmation, preventing accidental loss of its bound. Enabled
+  is distinguished from currently effective. Server quote remains authoritative.
+- Separate preview pricing repository persists management edits across routes;
+  exiting preview discards them. Scheduled sample offers are not evaluated by
+  the device timezone. Only immediate undated sample offers are shown as active
+  in management. Customer/shop/cart/POS state is still separate, not live pricing.
+- Shared bilingual review-state badges and management filters now distinguish
+  pending/rejected/restricted from unverified. The audited pharmacist approval
+  workflow and verified catalog expansion are still incomplete. Coverage remains
+  1,000 unverified community medicine candidates plus the prior beauty references.
+- Actual failures fixed: HTTP test responses lacked their originating request;
+  scroll tests needed explicit content viewport/reveal; regular-price dialog
+  disposed its controller before the closing route animation. Controller lifetime
+  now belongs to the dialog State. Full regression: analysis clean, 54 pass,
+  three opt-in live skips. SQL combined artifact verified against seven unchanged
+  migrations using the script's read-only comparison because local execution
+  policy prevented invoking the script. Android debug passed after regenerating
+  the latest localization getters; its first attempt preceded regeneration and
+  failed. Web debug passed before the final label change; final rebuild pending
+  at commit preparation. Windows/iOS not rerun.
+- No hosted writes, Auth changes, infra purchases, deployment, main push or force
+  push. The earlier proposed CLI read/new-migration command did not execute after
+  automatic approval review hit a usage limit; no alternative hosted write used.
+- Next: finish remaining audited visual/secondary workflows, obtain a permitted
+  genuine staff identity for positive RPC/concurrency tests, provision verified
+  price/catalog evidence, connect quote/repricing/stock to real checkout/POS and
+  immutable order lines. Final authentication UI stays deferred. Do not report
+  live mutation or all-screen Figma parity based on local tests.
+
+Older sections below describe prior checkpoints.
+
 ## Latest batch — 2026-12-19 (authoritative)
 
 Code milestone `ba35960` is committed and pushed to

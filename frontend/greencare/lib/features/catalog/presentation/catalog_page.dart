@@ -5,12 +5,15 @@ import '../../../app/management_navigation.dart';
 import '../../../app/preview_controls.dart';
 import '../../pricing/domain/egp_price.dart';
 import '../../pricing/presentation/price_label.dart';
-import '../../pricing/presentation/offer_editor_dialog.dart';
+import '../../pricing/domain/pricing_workspace.dart';
+import '../../pricing/presentation/pricing_workbench.dart';
+import '../../demo/data/preview_pricing_repository.dart';
 import '../../../features/dev_sessions/domain/dev_session.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/catalog_repository.dart';
 import '../domain/catalog.dart';
 import 'catalog_cubit.dart';
+import 'verification_badge.dart';
 
 String _productKindLabel(String kind, AppLocalizations strings) =>
     switch (kind) {
@@ -44,11 +47,13 @@ class CatalogPage extends StatelessWidget {
   const CatalogPage({
     required this.session,
     required this.repository,
+    this.pricingRepository,
     super.key,
   });
 
   final DevSession session;
   final CatalogRepository repository;
+  final PricingWorkspaceRepository? pricingRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -62,15 +67,19 @@ class CatalogPage extends StatelessWidget {
     }
     return BlocProvider(
       create: (_) => CatalogCubit(repository, session)..load(),
-      child: _CatalogView(session: session),
+      child: _CatalogView(
+        session: session,
+        pricingRepository: pricingRepository,
+      ),
     );
   }
 }
 
 class _CatalogView extends StatefulWidget {
-  const _CatalogView({required this.session});
+  const _CatalogView({required this.session, this.pricingRepository});
 
   final DevSession session;
+  final PricingWorkspaceRepository? pricingRepository;
 
   @override
   State<_CatalogView> createState() => _CatalogViewState();
@@ -80,17 +89,47 @@ class _CatalogViewState extends State<_CatalogView> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   String? _categoryId;
-  final _offers = <String, PriceOffer>{};
+  String? _verification;
+  final _previewPricing = PreviewPricingRepository();
+  PricingWorkspace? _previewState(String productId) {
+    final repository = widget.pricingRepository;
+    return repository is PreviewPricingRepository
+        ? repository.peek(productId)
+        : _previewPricing.peek(productId);
+  }
+
+  PriceOffer? _immediatePreviewOffer(String productId) {
+    final data = _previewState(productId);
+    if (data == null) return null;
+    for (final offer in data.offers) {
+      if (offer.enabled &&
+          offer.startLocal == null &&
+          offer.endLocal == null &&
+          offer.price.minor < data.regular.minor) {
+        return PriceOffer(regular: data.regular, promotional: offer.price);
+      }
+    }
+    return null;
+  }
 
   Future<void> _editOffer(BuildContext context, CatalogProduct product) async {
-    final regular = _priceAmount(product.sellingPrice);
-    if (regular == null) return;
-    final offer = await showDialog<PriceOffer>(
-      context: context,
-      builder: (_) =>
-          OfferEditorDialog(regular: regular, existing: _offers[product.id]),
-    );
-    if (mounted && offer != null) setState(() => _offers[product.id] = offer);
+    final repository =
+        widget.pricingRepository ??
+        (PreviewControls.maybeOf(context) != null ? _previewPricing : null);
+    if (repository != null) {
+      if (repository is PreviewPricingRepository) repository.register(product);
+      await showDialog<void>(
+        context: context,
+        builder: (_) => PricingWorkbench(
+          repository: repository,
+          pharmacyId: widget.session.pharmacyId,
+          productId: product.id,
+        ),
+      );
+      if (mounted) setState(() {});
+      if (context.mounted) await context.read<CatalogCubit>().load();
+      return;
+    }
   }
 
   @override
@@ -148,7 +187,11 @@ class _CatalogViewState extends State<_CatalogView> {
                               final matchesCategory =
                                   _categoryId == null ||
                                   product.categoryId == _categoryId;
-                              return matchesQuery && matchesCategory;
+                              return matchesQuery &&
+                                  matchesCategory &&
+                                  (_verification == null ||
+                                      product.verificationStatus ==
+                                          _verification);
                             })
                             .toList(growable: false);
                         return RefreshIndicator(
@@ -182,6 +225,32 @@ class _CatalogViewState extends State<_CatalogView> {
                                     setState(() => _categoryId = id),
                               ),
                               const SizedBox(height: 28),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  ChoiceChip(
+                                    label: Text(strings.allVerificationStates),
+                                    selected: _verification == null,
+                                    onSelected: (_) =>
+                                        setState(() => _verification = null),
+                                  ),
+                                  for (final entry in {
+                                    'unverified': strings.unverified,
+                                    'pending': strings.pendingPharmacistReview,
+                                    'verified': strings.verified,
+                                    'rejected': strings.verificationRejected,
+                                  }.entries)
+                                    ChoiceChip(
+                                      label: Text(entry.value),
+                                      selected: _verification == entry.key,
+                                      onSelected: (_) => setState(
+                                        () => _verification = entry.key,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
                               _SectionHeading(
                                 title: strings.products,
                                 action: FilledButton.icon(
@@ -233,11 +302,13 @@ class _CatalogViewState extends State<_CatalogView> {
                                 ...products.map(
                                   (product) => _ProductCard(
                                     product: product,
-                                    offer: _offers[product.id],
+                                    regularPrice: _previewState(product.id)
+                                        ?.regular,
+                                    offer: _immediatePreviewOffer(product.id),
                                     onManageOffer:
                                         PreviewControls.maybeOf(context) !=
-                                                null &&
-                                            product.productKind != 'medicine'
+                                                null ||
+                                            widget.pricingRepository != null
                                         ? () => _editOffer(context, product)
                                         : null,
                                     categoryName: _categoryName(
@@ -429,6 +500,7 @@ class _ProductCard extends StatelessWidget {
     required this.strings,
     this.offer,
     this.onManageOffer,
+    this.regularPrice,
   });
 
   final CatalogProduct product;
@@ -436,6 +508,7 @@ class _ProductCard extends StatelessWidget {
   final AppLocalizations strings;
   final PriceOffer? offer;
   final VoidCallback? onManageOffer;
+  final EgpAmount? regularPrice;
 
   @override
   Widget build(BuildContext context) {
@@ -478,24 +551,18 @@ class _ProductCard extends StatelessWidget {
                           _statusLabel(product.listingStatus, strings),
                         ),
                       ),
-                      Chip(
-                        label: Text(
-                          product.verificationStatus == 'verified'
-                              ? strings.verified
-                              : strings.unverified,
-                        ),
-                      ),
+                      VerificationBadge(status: product.verificationStatus),
                     ],
                   ),
                   PriceLabel(
-                    regular: _priceAmount(product.sellingPrice),
+                    regular: regularPrice ?? _priceAmount(product.sellingPrice),
                     offer: offer,
                     confirmationLabel: strings.priceConfirmation,
                   ),
                   if (onManageOffer != null)
                     TextButton(
                       onPressed: onManageOffer,
-                      child: Text(strings.manageOffer),
+                      child: Text(strings.pricingWorkspace),
                     ),
                   Text('${strings.minimumStock}: ${product.minimumStock}'),
                 ],

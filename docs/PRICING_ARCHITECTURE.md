@@ -71,6 +71,30 @@ review evidence and Cairo daylight-saving conversion. Positive authorized-role,
 concurrent mutation, overlap and idempotency execution tests need an approved
 genuine development Auth identity; they have **not** run.
 
-Remaining: complete live staff offer editor and scheduling controls, verified
-price evidence provisioning, cart repricing notifications, server checkout/POS,
-immutable real order-line snapshots/receipts/reports and their integration tests.
+## Pricing workbench follow-up
+
+The catalog now opens `PricingWorkbench` through an injected
+`PricingWorkspaceRepository`. `PricingRepository` reads existing RLS tables with
+pharmacy/product filters, separates raw reference claims from reviewed evidence
+and package descriptions, and loads the latest 50 audit entries. It invokes the
+existing protected mutation RPCs; no new schema, grants or review-write path.
+Positive authenticated integration acceptance remains pending even though the
+production adapter and presentation are implemented and contract-tested.
+
+The workbench supports regular-price updates, applying a reviewed fixed official
+price, fixed/percentage/promotional-price inputs, optional Cairo schedules,
+editing, cancelling and history. Failed mutation retries retain their
+payload-bound request ID. UTC schedules are displayed explicitly and require
+confirming Cairo wall-clock bounds on replacement; the UI does not guess Cairo
+offsets from device time. Enabled offers are not labelled currently active.
+
+`PreviewPricingRepository` is separately injected and uses no database identity.
+It preserves management edits across routes until preview exit. Undated enabled
+sample offers render genuine sample originals crossed out; dated sample offers
+remain scheduling demonstrations, not timezone-verified live offers. This state
+is not yet shared with customer cart, storefront or POS.
+
+Remaining: genuine authorized editor/RPC acceptance, verified price evidence
+provisioning, full Cairo display/edit ergonomics, cross-experience offer state,
+cart repricing notifications, server checkout/POS, immutable real order-line
+snapshots/receipts/reports and their integration tests.

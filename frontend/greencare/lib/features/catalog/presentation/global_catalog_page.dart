@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/catalog.dart';
 import '../domain/global_catalog_repository.dart';
 import 'global_catalog_cubit.dart';
+import 'verification_badge.dart';
 
 /// واجهة قابلة للاختبار دون جلسات التطوير القديمة؛ ربطها ينتظر هوية Supabase.
 class GlobalCatalogPage extends StatelessWidget {
@@ -147,11 +148,7 @@ class _GlobalCatalogViewState extends State<_GlobalCatalogView> {
                         ),
                         if (product.brand != null) Text(product.brand!),
                         Text(catalogProductKindLabel(product.productKind, s)),
-                        Text(
-                          product.verificationStatus == 'verified'
-                              ? s.verified
-                              : s.unverified,
-                        ),
+                        VerificationBadge(status: product.verificationStatus),
                         Text(s.marketEvidenceNotice),
                         if (product.sourceName != null)
                           Text(
