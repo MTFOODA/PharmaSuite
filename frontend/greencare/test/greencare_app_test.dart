@@ -35,6 +35,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('INV-DEMO-001'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Add supplier'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add supplier'));
     await tester.pumpAndSettle();
     await tester.enterText(

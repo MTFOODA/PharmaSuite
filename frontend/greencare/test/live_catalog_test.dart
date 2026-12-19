@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
+import 'package:greencare/features/catalog/data/egyptian_reference_repository.dart';
 import 'package:greencare/features/catalog/data/reference_catalog_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -14,6 +16,37 @@ void main() {
   tearDown(() async {
     if (configured) await client.dispose();
   });
+
+  test('live Egyptian community candidates remain unverified and separate from store products', () async {
+    final dio = Dio();
+    try {
+      final repository = EgyptianReferenceRepository(
+        ReferenceCatalogRepository(client),
+        dio,
+      );
+      final rows = await repository.searchGlobalCatalog(
+        pharmacyId: '',
+        query: 'concor',
+        productKind: 'medicine',
+        limit: 2,
+      );
+      expect(rows, isNotEmpty);
+      expect(
+        rows.every(
+          (p) =>
+              p.id.startsWith('eg-drugs:') &&
+              p.verificationStatus == 'unverified',
+        ),
+        isTrue,
+      );
+      expect(
+        rows.every((p) => p.sourceLicense?.contains('CC BY 4.0') == true),
+        isTrue,
+      );
+    } finally {
+      dio.close();
+    }
+  }, skip: !configured ? 'Requires public runtime defines' : false);
 
   test(
     'live reference search preserves attribution and supports pagination',

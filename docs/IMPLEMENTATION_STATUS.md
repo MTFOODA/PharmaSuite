@@ -1,5 +1,47 @@
 # Implementation status
 
+## Active batch — 2026-12-19
+
+Inherited UI-REBUILD-001 is partial; preserving six uncommitted reconstruction
+files on `development/supabase-runtime` at `01ba9d2`. Reproduced the failed step:
+formatting and analysis pass; three widget tests failed due to a customer
+sidebar logo overflow and a supplier test tapping an offscreen button. Fixed
+the bounded logo and made that test reveal the scrolled action before tapping.
+Continuing shared typography/responsive reconstruction and exact EGP pricing.
+Browser/native UI hosts are unavailable and the Figma URL is not retrievable
+through web tools; use the direct measured audit without claiming new parity.
+
+### Verified implementation batch
+
+- Preserved the six inherited visual edits and bundled the audited Manrope,
+  DM Sans and Noto Sans Arabic fonts with licenses. Shared typography applies
+  across all 17 reachable preview destinations. Screen parity remains Partial.
+- Runtime medicine-candidate search now uses the documented eg-drugs public
+  API, with Unicode queries, pagination, request coalescing, bounded caching and
+  conservative throttling. Source attribution and unverified status are explicit.
+  A new test exposed/fixed a future self-dependency in request cleanup.
+- Synchronized 1,000 attributed candidates into Supabase at upstream revision
+  `64660b26950a13289d43107a42e4b075bbb73be5`. Claims stay separate from verified
+  ingredients, origin, regulatory eligibility and official/pharmacy prices.
+- Applied four additive migrations: pricing reviews/offers/audit/idempotency,
+  safe server quote, community provenance, private RPC implementations. Seven
+  migrations total, all 15 application tables have RLS, no exposed definer body.
+  Catalog and pricing rolled-back SQL checks passed; fixture absence verified.
+  Advisors now report only the pre-existing out-of-scope public helper grants.
+- Shared exact-EGP model/price label, preview offer editor, expiry/rounding and
+  immutable sample price snapshots implemented. Live mutations use locked,
+  tenant/role-checked RPCs with regulatory review gates, Cairo schedules and
+  append-only audit. Genuine authorized mutation/concurrency tests remain unrun.
+- Most recent completed checks: analysis clean, 45 local tests passed and three
+  separately executed live catalog checks passed. Debug preview Web and Android
+  builds passed. Final management-only offer integration passed analysis and
+  the 45-test suite (three live tests skipped there, run separately above).
+  Windows/iOS not re-run.
+- Incomplete: fresh visual comparison, exact 17-screen parity/secondary flows,
+  trusted regulatory/clinical data, full live staff pricing UI, cross-experience
+  offer state, real cart/POS/checkout/immutable order-line integration and all
+  authorized workflow tests. See `PRICING_ARCHITECTURE.md` for concrete limits.
+
 ## UI reconstruction priority — 2026-12-19
 
 **Preview expansion, base `39b05a6`:** Reports now has a fictional chart and

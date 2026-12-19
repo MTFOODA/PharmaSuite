@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../pricing/domain/egp_price.dart';
+import '../../pricing/presentation/price_label.dart';
 
 enum DemoProduct { care, wellness, bandage }
 
@@ -11,10 +13,12 @@ class DemoOrder {
     required this.number,
     required this.totalMinor,
     required this.items,
+    this.unitPriceSnapshots = const {},
   });
   final int number;
   final int totalMinor;
   final int items;
+  final Map<DemoProduct, int> unitPriceSnapshots;
 }
 
 /// سلة وطلبات تجريبية منعزلة، دون اتصال دفع أو حجز مخزون.
@@ -25,16 +29,20 @@ class DemoShoppingState {
     this.name = '',
     this.email = '',
     this.address = '',
+    this.offers = const {},
   });
   final Map<DemoProduct, int> cart;
   final List<DemoOrder> orders;
   final String name;
   final String email;
   final String address;
+  final Map<DemoProduct, PriceOffer> offers;
+  int unitPrice(DemoProduct product) =>
+      offers[product]?.effectiveAt(DateTime.now()).minor ?? demoPrice(product);
 
   int get subtotal => cart.entries.fold(
     0,
-    (sum, line) => sum + demoPrice(line.key) * line.value,
+    (sum, line) => sum + unitPrice(line.key) * line.value,
   );
   int get count => cart.values.fold(0, (sum, quantity) => sum + quantity);
 }
@@ -42,6 +50,23 @@ class DemoShoppingState {
 /// يغيّر بيانات المعاينة المؤقتة فقط ولا يرسل أي طلب إلى الخادم.
 class DemoShoppingCubit extends Cubit<DemoShoppingState> {
   DemoShoppingCubit() : super(const DemoShoppingState());
+
+  /// العرض محلي؛ السعر الأصلي ثابت ولقطة الطلب لا تتغير بعد حفظه.
+  void setOffer(DemoProduct product, PriceOffer offer) {
+    if (offer.regular.minor != demoPrice(product)) {
+      throw const FormatException('Regular price mismatch');
+    }
+    emit(
+      DemoShoppingState(
+        cart: state.cart,
+        orders: state.orders,
+        name: state.name,
+        email: state.email,
+        address: state.address,
+        offers: Map.unmodifiable({...state.offers, product: offer}),
+      ),
+    );
+  }
 
   void change(DemoProduct product, int delta) {
     final cart = Map<DemoProduct, int>.of(state.cart);
@@ -59,6 +84,7 @@ class DemoShoppingCubit extends Cubit<DemoShoppingState> {
         name: state.name,
         email: state.email,
         address: state.address,
+        offers: state.offers,
       ),
     );
   }
@@ -71,6 +97,7 @@ class DemoShoppingCubit extends Cubit<DemoShoppingState> {
         name: name,
         email: email,
         address: address,
+        offers: state.offers,
       ),
     );
   }
@@ -82,6 +109,10 @@ class DemoShoppingCubit extends Cubit<DemoShoppingState> {
       number: state.orders.length + 1,
       totalMinor: state.subtotal + 3500,
       items: state.count,
+      unitPriceSnapshots: Map.unmodifiable({
+        for (final product in state.cart.keys)
+          product: state.unitPrice(product),
+      }),
     );
     emit(
       DemoShoppingState(
@@ -89,6 +120,7 @@ class DemoShoppingCubit extends Cubit<DemoShoppingState> {
         name: state.name,
         email: state.email,
         address: state.address,
+        offers: state.offers,
       ),
     );
   }
@@ -172,7 +204,14 @@ class DemoProducts extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            Text(_money(demoPrice(product))),
+                            BlocBuilder<DemoShoppingCubit, DemoShoppingState>(
+                              bloc: cubit,
+                              builder: (context, state) => PriceLabel(
+                                regular: EgpAmount(demoPrice(product)),
+                                offer: state.offers[product],
+                                confirmationLabel: s.priceConfirmation,
+                              ),
+                            ),
                             BlocBuilder<DemoShoppingCubit, DemoShoppingState>(
                               bloc: cubit,
                               builder: (context, state) => OutlinedButton(
@@ -222,67 +261,77 @@ class DemoCartView extends StatelessWidget {
               label: Text(s.demoContinueShopping),
             ),
           ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    s.demoOrderSummary,
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 12),
-                  if (state.cart.isEmpty) Text(s.posEmptyBasket),
-                  for (final entry in state.cart.entries)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const CircleAvatar(
-                        child: Icon(Icons.inventory_2_outlined),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 672),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        s.demoOrderSummary,
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w800),
                       ),
-                      title: Text(demoProductName(s, entry.key)),
-                      subtitle: Text(_money(demoPrice(entry.key))),
-                      trailing: Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          IconButton(
-                            tooltip: s.posRemove,
-                            onPressed: () => cubit.change(entry.key, -1),
-                            icon: const Icon(Icons.remove_circle_outline),
+                      const SizedBox(height: 12),
+                      if (state.cart.isEmpty) Text(s.posEmptyBasket),
+                      for (final entry in state.cart.entries)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(demoProductName(s, entry.key)),
+                          subtitle: PriceLabel(
+                            regular: EgpAmount(demoPrice(entry.key)),
+                            offer: state.offers[entry.key],
+                            confirmationLabel: s.priceConfirmation,
                           ),
-                          Text('${entry.value}'),
-                          IconButton(
-                            tooltip: s.posIncrease,
-                            onPressed: entry.value < 9
-                                ? () => cubit.change(entry.key, 1)
-                                : null,
-                            icon: const Icon(Icons.add_circle_outline),
+                          trailing: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              IconButton(
+                                tooltip: s.posRemove,
+                                onPressed: () => cubit.change(entry.key, -1),
+                                icon: const Icon(Icons.remove),
+                              ),
+                              Text('${entry.value}'),
+                              IconButton(
+                                tooltip: s.posIncrease,
+                                onPressed: entry.value < 9
+                                    ? () => cubit.change(entry.key, 1)
+                                    : null,
+                                icon: const Icon(Icons.add),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
+                      const Divider(height: 32),
+                      _amount(s.demoSubtotal, _money(state.subtotal)),
+                      _amount(
+                        s.demoDeliveryFee,
+                        _money(state.cart.isEmpty ? 0 : 3500),
                       ),
-                    ),
-                  const Divider(height: 32),
-                  _amount(s.demoSubtotal, _money(state.subtotal)),
-                  _amount(
-                    s.demoDeliveryFee,
-                    _money(state.cart.isEmpty ? 0 : 3500),
+                      _amount(
+                        s.demoTotal,
+                        _money(
+                          state.subtotal + (state.cart.isEmpty ? 0 : 3500),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: state.cart.isEmpty
+                            ? null
+                            : () => showDialog<void>(
+                                context: context,
+                                builder: (_) =>
+                                    _DemoCheckoutDialog(cubit: cubit),
+                              ),
+                        child: Text(s.demoCheckout),
+                      ),
+                    ],
                   ),
-                  _amount(
-                    s.demoTotal,
-                    _money(state.subtotal + (state.cart.isEmpty ? 0 : 3500)),
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: state.cart.isEmpty
-                        ? null
-                        : () => showDialog<void>(
-                            context: context,
-                            builder: (_) => _DemoCheckoutDialog(cubit: cubit),
-                          ),
-                    child: Text(s.demoCheckout),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -482,31 +531,59 @@ class _DemoCustomerProfileViewState extends State<DemoCustomerProfileView> {
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
-                TextField(
-                  controller: _name,
-                  decoration: InputDecoration(labelText: s.demoName),
-                ),
-                TextField(
-                  controller: _email,
-                  decoration: InputDecoration(labelText: s.demoEmail),
-                ),
-                TextField(
-                  controller: _address,
-                  decoration: InputDecoration(labelText: s.demoSavedAddress),
+                const SizedBox(height: 16),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth >= 600
+                        ? (constraints.maxWidth - 12) / 2
+                        : constraints.maxWidth;
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        SizedBox(
+                          width: width,
+                          child: TextField(
+                            controller: _name,
+                            decoration: InputDecoration(labelText: s.demoName),
+                          ),
+                        ),
+                        SizedBox(
+                          width: width,
+                          child: TextField(
+                            controller: _email,
+                            decoration: InputDecoration(labelText: s.demoEmail),
+                          ),
+                        ),
+                        SizedBox(
+                          width: width,
+                          child: TextField(
+                            controller: _address,
+                            decoration: InputDecoration(
+                              labelText: s.demoSavedAddress,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: () {
-                    widget.cubit.saveProfile(
-                      _name.text,
-                      _email.text,
-                      _address.text,
-                    );
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(s.demoProfileSaved)));
-                  },
-                  child: Text(s.saveSettings),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton(
+                    onPressed: () {
+                      widget.cubit.saveProfile(
+                        _name.text,
+                        _email.text,
+                        _address.text,
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(s.demoProfileSaved)),
+                      );
+                    },
+                    child: Text(s.saveSettings),
+                  ),
                 ),
               ],
             ),

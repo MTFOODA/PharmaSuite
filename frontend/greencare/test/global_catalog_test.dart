@@ -205,6 +205,7 @@ void main() {
         TextDirection.rtl,
       );
       await tester.ensureVisible(find.text('إعداد المنتج'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('إعداد المنتج'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('حفظ مسودة'));

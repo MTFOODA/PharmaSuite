@@ -120,30 +120,76 @@ class _DemoDashboardPageState extends State<DemoDashboardPage> {
                             Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: colors.primaryContainer,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    colors.primaryContainer,
+                                    colors.primaryContainer.withValues(
+                                      alpha: .55,
+                                    ),
+                                  ],
+                                  begin: AlignmentDirectional.centerStart,
+                                  end: AlignmentDirectional.centerEnd,
+                                ),
                                 borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: colors.outlineVariant,
+                                ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(
                                 children: [
-                                  Text(
-                                    strings.dashboardOverview,
-                                    style: TextStyle(
-                                      color: colors.primary,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 5,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: colors.surface.withValues(
+                                              alpha: .6,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            border: Border.all(
+                                              color: colors.outlineVariant,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            strings.dashboardOverview,
+                                            style: TextStyle(
+                                              color: colors.primary,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: 1,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          strings.dashboardWelcome,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headlineSmall,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(strings.dashboardWelcomeDetail),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    strings.dashboardWelcome,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineSmall
-                                        ?.copyWith(fontWeight: FontWeight.w800),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(strings.dashboardWelcomeDetail),
+                                  if (constraints.maxWidth >= 600) ...[
+                                    const SizedBox(width: 24),
+                                    Icon(
+                                      Icons.medical_services_outlined,
+                                      size: 96,
+                                      color: colors.primary.withValues(
+                                        alpha: .45,
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -290,16 +336,21 @@ class _MetricCard extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, size: 19, color: colors.primary),
+                  ),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       title,
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
-                  ),
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: colors.primaryContainer,
-                    child: Icon(icon, size: 19, color: colors.primary),
                   ),
                 ],
               ),

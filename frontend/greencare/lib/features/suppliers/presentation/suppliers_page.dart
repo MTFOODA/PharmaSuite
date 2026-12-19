@@ -111,7 +111,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                 padding: const EdgeInsets.all(24),
                                 children: [
                                   _WelcomeBanner(
-                                    title: strings.supplierDirectory,
+                                    title: strings.supplierTitle,
                                     subtitle: strings.purchaseHistory,
                                     action: canReceive
                                         ? Tooltip(
@@ -129,79 +129,167 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                         : null,
                                   ),
                                   const SizedBox(height: 20),
-                                  _SectionHeader(
-                                    title: strings.supplierDirectory,
-                                    action: canManage
-                                        ? FilledButton.icon(
-                                            onPressed: () =>
-                                                _createSupplier(context),
-                                            icon: const Icon(Icons.add),
-                                            label: Text(strings.addSupplier),
-                                          )
-                                        : null,
+                                  LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      final width = constraints.maxWidth >= 760
+                                          ? (constraints.maxWidth - 16) / 2
+                                          : constraints.maxWidth;
+                                      return Wrap(
+                                        spacing: 16,
+                                        runSpacing: 16,
+                                        children: [
+                                          SizedBox(
+                                            width: width,
+                                            child: Card(
+                                              margin: EdgeInsets.zero,
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(
+                                                  16,
+                                                ),
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment
+                                                          .stretch,
+                                                  children: [
+                                                    _SectionHeader(
+                                                      title: strings
+                                                          .supplierDirectory,
+                                                      action: canManage
+                                                          ? FilledButton.icon(
+                                                              onPressed: () =>
+                                                                  _createSupplier(
+                                                                    context,
+                                                                  ),
+                                                              icon: const Icon(
+                                                                Icons.add,
+                                                              ),
+                                                              label: Text(
+                                                                strings
+                                                                    .addSupplier,
+                                                              ),
+                                                            )
+                                                          : null,
+                                                    ),
+                                                    const SizedBox(height: 12),
+                                                    TextField(
+                                                      controller:
+                                                          _searchController,
+                                                      onChanged: (value) =>
+                                                          setState(
+                                                            () =>
+                                                                _query = value,
+                                                          ),
+                                                      decoration:
+                                                          InputDecoration(
+                                                            prefixIcon:
+                                                                const Icon(
+                                                                  Icons.search,
+                                                                ),
+                                                            hintText: strings
+                                                                .searchSuppliers,
+                                                          ),
+                                                    ),
+                                                    if (state.isLoading)
+                                                      const Padding(
+                                                        padding: EdgeInsets.all(
+                                                          28,
+                                                        ),
+                                                        child: Center(
+                                                          child:
+                                                              CircularProgressIndicator(),
+                                                        ),
+                                                      )
+                                                    else if (state.error !=
+                                                            null &&
+                                                        state.suppliers.isEmpty)
+                                                      _EmptyState(
+                                                        icon: Icons
+                                                            .cloud_off_outlined,
+                                                        message: strings
+                                                            .devSessionLoadFailed,
+                                                        action: TextButton(
+                                                          onPressed: context
+                                                              .read<
+                                                                SuppliersCubit
+                                                              >()
+                                                              .load,
+                                                          child: Text(
+                                                            strings.retry,
+                                                          ),
+                                                        ),
+                                                      )
+                                                    else if (suppliers.isEmpty)
+                                                      _EmptyState(
+                                                        icon: Icons
+                                                            .local_shipping_outlined,
+                                                        message:
+                                                            strings.noSuppliers,
+                                                      )
+                                                    else
+                                                      ...suppliers.map(
+                                                        (
+                                                          supplier,
+                                                        ) => _SupplierCard(
+                                                          supplier: supplier,
+                                                          activeLabel:
+                                                              strings.active,
+                                                          inactiveLabel:
+                                                              strings.inactive,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: width,
+                                            child: Card(
+                                              margin: EdgeInsets.zero,
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(
+                                                  16,
+                                                ),
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment
+                                                          .stretch,
+                                                  children: [
+                                                    _SectionHeader(
+                                                      title: strings
+                                                          .purchaseHistory,
+                                                    ),
+                                                    const SizedBox(height: 12),
+                                                    if (state.purchases.isEmpty)
+                                                      _EmptyState(
+                                                        icon: Icons
+                                                            .receipt_long_outlined,
+                                                        message:
+                                                            strings.noPurchases,
+                                                      )
+                                                    else
+                                                      ...state.purchases.map(
+                                                        (
+                                                          purchase,
+                                                        ) => _PurchaseCard(
+                                                          purchase: purchase,
+                                                          invoiceLabel: strings
+                                                              .purchaseInvoice,
+                                                          dateLabel: strings
+                                                              .purchaseDate,
+                                                          subtotalLabel:
+                                                              strings.subtotal,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
                                   ),
-                                  const SizedBox(height: 12),
-                                  TextField(
-                                    controller: _searchController,
-                                    onChanged: (value) =>
-                                        setState(() => _query = value),
-                                    decoration: InputDecoration(
-                                      prefixIcon: const Icon(Icons.search),
-                                      hintText: strings.searchSuppliers,
-                                      border: const OutlineInputBorder(),
-                                    ),
-                                  ),
-                                  if (state.isLoading)
-                                    const Padding(
-                                      padding: EdgeInsets.all(28),
-                                      child: Center(
-                                        child: CircularProgressIndicator(),
-                                      ),
-                                    )
-                                  else if (state.error != null &&
-                                      state.suppliers.isEmpty)
-                                    _EmptyState(
-                                      icon: Icons.cloud_off_outlined,
-                                      message: strings.devSessionLoadFailed,
-                                      action: TextButton(
-                                        onPressed: context
-                                            .read<SuppliersCubit>()
-                                            .load,
-                                        child: Text(strings.retry),
-                                      ),
-                                    )
-                                  else if (suppliers.isEmpty)
-                                    _EmptyState(
-                                      icon: Icons.local_shipping_outlined,
-                                      message: strings.noSuppliers,
-                                    )
-                                  else
-                                    ...suppliers.map(
-                                      (supplier) => _SupplierCard(
-                                        supplier: supplier,
-                                        activeLabel: strings.active,
-                                        inactiveLabel: strings.inactive,
-                                      ),
-                                    ),
-                                  const SizedBox(height: 28),
-                                  _SectionHeader(
-                                    title: strings.purchaseHistory,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  if (state.purchases.isEmpty)
-                                    _EmptyState(
-                                      icon: Icons.receipt_long_outlined,
-                                      message: strings.noPurchases,
-                                    )
-                                  else
-                                    ...state.purchases.map(
-                                      (purchase) => _PurchaseCard(
-                                        purchase: purchase,
-                                        invoiceLabel: strings.purchaseInvoice,
-                                        dateLabel: strings.purchaseDate,
-                                        subtotalLabel: strings.subtotal,
-                                      ),
-                                    ),
                                 ],
                               ),
                             );
@@ -286,33 +374,20 @@ class _WelcomeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Row(
-          children: [
-            Icon(
-              Icons.local_pharmacy_outlined,
-              size: 36,
-              color: colors.primary,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 4),
-                  Text(subtitle),
-                ],
-              ),
-            ),
-            ?action,
-          ],
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 4),
+              Text(subtitle),
+            ],
+          ),
         ),
-      ),
+        ?action,
+      ],
     );
   }
 }

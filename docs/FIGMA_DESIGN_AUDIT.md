@@ -1,5 +1,22 @@
 # Approved design audit
 
+## Reconstruction batch — 2026-12-19
+
+Preserved and completed checks for the six inherited visual edits: dashboard
+composition, customer hero/category/product/cart composition, supplier split
+panels and shared shell/theme. Bundled audited Manrope/DM Sans/Noto Sans Arabic
+fonts with local licenses. Corrected the customer sidebar logo overflow and
+settled scrolling before test interactions. All 17 preview destinations remain
+reachable; the existing navigation/theme/RTL tests pass. Shared offer-price
+styling/editor is available on isolated sample products.
+
+**No new visual parity acceptance:** browser access host and native computer
+pipe are unavailable; the actual Figma URL also failed retrieval through web
+tools. Fresh desktop/tablet/mobile screenshots cannot be reviewed in this
+session. The measured direct audit below remains the reference. All screen
+checklist rows remain Partial / not visually verified; interactions and live
+business connections not explicitly implemented remain incomplete.
+
 ## Direct reinspection — 2026-12-19 (in progress)
 
 The supplied URL was opened directly and rendered **GreenCare | Pharmacy &

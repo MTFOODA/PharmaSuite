@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/management_navigation.dart';
+import '../../../app/preview_controls.dart';
+import '../../pricing/domain/egp_price.dart';
+import '../../pricing/presentation/price_label.dart';
+import '../../pricing/presentation/offer_editor_dialog.dart';
 import '../../../features/dev_sessions/domain/dev_session.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/catalog_repository.dart';
@@ -26,6 +30,14 @@ String _productKindLabel(String kind, AppLocalizations strings) =>
       'other' => strings.kindOther,
       _ => kind,
     };
+
+EgpAmount? _priceAmount(String value) {
+  try {
+    return EgpAmount.parse(value);
+  } on FormatException {
+    return null;
+  }
+}
 
 /// يعرض كتالوج الصيدلية مع إبقاء المنتجات المخصصة مسودات غير موثقة.
 class CatalogPage extends StatelessWidget {
@@ -68,6 +80,18 @@ class _CatalogViewState extends State<_CatalogView> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   String? _categoryId;
+  final _offers = <String, PriceOffer>{};
+
+  Future<void> _editOffer(BuildContext context, CatalogProduct product) async {
+    final regular = _priceAmount(product.sellingPrice);
+    if (regular == null) return;
+    final offer = await showDialog<PriceOffer>(
+      context: context,
+      builder: (_) =>
+          OfferEditorDialog(regular: regular, existing: _offers[product.id]),
+    );
+    if (mounted && offer != null) setState(() => _offers[product.id] = offer);
+  }
 
   @override
   void dispose() {
@@ -209,6 +233,13 @@ class _CatalogViewState extends State<_CatalogView> {
                                 ...products.map(
                                   (product) => _ProductCard(
                                     product: product,
+                                    offer: _offers[product.id],
+                                    onManageOffer:
+                                        PreviewControls.maybeOf(context) !=
+                                                null &&
+                                            product.productKind != 'medicine'
+                                        ? () => _editOffer(context, product)
+                                        : null,
                                     categoryName: _categoryName(
                                       categories,
                                       product.categoryId,
@@ -396,11 +427,15 @@ class _ProductCard extends StatelessWidget {
     required this.product,
     required this.categoryName,
     required this.strings,
+    this.offer,
+    this.onManageOffer,
   });
 
   final CatalogProduct product;
   final String? categoryName;
   final AppLocalizations strings;
+  final PriceOffer? offer;
+  final VoidCallback? onManageOffer;
 
   @override
   Widget build(BuildContext context) {
@@ -452,7 +487,16 @@ class _ProductCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Text('${strings.sellingPrice}: ${product.sellingPrice}'),
+                  PriceLabel(
+                    regular: _priceAmount(product.sellingPrice),
+                    offer: offer,
+                    confirmationLabel: strings.priceConfirmation,
+                  ),
+                  if (onManageOffer != null)
+                    TextButton(
+                      onPressed: onManageOffer,
+                      child: Text(strings.manageOffer),
+                    ),
                   Text('${strings.minimumStock}: ${product.minimumStock}'),
                 ],
               ),

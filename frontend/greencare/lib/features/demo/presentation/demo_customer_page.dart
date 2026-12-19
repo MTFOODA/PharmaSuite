@@ -162,21 +162,59 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Text(
-                        'GreenCare',
-                        style: Theme.of(context).textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.add,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'GreenCare',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     for (final item in destinations)
-                      Material(
-                        color: Colors.transparent,
-                        child: ListTile(
-                          leading: Icon(item.icon),
-                          selected: item.section == _section,
-                          title: Text(item.label),
-                          onTap: () => setState(() => _section = item.section),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 2,
+                        ),
+                        child: Material(
+                          color: item.section == _section
+                              ? Theme.of(context).colorScheme.primaryContainer
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                          child: ListTile(
+                            dense: true,
+                            minLeadingWidth: 20,
+                            horizontalTitleGap: 12,
+                            leading: Icon(item.icon, size: 20),
+                            selected: item.section == _section,
+                            title: Text(
+                              item.label,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            onTap: () =>
+                                setState(() => _section = item.section),
+                          ),
                         ),
                       ),
                   ],
@@ -302,21 +340,69 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
           ),
           const SizedBox(height: 16),
           if (widget.repository == null) Text(s.runtimeConfigurationRequired),
-          for (final kind
-              in widget.repository?.supportedProductKinds ?? <String>[])
-            Card(
-              child: ListTile(
-                leading: const CircleAvatar(
-                  child: Icon(Icons.category_outlined),
-                ),
-                title: Text(catalogProductKindLabel(kind, s)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  _catalog?.search(kind: kind);
-                  setState(() => _section = _CustomerSection.shop);
-                },
-              ),
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 850
+                  ? 4
+                  : constraints.maxWidth >= 500
+                  ? 3
+                  : 2;
+              final width =
+                  (constraints.maxWidth - (columns - 1) * 12) / columns;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final kind
+                      in widget.repository?.supportedProductKinds ?? <String>[])
+                    SizedBox(
+                      width: width,
+                      child: Card(
+                        margin: EdgeInsets.zero,
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () {
+                            _catalog?.search(kind: kind);
+                            setState(() => _section = _CustomerSection.shop);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primaryContainer,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    Icons.category_outlined,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  catalogProductKindLabel(kind, s),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ],
       );
     }

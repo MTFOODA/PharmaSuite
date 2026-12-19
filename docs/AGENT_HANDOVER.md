@@ -1,5 +1,52 @@
 # Agent handover
 
+## Latest batch — 2026-12-19 (authoritative)
+
+- Resumed branch `development/supabase-runtime` at `01ba9d2` with six uncommitted
+  visual files. Preserved them. Reproduced prior exit 1: formatting and analysis
+  passed; tests failed on customer sidebar logo overflow and offscreen supplier
+  interactions. Fixed logo bounds and settled scroll positioning in tests.
+- Shared approved fonts are bundled locally (Manrope/DM Sans/Noto Sans Arabic),
+  with OFL licenses. Retained dashboard/customer/supplier reconstruction. All
+  17 preview routes exist but visual parity and many interactions remain partial.
+  CUA browser host/native pipe unavailable; direct Figma web retrieval failed.
+  No new screenshot or visual parity acceptance is claimed.
+- EgyptianReferenceRepository is registered in runtime DI: choose Medicine and
+  submit name/ingredient/barcode. Public eg-drugs API verified with live results;
+  current LICENSE-DATA permits CC BY 4.0 reuse. Records stay unverified, with
+  attribution, conservative throttling/coalescing/5-minute 32-page cache. No
+  clinical descriptions, manufacturing-origin inference or official prices.
+- `sync_egyptian_catalog.ps1` synchronized 1,000 candidates at pinned revision
+  `64660b26950a13289d43107a42e4b075bbb73be5`. Raw source claims are isolated from
+  verified clinical and pharmacy fields. No stock/price overwrite or public
+  medicine-policy relaxation. Duplicate identity uses provider+external ID.
+- Added/applied `20261219004950`, `20261219005209`, `20261219005635`,
+  `20261219005852`: EGP reviews/offers/audit/idempotency, consistent quote,
+  candidate provenance and private privileged RPC bodies/public invoker wrappers.
+  Seven migrations total; 15/15 tables have RLS; exposed definer count zero.
+  Both catalog/pricing rolled-back SQL suites pass. No Auth changes, paid
+  resources, schema reset or unrelated-record deletion.
+- Shared exact-money model, strikethrough price component and non-medicine
+  management-preview offer editor added. Preview cart offer calculations and
+  immutable unit-price snapshots tested. These are not live sale/order writes;
+  management and customer preview offer state is not yet shared. Server offer
+  scheduling uses Cairo timestamps, conflicts are serialized by product locks,
+  request reuse is actor/payload-bound, audit is append-only, medicines locked
+  to regulatory review and fixed official price; medicine offers denied.
+- Final checks: analysis clean; all 45 local tests pass (three live tests skip
+  in the default suite); all three opt-in live catalog tests passed separately;
+  debug preview Web/Android builds passed. Final management-only offer UI was
+  checked with analysis and the full suite. Security advisors retain only the
+  unrelated pre-existing public.rls_auto_enable grants. SQL artifact synchronized.
+- Exact next tasks: (1) finish desktop/tablet/mobile/RTL/dark visual comparison
+  when CUA is available, then remaining screen/dialog reconstruction; (2) obtain
+  a permitted genuine Auth test identity for positive pricing/overlap/idempotency
+  and concurrency tests; (3) finish full offer scheduling/live staff editor,
+  checkout/POS revalidation and immutable real order snapshots. No final login
+  or OAuth UI. Do not treat community claims as EDA registration or prices.
+- See PRICING_ARCHITECTURE.md, CATALOG_PROVIDERS.md and the retained 17-screen
+  checklist for specific gaps. Prior sections below are historical.
+
 ## Current development runtime checkpoint — authoritative
 
 ### UI-REBUILD-001 — 2026-12-19, in progress

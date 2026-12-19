@@ -2,6 +2,42 @@
 
 ## Current integration status
 
+### New Egyptian community reference — 2026-12-19
+
+The current upstream [eg-drugs README](https://github.com/mahmoudfalous/eg-drugs)
+and [data license](https://github.com/mahmoudfalous/eg-drugs/blob/main/LICENSE-DATA)
+now document a free public REST API and CC BY 4.0 commercial/noncommercial data
+reuse. Older cached web content showed different restrictions; implementation
+was based on the directly retrieved current files. A bounded live request to
+`/v1/search?q=concor&page=1&limit=2` returned two records with pagination.
+The upstream documents Arabic/English/ingredient/barcode search, record details,
+barcode lookup, no API-key requirement, CORS and 60 requests/minute/IP. These are
+provider claims; no uptime guarantee, independently verified update SLA or
+official Egyptian regulatory status was established.
+
+`EgyptianReferenceRepository` is now registered in runtime DI. Choose Medicine
+and submit a name, ingredient or barcode. Requests are serialized at a
+conservative interval, coalesced and cached for five minutes (32 pages). Results
+are explicitly unverified community candidates, not store products. Clinical
+descriptions/warnings are not imported or displayed. Company data is not promoted
+to verified manufacturer/origin. No prices or registration/eligibility claims
+are asserted by the adapter; pharmacist confirmation remains required.
+
+`scripts/sync_egyptian_catalog.ps1` synchronized **1,000** candidates at revision
+`64660b26950a13289d43107a42e4b075bbb73be5`. Supabase holds bilingual names and
+separate raw source claims for ingredients, company, barcode, unit count and
+claimed prices. Claims are not normalized into verified clinical or official-price
+fields. Identity is provider + external record ID, preserving distinct package/
+strength/formulation rows instead of merging names. Re-sync updates reference
+metadata only. Existing public medicine restrictions and pharmacy prices/stock
+were preserved. Upstream collection provenance, barcode/package correctness,
+actual Egypt availability, manufacturer origin and price freshness are still
+unverified. This is **not** an EDA or licensed-distributor feed.
+
+Rx/OTC eligibility, official medicine prices, verified imported/local origin,
+regulated-device/supplement coverage and licensed product images still need
+authoritative evidence or an authorized supplier import. They remain incomplete.
+
 **Open Beauty Facts is integrated:** one bounded Egypt-filtered API page yielded
 39 named products, imported by `scripts/sync_open_catalog.ps1` into Supabase.
 The runtime reads them through `browse_reference_catalog`, with source URLs

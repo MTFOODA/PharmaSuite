@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-19 — reconstruction, Egyptian references and EGP foundation
+
+- Preserved the inherited six-file visual batch; fixed its sidebar overflow and
+  scroll-test failures. Bundled approved Manrope/DM Sans/Arabic typography with
+  font licenses. Shared styling reaches all preview destinations; visual parity
+  remains unverified because browser/native inspection tools are unavailable.
+- Added live attributed Egyptian community search with caching/throttling and
+  synchronized 1,000 pinned, unverified candidates to Supabase. No clinical
+  descriptions, official prices, stock or manufacturer/origin claims inferred.
+- Applied tenant-protected EGP pricing/offers, regulatory review/publishing
+  guards, idempotency, Cairo scheduling, audit and server quotes. Moved elevated
+  implementations to the private schema while preserving RPC signatures.
+- Added exact-money/offer and immutable sample-history tests, shared price UI
+  and isolated management offer editor. Live business integration remains
+  incomplete. Catalog/pricing SQL tests roll back fully; public SDK checks pass.
+  Final analysis/45 local tests and all three separate live catalog tests pass;
+  preview Web and Android debug builds pass. Windows/iOS were not rerun.
+
 ## 2026-12-19
 
 - UI-REBUILD-001: expanded fictional reports, staff, settings, customer cart,

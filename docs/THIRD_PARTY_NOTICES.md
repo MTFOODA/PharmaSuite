@@ -1,5 +1,26 @@
 # Open catalog attribution and reuse
 
+## Egyptian Drug Database community candidates
+
+Egyptian Drug Database (`eg-drugs`) by Mahmoud Mohamed:
+https://github.com/mahmoudfalous/eg-drugs
+
+Candidate data is reused under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+as stated by the directly retrieved current LICENSE-DATA. The Supabase snapshot
+uses revision `64660b26950a13289d43107a42e4b075bbb73be5`; runtime API results may
+reflect a newer revision. The app displays source name, record URL and license.
+Changes: fields selected/renamed, unverified source claims separated, clinical
+descriptions omitted, no origin/registration/eligibility/official price inferred.
+This attribution does not imply endorsement or independent verification.
+
+## Bundled interface typography
+
+Manrope, DM Sans and Noto Sans Arabic are bundled from the official Google Fonts
+repository under SIL Open Font License 1.1. Each font's license is retained in
+`frontend/greencare/assets/fonts`. Rendering makes no font-provider requests.
+
+## Open Beauty Facts
+
 GreenCare's public reference catalog currently contains community product
 records from **Open Beauty Facts**. The application shows each record's source
 name, canonical product URL, and `ODbL 1.0 / DbCL 1.0` notice. No product photos

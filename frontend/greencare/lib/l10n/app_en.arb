@@ -284,7 +284,7 @@
   "nextPage": "Next",
   "globalCatalog": "Global catalog",
   "runtimeConfigurationRequired": "The catalog connection is not configured for this build.",
-  "globalCatalogNotice": "Search authorized reference sources. Coverage and verification depend on the source.",
+  "globalCatalogNotice": "Cosmetics use synchronized open references. Choose Medicine and search a name, ingredient or barcode for Egyptian community candidates. These are unverified references; registration, eligibility and prices require pharmacist confirmation.",
   "marketEvidenceNotice": "Egyptian availability and dispensing eligibility require separate verification.",
   "searchCatalog": "Search catalog",
   "configureProduct": "Configure product",
@@ -292,4 +292,12 @@
   "selectionNoStockNotice": "Saving a draft does not receive stock. Record batches and expiry through purchasing.",
   "saveDraft": "Save draft",
   "requiredField": "Required"
+  ,"manageOffer": "Manage offer"
+  ,"promotionalPrice": "Promotional price (EGP)"
+  ,"fixedDiscount": "Amount saved (EGP)"
+  ,"percentDiscount": "Discount percentage"
+  ,"offerValue": "Offer value"
+  ,"invalidOffer": "Enter a valid discount below the regular price."
+  ,"priceConfirmation": "Price requires pharmacist confirmation"
+  ,"offerPreviewOnly": "Isolated offer preview. Live offers require authorized product review. Server schedules use Africa/Cairo."
 }

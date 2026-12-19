@@ -188,6 +188,8 @@ class ManagementNavigation extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                         child: ListTile(
                           dense: true,
+                          minLeadingWidth: 20,
+                          horizontalTitleGap: 12,
                           leading: Icon(item.icon, size: 20),
                           title: Text(
                             item.label,
@@ -305,7 +307,7 @@ class ManagementTopBar extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Container(
       height: GreenCareTokens.topBarHeight,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       decoration: BoxDecoration(
         color: colors.surface,
         border: Border(bottom: BorderSide(color: colors.outlineVariant)),
