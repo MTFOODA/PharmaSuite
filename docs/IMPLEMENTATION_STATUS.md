@@ -30,11 +30,13 @@ mobile bottom-sheet clipping by supplying the inner viewport and keeping mobile
 full bleed. Final release Web and Android debug builds passed after the
 background-prefetch refinement. Published Worker version
 `e50e1995-dfba-4b3b-85c0-9258477213cf` at
-https://pharmasuite.mtfooda.workers.dev. Windows
+https://pharmasuite.mtfooda.workers.dev.
 Hosted checks: nine HTTP/asset checks pass, including exact local/release bytes
 for both new background assets. CI-format check: 82 Dart files, zero changes.
-Windows
-build was attempted and stopped at the host's plugin symlink/Developer Mode
+Implementation commit `d6419fb` is pushed. Remote
+[CI run 50678876533](https://github.com/MTFOODA/PharmaSuite/actions/runs/50678876533)
+passed every step, including tests, Web build and SQL synchronization.
+Windows build was attempted and stopped at the host's plugin symlink/Developer Mode
 requirement. iOS requires macOS. No host security/system setting was changed.
 
 See [design system and library evaluation](PHARMA_GLASS_DESIGN.md) and

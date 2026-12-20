@@ -15,6 +15,8 @@
   Fixed mobile overlay clipping and waited for asset decoding in visual captures.
 - Final release Web/Android debug builds passed; deployed existing Worker version
   `e50e1995-dfba-4b3b-85c0-9258477213cf` with preserved remote variables.
+  Implementation `d6419fb` is pushed; remote CI run `50678876533` passed every
+  Flutter and SQL-artifact step. Nine deployed HTTP/asset checks pass.
   Windows host requires plugin symlink support and
   iOS requires macOS. Direct browser/device/reference timing acceptance pending.
 

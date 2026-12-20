@@ -40,8 +40,12 @@ no new infrastructure or DNS changes. Nine deployed HTTP/asset checks pass:
 index, bootstrap, JS, manifest, logo, icon, both backgrounds and SPA callback;
 release bytes match the local build. Exact CI format check: 82 files, zero changes.
 No SQL migration, protected live write,
-Auth bootstrap or account password test in this presentation batch. Git and CI
-evidence follows at delivery. Keep exact live browser/reference and
+Auth bootstrap or account password test in this presentation batch. Implementation
+commit `d6419fb` is pushed to `development/supabase-runtime`. Remote
+[CI run 50678876533](https://github.com/MTFOODA/PharmaSuite/actions/runs/50678876533)
+passed formatting, analysis, all tests, Web build and SQL artifact synchronization.
+PR connector remains unavailable (earlier 403); the updated draft and normal
+branch comparison remain available without changing protections. Keep exact live browser/reference and
 device motion acceptance separate; current browser/native capture hosts absent.
 
 ## Customer-mode / dark palette / logo follow-up — 2026-12-20

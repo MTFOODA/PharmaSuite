@@ -1,4 +1,4 @@
-﻿# Add PharmaSuite accounts, live pharmacy operations and branded deployment
+﻿# Add PharmaSuite accounts, pharmacy operations and pharmaceutical glass UI
 
 Base: `main`; head: `development/supabase-runtime`; state: Draft.
 
@@ -33,6 +33,8 @@ Git build settings; dashboard configuration remains a separate acceptance item.
 
 Validation: clean analysis; 101 local tests pass / three live skips; release Web
 and Android debug builds pass. Ten local/hosted migrations and combined SQL match.
+Implementation milestone `d6419fb` is pushed; remote CI run `50678876533` passed
+formatting, analysis, all tests, Web build and SQL artifact synchronization.
 Thirteen hosted Auth/initial-gate checks pass. Positive isolated hierarchy,
 purchasing, idempotency, role, tenant and provisioning SQL checks pass; application
 fixtures rolled back and only three tagged Auth users deleted. Postflight shows

@@ -91,6 +91,22 @@ only while loading; reduced motion makes it static. Background mesh motion is
 finite on entry; theme artwork crossfades rather than running an idle loop.
 Still references cannot establish exact motion timing; these are design choices.
 
+## Delivery evidence
+
+Implementation milestone: `d6419fb` on `development/supabase-runtime`.
+Pushed successfully; [remote CI run 50678876533](https://github.com/MTFOODA/PharmaSuite/actions/runs/50678876533)
+passed all steps, including SQL artifact synchronization.
+Final analysis is clean; 101 local tests pass, three opt-in live tests skip.
+Exact CI formatter checks 82 tracked Dart files with zero changes. Release Web
+and Android debug builds pass. The existing Cloudflare Worker is published at
+https://pharmasuite.mtfooda.workers.dev, version
+`e50e1995-dfba-4b3b-85c0-9258477213cf`. Nine HTTP/asset checks match verified
+release bytes, including both backgrounds and the refined emblem. No database,
+Auth, RLS, provider, DNS or infrastructure purchase changes in this batch.
+Windows build stops at host plugin symlink support; iOS requires macOS. The
+gallery records all-screen desktop pairs and the customer responsive matrix;
+live browser/device visual and animation acceptance remains pending.
+
 ## Performance and accessibility safeguards
 
 - One shared backdrop input for non-overlapping surfaces via BackdropGroup and

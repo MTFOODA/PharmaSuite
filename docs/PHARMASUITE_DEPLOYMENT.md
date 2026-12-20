@@ -51,8 +51,9 @@ integration settings are separate from a successful manual deployment.
   pharmacy. Newly created accounts also change their initial password first.
 - In the Google Cloud Web client, add this **Authorized redirect URI**:
   `https://ughstqmynlougwlwsbgm.supabase.co/auth/v1/callback`.
-  The supplied screenshot showed this list empty. Do not place the Cloudflare
-  callback here instead of the Supabase callback.
+  The latest screenshot contained a callback with `?utm_...` appended. Remove
+  every query parameter and use the exact URL above to fix
+  `redirect_uri_mismatch`. Do not place the Cloudflare callback here instead.
 - Supabase's site URL is the Cloudflare origin. Its redirect allowlist includes
   `https://pharmasuite.mtfooda.workers.dev/auth/callback` and
   `io.pharmasuite.app://login-callback`. Google was already enabled; its existing
