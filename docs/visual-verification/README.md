@@ -66,19 +66,19 @@ P = Pending direct verification. Automated preview checks do not replace it.
 | Point of Sale | P | P | P | Local basket tested | Latest layout; live quote/stock/receipt flow incomplete |
 | Orders | P | P | P | Preview filters/details | Latest layout and real order processing incomplete |
 | Inventory | P | P | P | Existing filters/repository tests | Latest layout, edit/transfer interactions incomplete |
-| Smart Shelves / Drawers | P | 12 automated variants; direct P | P | Hierarchy, search reveal, drawer opening, naming/classification tested locally | Latest Figma comparison; genuine layout persistence and inventory assignments incomplete |
+| Smart Shelves / Drawers | P | 12 automated variants; direct P | P | Hierarchy/reveal/drawer UI tested locally; scoped SQL persistence passed | Latest Figma comparison and inventory assignments/transfers incomplete |
 | Product Catalog | P | P | P | Price/offer forms and preview persistence tested | Latest composition, imagery and authorized live acceptance incomplete |
 | Stock Alerts | P | P | P | Preview filters | Latest layout and restock workflow incomplete |
 | Suppliers | P | P | P | Existing forms/repository tests | Latest layout and live authorized acceptance incomplete |
 | Reports | P | P | P | Fictional period selector | Real reporting/export and latest charts incomplete |
-| Staff | P | P | P | Local example dialog | Real permissions/accounts deferred; latest design unaccepted |
+| Staff | P | P | P | Real owner provisioning UI; scoped SQL role tests passed | Latest design and real browser flow unaccepted |
 | Settings | P | P | P | Local settings/preferences | Real settings persistence and latest design unaccepted |
 | Shop | P | P | P | Public references separate from fictional products | Latest imagery/product details and live storefront incomplete |
 | Categories | P | P | P | Local/reference filters | Latest category layout and motion unaccepted |
 | Favorites | P | P | P | Temporary favorites tested | Latest composition and live persistence incomplete |
 | Cart / Checkout | P | P | P | Isolated local checkout tested | Server repricing, stock/order/payment flow incomplete |
 | My Orders | P | P | P | Local history | Live tracking/immutable real receipts incomplete |
-| Profile | P | P | P | Local example form | Latest design unaccepted; final authentication deferred |
+| Profile | P | P | P | Customer preview plus separate real account-security UI | Latest design unaccepted; Google consent and device biometrics pending |
 
 ## Motion implementation versus evidence
 

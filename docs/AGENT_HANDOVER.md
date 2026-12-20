@@ -73,6 +73,22 @@ deployment with updating Cloudflare's separately stored Git build settings.
 
 ### Release delivery evidence
 
+Code milestone `fadf64d` is pushed and matches the remote development branch.
+The new PR attempt against `MTFOODA/PharmaSuite` again returned integration 403;
+no PR was created. The reviewable draft/compare link is updated. GitHub Actions
+run [50644780265](https://github.com/MTFOODA/PharmaSuite/actions/runs/50644780265)
+completed successfully: format, analysis, all tests, release Web and synchronized
+SQL checks passed. The subsequent native/config/documentation follow-up changes
+no Dart or SQL; its Android debug build also passes.
+
+Native follow-up adds AppCompat biometric-dialog themes and gives callback
+ownership to Supabase/app_links (disables Flutter's competing native deep-link
+handler). Final Android debug rebuild passes after these changes. iOS plist
+is configured but cannot be compiled on this Windows host. Shell build script
+uses LF via .gitattributes. A read-only OAuth initiation request returned Google's
+expected host and the Supabase callback; no consent/client-secret exchange was
+completed. The 13 hosted account checks were rerun successfully after deployment.
+
 Cloudflare deployment succeeded (Wrangler exit 0), existing `pharmasuite` Worker,
 version `f2e5199d-29fe-43c1-9ff5-2b80b07b98ff`, URL
 https://pharmasuite.mtfooda.workers.dev. Seven HTTP checks passed; deployed release

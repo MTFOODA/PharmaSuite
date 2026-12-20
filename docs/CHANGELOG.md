@@ -2,6 +2,12 @@
 
 ## 2026-12-20 — PharmaSuite identity, accounts and live operations
 
+- Pushed runtime milestone `fadf64d`; repeated PR creation remains blocked by
+  GitHub integration 403. Follow-up preserves Supabase/app_links native callback
+  ownership and adds required AppCompat biometric themes; Android rebuild passes.
+  Google OAuth initiation uses the expected provider/callback; consent is pending.
+  Remote CI run `50644780265` passed all Flutter and SQL artifact checks.
+
 - Renamed product/origin to PharmaSuite while preserving package/schema/history;
   added generated 3D logo and Android/iOS/Web/Windows icons with a shared wordmark.
 - Applied three inspected additive migrations: accounts/provisioning/audit plus

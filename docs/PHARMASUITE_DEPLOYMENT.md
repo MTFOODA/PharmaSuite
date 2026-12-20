@@ -65,6 +65,13 @@ integration settings are separate from a successful manual deployment.
   token vault, not a saved account password. It still needs testing on an
   installed Android device with an enrolled strong biometric. It is not a
   browser fingerprint login feature.
+  Devices below the secure-storage plugin's enforced-biometric support level or
+  without a compatible strong biometric can reject enrollment; use password
+  login there. Android activity themes use AppCompat as required by local_auth.
+
+Supabase/app_links handles native callbacks;
+Flutter's competing native default deep-link handler is disabled following
+[Flutter's plugin deep-link guidance](https://docs.flutter.dev/ui/navigation/deep-linking).
 
 Google consent, the current Google-console callback, device biometrics, iOS and
 Windows native acceptance and direct Figma comparison remain separate checks.

@@ -67,6 +67,15 @@ it deliberately resets the requested account's password/initial-change gate.
 
 ### Release evidence
 
+Code milestone `fadf64d` is pushed to the existing development branch. PR creation
+again returned integration 403; the updated draft and compare link are saved.
+Remote [CI run 50644780265](https://github.com/MTFOODA/PharmaSuite/actions/runs/50644780265)
+passed formatting, analysis, tests, release Web and SQL verification. Native
+follow-up fixes AppCompat themes and
+callback ownership; its final Android debug rebuild passes. Google initiation
+returns the expected provider/callback, but consent remains unverified. Thirteen
+hosted account checks were rerun successfully after deployment.
+
 Current task checklist:
 
 | Task | Status | Evidence / remaining acceptance |
