@@ -7,6 +7,8 @@
   ownership and adds required AppCompat biometric themes; Android rebuild passes.
   Google OAuth initiation uses the expected provider/callback; consent is pending.
   Remote CI run `50644780265` passed all Flutter and SQL artifact checks.
+  Native checkpoint `8083616` is pushed; its remote CI run `50645351819` also
+  passed every check. Final follow-up records evidence in documentation only.
 
 - Renamed product/origin to PharmaSuite while preserving package/schema/history;
   added generated 3D logo and Android/iOS/Web/Windows icons with a shared wordmark.

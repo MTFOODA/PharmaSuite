@@ -67,6 +67,11 @@ it deliberately resets the requested account's password/initial-change gate.
 
 ### Release evidence
 
+Final code/config checkpoint `8083616` is pushed. Its remote
+[CI run 50645351819](https://github.com/MTFOODA/PharmaSuite/actions/runs/50645351819)
+passed all checks. Both runtime and native-configuration milestone CI runs are
+successful. Final documentation recording this result changes no app/SQL code.
+
 Code milestone `fadf64d` is pushed to the existing development branch. PR creation
 again returned integration 403; the updated draft and compare link are saved.
 Remote [CI run 50644780265](https://github.com/MTFOODA/PharmaSuite/actions/runs/50644780265)
