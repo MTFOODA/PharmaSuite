@@ -1,0 +1,53 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../domain/inventory.dart';
+import 'inventory_repository.dart';
+
+/// يستخدم JWT الحقيقي في SDK؛ رمز الجلسة القديم في عقد العرض لا يُرسل إلى خادم آخر.
+class SupabaseInventoryRepository implements InventoryRepository {
+  SupabaseInventoryRepository(this.client);
+  final SupabaseClient client;
+  @override
+  Future<List<InventoryLocation>> listLocations(
+    String pharmacyId,
+    String accessToken,
+  ) async {
+    final rows = await client
+        .schema('greencare')
+        .from('stock_locations')
+        .select('id,name,location_type')
+        .eq('pharmacy_id', pharmacyId)
+        .eq('active', true)
+        .order('name');
+    return rows.map(InventoryLocation.fromJson).toList(growable: false);
+  }
+
+  @override
+  Future<List<InventoryItem>> listItems(
+    String pharmacyId,
+    String accessToken, {
+    String? locationId,
+    String? search,
+    required int offset,
+    int limit = 100,
+  }) async {
+    final rows = await client
+        .schema('greencare')
+        .rpc(
+          'inventory_page',
+          params: {
+            'p_pharmacy_id': pharmacyId,
+            'p_location_id': locationId,
+            'p_query': search ?? '',
+            'p_limit': limit,
+            'p_offset': offset,
+          },
+        );
+    return (rows as List)
+        .map(
+          (row) =>
+              InventoryItem.fromJson(Map<String, Object?>.from(row as Map)),
+        )
+        .toList(growable: false);
+  }
+}

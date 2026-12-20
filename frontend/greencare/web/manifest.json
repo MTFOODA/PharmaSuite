@@ -1,11 +1,11 @@
 {
-    "name": "GreenCare",
-    "short_name": "GreenCare",
+    "name": "PharmaSuite",
+    "short_name": "PharmaSuite",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F3F7F4",
-    "theme_color": "#096B4D",
-    "description": "GreenCare pharmacy management and customer shopping",
+    "background_color": "#F4F7F5",
+    "theme_color": "#08724C",
+    "description": "PharmaSuite pharmacy management and customer shopping",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

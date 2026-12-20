@@ -1,12 +1,20 @@
-# GreenCare / Pharmacy Suite
+# PharmaSuite
 
-GreenCare is a Flutter pharmacy-management and customer-shopping application
+PharmaSuite is a Flutter pharmacy-management and customer-shopping application
 for Android, iOS, Windows and Web. The current owner-directed target is
 Flutter/Dart plus Supabase PostgreSQL, RLS, RPC, Edge Functions, Storage and
-Realtime. Login and registration UI remain deferred. The repository is in an
-incremental migration. The runtime now opens a real Supabase-backed public
-reference catalog with attributed, Egypt-tagged Open Beauty Facts records.
-Pharmacy management workflows remain incomplete and are not production-ready.
+Realtime. The owner authorized real authentication and deployment on 2026-12-19/20.
+The runtime now uses provisioned username/password accounts, an initial-password
+change gate, optional Google identity linking and Android biometric session unlock.
+Platform administrators create pharmacy owners; owners provision their own staff.
+There is no public registration. Inventory, suppliers, receiving and named storage
+use tenant-protected Supabase repositories. Checkout/POS and several management
+workflows remain incomplete; this is a development application.
+
+Repository: https://github.com/MTFOODA/PharmaSuite. The existing Cloudflare Worker
+is `pharmasuite`; deployment and Google setup are documented in
+[the deployment guide](docs/PHARMASUITE_DEPLOYMENT.md). The new 3D emblem and
+mobile/Web/Windows icons are recorded in [the brand guide](docs/PHARMASUITE_BRAND.md).
 
 ## Project guidance
 
@@ -33,7 +41,7 @@ Supabase Flutter is initialized using public build-time configuration. On the
 owner's machine an ignored public-only file is available:
 
 ```powershell
-flutter run --dart-define-from-file=../../supabase/.temp/public-runtime.json
+flutter run --dart-define-from-file=config/runtime.public.json
 flutter test test/live_catalog_test.dart --dart-define-from-file=../../supabase/.temp/public-runtime.json
 ```
 
@@ -69,7 +77,8 @@ by the preview.
 
 Ordered SQL migrations live in `supabase\migrations`. A dedicated
 `greencare` schema is configured in `supabase\config.toml`; the initial
-three current migrations are applied to the existing development project. The
+ten current migrations are applied to the existing development project. All
+43 application tables enable RLS; privileged RPC bodies are private. The
 combined artifact is generated and verified with:
 
 ```powershell
@@ -80,5 +89,7 @@ combined artifact is generated and verified with:
 The owner authorized additive development migrations and scoped non-destructive
 testing on the existing project. Do not create paid branches, reset schemas or
 run destructive downgrade tests. See the [migration plan](docs/SUPABASE_MIGRATION_PLAN.md).
-No Docker, Python backend, local database or production deployment is used by
-the runtime. CI now runs Flutter checks without a standalone database.
+No Docker, Python backend or local database is used by the runtime. CI runs
+Flutter checks without a standalone database. The owner authorized publishing
+the development Web app to the existing Cloudflare Worker; deployment evidence
+is recorded separately in the handover.

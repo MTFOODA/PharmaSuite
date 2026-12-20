@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pharmasuite",
+  "account_id": "191dfbad351e265b9f10d46ec543e5fd",
+  "compatibility_date": "2026-12-19",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./frontend/greencare/build/web",
+    "not_found_handling": "single-page-application"
+  }
+}

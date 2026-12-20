@@ -17,3 +17,17 @@ enabled = false
 
 [auth]
 enabled = true
+site_url = "https://pharmasuite.mtfooda.workers.dev"
+additional_redirect_urls = ["https://pharmasuite.mtfooda.workers.dev/auth/callback", "io.pharmasuite.app://login-callback"]
+enable_signup = false
+enable_manual_linking = true
+
+[auth.email]
+enable_confirmations = false
+
+[functions.account-login]
+verify_jwt = false
+
+[functions.account-admin]
+# التحقق الحقيقي في المعالج عبر Auth /user، بما يدعم مفاتيح JWT غير المتماثلة.
+verify_jwt = false

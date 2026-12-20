@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appTitle": "GreenCare",
+  "appTitle": "PharmaSuite",
   "devDemoTitle": "اختر جلسة تطوير",
   "devDemoMessage": "حسابات محلية خيالية فقط. لا تتوفر هذه الجلسات في الإنتاج.",
   "devSessionLoadFailed": "تعذر الاتصال بواجهة التطوير المحلية.",

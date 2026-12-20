@@ -17,7 +17,7 @@ void main() {
     await tester.tap(find.text('Pharmacy management'));
     await tester.pumpAndSettle();
     for (final entry in {
-      'Dashboard': 'Welcome to GreenCare',
+      'Dashboard': 'Welcome to PharmaSuite',
       'POS': 'Sale basket',
       'Orders': 'Prescription review',
       'Inventory': 'Batch-level quantities and availability by stock location.',
@@ -283,7 +283,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('management data is fictional'), findsOneWidget);
-    expect(find.text('Welcome to GreenCare'), findsOneWidget);
+    expect(find.text('Welcome to PharmaSuite'), findsOneWidget);
     expect(find.text('8'), findsOneWidget);
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
@@ -346,7 +346,7 @@ void main() {
     await tester.tap(find.byTooltip('Switch theme'));
     await tester.pumpAndSettle();
     expect(
-      Theme.of(tester.element(find.text('Welcome to GreenCare'))).brightness,
+      Theme.of(tester.element(find.text('Welcome to PharmaSuite'))).brightness,
       Brightness.dark,
     );
     await tester.tap(find.text('عربي'));

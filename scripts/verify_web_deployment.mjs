@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// فحص HTTP ومطابقة ملفات البناء؛ لا يُعد مقارنة بصرية أو اختبارًا لموافقة Google.
+const base = 'https://pharmasuite.mtfooda.workers.dev';
+const files = ['index.html', 'main.dart.js', 'manifest.json', 'flutter_bootstrap.js',
+  'assets/assets/brand/pharmasuite-emblem-3d.png', 'icons/Icon-192.png'];
+const hash = (value) => createHash('sha256').update(value).digest('hex');
+for (const file of files) {
+  const response = await fetch(`${base}/${file}`, { cache: 'no-store' });
+  assert.equal(response.status, 200, `${file} unavailable`);
+  const remote = Buffer.from(await response.arrayBuffer());
+  const local = readFileSync(`frontend/greencare/build/web/${file}`);
+  assert.equal(hash(remote), hash(local), `${file} differs from verified release`);
+  if (file === 'index.html') assert.match(remote.toString(), /<title>PharmaSuite<\/title>/);
+  if (file === 'manifest.json') assert.equal(JSON.parse(remote).name, 'PharmaSuite');
+  if (file === 'main.dart.js') {
+    assert.ok(remote.includes(Buffer.from('https://ughstqmynlougwlwsbgm.supabase.co')));
+    assert.equal(/sb_secret_[A-Za-z0-9_-]+/.test(remote.toString()), false,
+      'Privileged key prefix in browser bundle');
+  }
+}
+const callback = await fetch(`${base}/auth/callback`, { cache: 'no-store' });
+assert.equal(callback.status, 200, 'SPA callback unavailable');
+assert.match(await callback.text(), /<title>PharmaSuite<\/title>/);
+console.log('7 deployed HTTP/asset checks passed; public release bytes match the local build. Browser/Google/device acceptance remains separate.');

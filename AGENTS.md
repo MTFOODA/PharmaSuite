@@ -1,5 +1,16 @@
 # GreenCare agent instructions
 
+Latest owner direction (2026-12-19) authorizes implementing real Supabase Auth,
+admin-provisioned pharmacy-owner/staff accounts, password changes, optional Google
+identity linking and mobile biometric session unlock. It also authorizes deployment
+to the existing Cloudflare `pharmasuite` Worker (renamed by the owner on 2026-12-20).
+The repository is now `MTFOODA/PharmaSuite`, and the product name is PharmaSuite.
+This supersedes authentication
+deferral and deployment restrictions below for this explicitly requested scope.
+Disable public registration when removing email-confirmation requirements; use
+Auth Admin APIs for approved account creation, never write auth.users directly.
+Keep account passwords and privileged keys out of source and logs.
+
 Before each task, read this file, `docs/IMPLEMENTATION_STATUS.md`,
 `docs/AGENT_HANDOVER.md`, the relevant requirements and Git status. Continue
 from the first incomplete task. Preserve useful work and user files. Record

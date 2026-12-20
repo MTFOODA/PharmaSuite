@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import 'greencare_theme.dart';
 import 'preview_controls.dart';
 import 'greencare_motion.dart';
+import 'pharmasuite_brand.dart';
 
 enum ManagementSection {
   dashboard,
@@ -26,8 +27,10 @@ class ManagementNavigationScope extends InheritedNotifier<ValueNotifier<bool>> {
   const ManagementNavigationScope({
     required ValueNotifier<bool> collapsed,
     required super.child,
+    this.liveOperations = false,
     super.key,
   }) : super(notifier: collapsed);
+  final bool liveOperations;
   static ValueNotifier<bool>? maybeOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<ManagementNavigationScope>()
       ?.notifier;
@@ -84,7 +87,18 @@ class ManagementNavigation extends StatelessWidget {
           icon: Icons.shopping_bag_outlined,
           label: strings.ordersTitle,
         ),
-      if (preview != null)
+      if (preview != null ||
+          ((context
+                      .dependOnInheritedWidgetOfExactType<
+                        ManagementNavigationScope
+                      >()
+                      ?.liveOperations ??
+                  false) &&
+              [
+                'owner',
+                'pharmacist',
+                'warehouse_employee',
+              ].contains(session.role)))
         _ManagementItem(
           section: ManagementSection.shelves,
           path: '/shelves',
@@ -105,12 +119,13 @@ class ManagementNavigation extends StatelessWidget {
           icon: Icons.notifications_none,
           label: strings.stockAlerts,
         ),
-      _ManagementItem(
-        section: ManagementSection.suppliers,
-        path: '/suppliers',
-        icon: Icons.local_shipping_outlined,
-        label: strings.supplierTitle,
-      ),
+      if (preview != null || ['owner', 'pharmacist'].contains(session.role))
+        _ManagementItem(
+          section: ManagementSection.suppliers,
+          path: '/suppliers',
+          icon: Icons.local_shipping_outlined,
+          label: strings.supplierTitle,
+        ),
       if (preview != null) ...[
         _ManagementItem(
           section: ManagementSection.reports,
@@ -173,31 +188,21 @@ class ManagementNavigation extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: colors.primary,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              Icons.add,
-                              color: colors.onPrimary,
-                              size: 28,
-                            ),
-                          ),
+                          const PharmaSuiteBrand(size: 40, showName: false),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'GreenCare',
+                                  'PharmaSuite',
                                   style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(fontWeight: FontWeight.w800),
                                 ),
                                 Text(
-                                  strings.demoManagement,
+                                  preview != null
+                                      ? strings.demoManagement
+                                      : strings.workspace,
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ],
@@ -280,7 +285,9 @@ class ManagementNavigation extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.all(12),
                       child: Tooltip(
-                        message: strings.developmentSession,
+                        message: preview != null
+                            ? strings.developmentSession
+                            : strings.workspace,
                         child: CircleAvatar(
                           backgroundColor: colors.primaryContainer,
                           child: Icon(
@@ -301,7 +308,11 @@ class ManagementNavigation extends StatelessWidget {
                       ),
                       title: collapsed
                           ? null
-                          : Text(strings.developmentSession),
+                          : Text(
+                              preview != null
+                                  ? strings.developmentSession
+                                  : strings.workspace,
+                            ),
                     ),
                 ],
               ),
@@ -312,6 +323,7 @@ class ManagementNavigation extends StatelessWidget {
     }
 
     if (preview == null) {
+      if (items.length < 2) return const SizedBox.shrink();
       return NavigationBar(
         selectedIndex: items.indexWhere((item) => item.section == section),
         destinations: [

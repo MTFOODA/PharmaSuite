@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/greencare_motion.dart';
+import '../../../app/pharmasuite_brand.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -169,22 +170,11 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                       padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              Icons.add,
-                              color: Theme.of(context).colorScheme.onPrimary,
-                            ),
-                          ),
+                          const PharmaSuiteBrand(size: 40, showName: false),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'GreenCare',
+                              'PharmaSuite',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.titleMedium,

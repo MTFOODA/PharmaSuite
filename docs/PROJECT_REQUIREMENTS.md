@@ -1,5 +1,13 @@
 # Project requirements
 
+Owner update, 2026-12-19/20: the product/repository is now PharmaSuite. Real
+Supabase Auth, username/password account provisioning by platform admin/owners,
+old-password changes, optional Google identity linking and Android biometric
+session unlock are authorized now, superseding the older deferral below.
+Public signup stays disabled; provisioned accounts need no email confirmation.
+Deployment to the existing Cloudflare `pharmasuite` Worker is authorized; no
+paid infrastructure, forced pushes, automatic main merge or DNS change.
+
 The complete original functional and non-functional requirements are preserved
 in [the master specification](REQUEST_MASTER.md) and
 [the mandatory supplement](REQUEST_SUPPLEMENT.md). The supplement overrides

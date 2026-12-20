@@ -1,42 +1,43 @@
-# Continue Flutter/Supabase runtime, pricing and animated storage
+﻿# Add PharmaSuite accounts, live pharmacy operations and branded deployment
 
-Base: `main`
+Base: `main`; head: `development/supabase-runtime`; state: Draft.
 
-Head: `development/supabase-runtime`
+The branch adds the owner-authorized account workflow: username/password login,
+mandatory initial change, old-password verification, platform pharmacy/owner
+provisioning, owner staff provisioning, optional Google linking and Android
+biometric session unlock. Public signup is disabled; provisioned users need no
+email confirmation. Edge Functions verify real identities and derive roles on
+the server. Credentials remain outside Flutter and Git.
 
-State: Draft
+Three additive migrations extend the pricing/catalog foundation to 43 RLS tables
+and protected inventory, supplier, receiving and storage RPCs. Receiving is exact
+EGP, atomic and request-idempotent. Immutable order snapshot tables exist; full
+checkout/POS/receipt/reporting workflows remain incomplete. Real Supabase Flutter
+repositories replace historical HTTP adapters in the authenticated runtime.
 
-The branch moves the existing Flutter application toward its Supabase runtime,
-adds attributed Egyptian community catalog search/synchronization and protected
-pharmacy pricing foundations, and expands the 17-route development preview.
-Final authentication remains deferred and real identity/RLS requirements remain
-enforced. No paid infrastructure, production deployment or main merge is included.
+Renamed product/origin to PharmaSuite and added the generated 3D logo, shared
+brand widget, native/PWA icons and pinned Cloudflare build configuration.
+Published https://pharmasuite.mtfooda.workers.dev, version
+`f2e5199d-29fe-43c1-9ff5-2b80b07b98ff`. Manual deployment does not update Cloudflare
+Git build settings; dashboard configuration remains a separate acceptance item.
 
-The pricing workbench separates provider claims from reviewed package evidence,
-supports permitted regular-price updates, discount previews, Cairo schedules,
-offer editing/cancellation and audit history through existing protected RPCs.
-The latest presentation batch adds centralized accessible motion, persistent
-sidebar collapse and an explicit searchable cabinet/shelf/drawer hierarchy with
-local naming/classification and animated product-location reveal. Storage editing
-is an injected temporary preview implementation; it does not move real stock.
+Validation: clean analysis; 77 local tests pass / three live skips; release Web
+and Android debug builds pass. Ten local/hosted migrations and combined SQL match.
+Thirteen hosted Auth/initial-gate checks pass. Positive isolated hierarchy,
+purchasing, idempotency, role, tenant and provisioning SQL checks pass; application
+fixtures rolled back and only three tagged Auth users deleted. Postflight shows
+zero test records, zero tables without RLS and zero exposed app definer bodies.
+Seven deployed HTTP/asset checks pass with exact release-byte matches. No paid
+infrastructure, schema reset, DNS change, main merge or forced push.
 
-Validation: clean Flutter analysis, exact CI format check, 70 local tests passed
-with three opt-in live checks skipped, and 16 final focused checks passed.
-Debug Web and Android builds passed. Windows stopped at the existing plugin
-symlink/Developer Mode requirement; iOS needs macOS. The combined SQL artifact
-matches all seven existing migrations. No database change in the two latest UI
-batches. Remote CI for code checkpoint `eda84d0` passed:
-https://github.com/MTFOODA/Pharmacy-Suite/actions/runs/50522323994.
+Keep as draft: Google consent/callback, successful password-change acceptance and
+Android hardware biometrics remain pending. Windows/iOS require their toolchains.
+Direct all-screen Figma/motion comparison is pending because visual hosts are
+unavailable. The 1,000 community medicine candidates remain unverified; pharmacist
+review transitions and transaction workflows are incomplete. No all-screen visual
+completion or authoritative Egyptian medicine database is claimed.
 
-Keep this as a draft: direct latest-Figma comparison and animation acceptance
-remain pending because browser/native visual tools are unavailable. Twelve
-clearly labelled widget renders and a 17-screen pending checklist are under
-`docs/visual-verification/`. The 1,000 community medicine candidates are unverified;
-authoritative product/price evidence, pharmacist review transitions, genuine
-authorized concurrency acceptance and live checkout/POS/stock/order snapshots
-remain incomplete. No full visual parity or verified national catalog is claimed.
+Earlier PR creation through the connector returned 403. Use only normal available
+permissions; preserve main protection and do not change integration permissions.
 
-Creation through the GitHub connector returned 403 (integration lacks access).
-This file preserves the reviewable draft; no access controls were bypassed.
-
-[Open the branch comparison](https://github.com/MTFOODA/Pharmacy-Suite/compare/main...development/supabase-runtime?expand=1)
+[Open branch comparison](https://github.com/MTFOODA/PharmaSuite/compare/main...development/supabase-runtime?expand=1)

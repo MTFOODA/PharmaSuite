@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../app/pharmasuite_brand.dart';
 import '../domain/dev_session.dart';
 import 'dev_sessions_cubit.dart';
 
@@ -97,7 +98,10 @@ class _SessionCard extends StatelessWidget {
         title: Text(roleName),
         subtitle: Text('${strings.continueAs} $roleName'),
         trailing: const Icon(Icons.arrow_forward),
-        onTap: () => context.go('/suppliers', extra: session),
+        onTap: () => context.go(
+          session.role == 'warehouse_employee' ? '/inventory' : '/suppliers',
+          extra: session,
+        ),
       ),
     );
   }
@@ -108,26 +112,7 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: colors.primary,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(Icons.local_pharmacy, color: colors.onPrimary),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          'GreenCare',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ],
-    );
+    return const PharmaSuiteBrand();
   }
 }
 

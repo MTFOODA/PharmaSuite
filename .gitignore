@@ -3,6 +3,9 @@
 /prod-ca-2021.crt
 /supabase/.temp/
 /supabase/.branches/
+/.cache/
+/.wrangler/
+/node_modules/
 .env
 .env.*
 !.env.example

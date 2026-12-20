@@ -2,6 +2,15 @@
 
 This is a security design baseline, not a completed security audit.
 
+2026-12-20: real Supabase Auth now owns credentials. Application accounts contain
+usernames/roles, never password copies. Public signup is disabled when email
+confirmation is disabled. Service-only provisioning RPCs are called by
+identity-verifying Edge Functions; user_metadata is not an authorization source.
+Initial-password gates apply server-side. Old-password change and optional
+Android biometric session storage are documented in `PHARMASUITE_DEPLOYMENT.md`.
+All 43 application tables have RLS; elevated bodies remain private. The public
+Flutter configuration includes only a publishable key and project URL.
+
 ## Database and identity
 
 - Use the dedicated `greencare` schema; never modify Supabase-managed schemas

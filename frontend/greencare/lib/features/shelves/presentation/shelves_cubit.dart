@@ -171,7 +171,14 @@ class ShelvesCubit extends Cubit<ShelvesState> {
           items: state.items,
           locations: state.locations,
           locationId: node.locationId,
-          selectedId: node.id,
+          selectedId: nodes
+              .where(
+                (item) =>
+                    item.locationId == node.locationId &&
+                    item.code == node.code,
+              )
+              .firstOrNull
+              ?.id,
           openCabinets: state.openCabinets,
         ),
       );

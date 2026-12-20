@@ -1,5 +1,97 @@
 # Agent handover
 
+## PharmaSuite runtime takeover — 2026-12-20 (authoritative)
+
+Owner explicitly authorized authentication and deployment, superseding older
+deferral. Product/repository: **PharmaSuite**, origin
+`https://github.com/MTFOODA/PharmaSuite.git`, same existing repository/history,
+branch `development/supabase-runtime`. Existing Cloudflare Worker: `pharmasuite`.
+No main/force push or paid infrastructure. Branding/icon assets and reusable
+wordmark are in Flutter; exact asset/specification is in `PHARMASUITE_BRAND.md`.
+
+The existing Supabase project now has ten matching local/hosted migrations and
+43 RLS application tables. Added `20261219185648_accounts_business_runtime`,
+`20261219190105_pharmacy_operations`, `20261220052253_business_workflows` only.
+Private elevated bodies / exposed invoker wrappers remain. All financial values
+are exact; purchasing is atomic and idempotent with immutable ledger records.
+Tables cover the wider business model, but checkout/POS/transfer/order workflows
+are not implemented merely by creating those tables. Do not recreate the schema.
+
+Both Edge Functions are deployed: `account-login` and `account-admin`.
+`verify_jwt=false` delegates JWT verification to the handler's `/auth/v1/user`
+check for every protected action (necessary with current asymmetric Auth keys).
+Service RPCs cannot be executed by authenticated/anon clients. Actor and roles
+never come from user_metadata or a client admin checkbox. Owner can provision
+only pharmacist/cashier/warehouse in their own pharmacy; platform admin provisions
+a new pharmacy/owner together. Request IDs are actor/payload-bound and replayable.
+
+The actual requested `fooda` account exists, active platform-admin membership,
+initial password change required. Do not rerun `bootstrap_admin.mjs --provision`
+or change its password in tests. Its chosen password is not in repository/docs.
+Supabase Auth owns password hashing. `verify_live_accounts.mjs` passed 13 hosted
+checks without changing that password; the initial gate makes is_platform_admin
+false until the owner changes it. Wrong old password is rejected, and the service
+completion RPC is not available directly to the client. Successful password change
+and Google/device acceptance must still be checked separately; do not infer them
+from a negative test. Email confirmations disabled + public signup disabled;
+Admin creation uses email_confirm=true. Google credentials/nonce settings preserved.
+
+Real runtime: `AccountRuntimeApp` instead of old development-token entry. Includes
+login, mandatory account security, platform administration, owner staff management,
+pharmacy overview/create location and real inventory/catalog/suppliers/shelves
+repositories. Role/tenant selection is re-derived from account_context, never
+trusted from a route's DevSession extra. Local preview remains debug-only.
+Android stores an encrypted biometric-gated refresh token, not an account password;
+locks on background, ignores refresh events while locked and validates server
+identity when unlocking. Native SDK session persistence is disabled; Web uses
+the SDK's normal persistence. Google PKCE callback/deep links are configured.
+
+Verification: clean analysis, 77 local tests pass / three live skips, release Web
+and Wrangler dry-run pass. SQL workflow test created three tagged Auth identities,
+used BEGIN/ROLLBACK for tenant fixtures, checked receiving+retry/conflict, hierarchy,
+tenant isolation, cashier cost masking and owner provisioning scope, then deleted
+only those identities. Postflight: zero test records, zero tables without RLS,
+zero exposed app definer bodies. Both table policy/grant checks and advisor review
+completed. Pre-existing public function advisory is outside authorized schema;
+service-only tables without client policies intentionally deny all client access.
+Supabase MCP project calls lack permission; the existing authenticated official
+CLI was used. No Docker/local database. The combined artifact matches ten files.
+
+Temporary review usage-limit rejection was not bypassed; retried after its stated
+time. Browser/native hosts are still unavailable, so paired Figma screenshots,
+animation acceptance and all-screen visual completion are pending. The earlier
+17-screen checklist remains authoritative about visual gaps. Native Android
+biometrics, Google consent/callback, Windows and iOS hardware/build acceptance are
+not claimed. Catalog still has 1,000 unverified community candidates, not verified
+Egyptian pharmaceuticals. Finish transaction RPCs + client integration and genuine
+catalog evidence after account/deployment acceptance. Keep all limitations visible.
+
+Deployment instructions and Google-console callback steps:
+`PHARMASUITE_DEPLOYMENT.md`. Final deployment, Android build and Git/CI evidence
+will be recorded in the release entry below. Do not confuse a manual Worker
+deployment with updating Cloudflare's separately stored Git build settings.
+
+### Release delivery evidence
+
+Cloudflare deployment succeeded (Wrangler exit 0), existing `pharmasuite` Worker,
+version `f2e5199d-29fe-43c1-9ff5-2b80b07b98ff`, URL
+https://pharmasuite.mtfooda.workers.dev. Seven HTTP checks passed; deployed release
+assets exactly match local hashes and the SPA callback returns the app. Real
+Android debug APK also built successfully with the new icon/runtime. App launch,
+Google consent and device unlock are still unverified because visual/device
+tools are unavailable. The icon generator changed an unrelated Xcode boolean
+to AppIcon; corrected back to YES before Git delivery, leaving icon names intact.
+
+For Cloudflare continuous Git builds, the pinned package/lockfile and
+`scripts/build_cloudflare.sh` are ready. Build settings live in Cloudflare,
+not wrangler.jsonc; dashboard configuration has not been updated. Existing
+production-branch integration may still fail or publish older main content until
+configured to the intended development branch/commands. Do not merge main just
+to work around that. Google Console's supplied screenshot has no redirect URI;
+owner must add the documented Supabase callback and perform consent. Password
+changes must be tested by the owner or a disposable identity, never resetting
+fooda in an automated test. Keep initial passwords out of handover/logs.
+
 ## Smart Shelves / shared motion follow-up — 2026-12-19 (authoritative)
 
 Prior pricing milestone is pushed as `cb56571`; final pricing Web/Android builds

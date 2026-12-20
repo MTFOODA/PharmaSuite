@@ -4,6 +4,19 @@ Latest requested reference: https://dairy-cover-39318921.figma.site/.
 The latest interactive appearance is the acceptance source; the older measured
 audit is fallback evidence only. No screen is visually accepted in this batch.
 
+## 2026-12-20 account/branding verification
+
+Rechecked computer/browser surfaces after the PharmaSuite batch: no apps/browsers,
+`The browser access host is unavailable` and `Computer Use native pipe is
+unavailable ... os error 2`. No paired live captures or recordings were possible.
+Direct Figma/Flutter visual and animation fidelity is still **Pending**.
+The longer wordmark scales within narrow widths; automated Arabic 320px and
+existing 12-variant shelves tests pass. Account login at 390×844 and protected
+route behavior are tested. Builds/HTTP checks do not replace visual acceptance.
+Staff/account provisioning and storage-name persistence now have live repositories,
+superseding older deferred/local-only workflow notes. Stock assignment/transfers
+and visual parity remain incomplete.
+
 ## 2026-12-19 consolidated attempt
 
 - Browser tool: `The browser access host is unavailable`.

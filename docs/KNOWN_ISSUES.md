@@ -1,5 +1,17 @@
 # Known issues and blockers
 
+Latest PharmaSuite account runtime (2026-12-20) supersedes older auth deferral:
+provisioned accounts/roles, initial-password gate and basic inventory/purchasing/
+storage repositories are live. Google-console callback/consent and Android
+hardware biometric unlock are still unverified. Cloudflare Git build settings
+remain separate from manual deployment; see `PHARMASUITE_DEPLOYMENT.md`.
+Checkout/POS/receipts/reporting and pharmacist catalog verification are partial.
+All-screen direct visual parity remains pending because visual hosts are absent.
+The Supabase advisor flags a pre-existing unrelated public function and disabled
+paid leaked-password protection; no unrelated object or paid setting was changed.
+
+The older list below is historical; use the latest status/handover for acceptance.
+
 - In the injected inventory UI, pharmacy/warehouse chips require selecting
   one matching location. Aggregated stock across all locations of a type,
   including server-scoped filtering and pagination, is not implemented.

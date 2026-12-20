@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "GreenCare",
+  "appTitle": "PharmaSuite",
   "devDemoTitle": "Choose a development session",
   "devDemoMessage": "Fictional local accounts only. These sessions are unavailable in production.",
   "devSessionLoadFailed": "Could not connect to the local development API.",
@@ -16,7 +16,7 @@
   "inventoryTitle": "Inventory",
   "dashboardTitle": "Dashboard",
   "dashboardSubtitle": "A view of your pharmacy workspace.",
-  "dashboardWelcome": "Welcome to GreenCare",
+  "dashboardWelcome": "Welcome to PharmaSuite",
   "dashboardOverview": "PHARMACY OVERVIEW",
   "dashboardWelcomeDetail": "A clear view of your sales, stock, and operations.",
   "dashboardSales": "Today’s Sales",

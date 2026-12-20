@@ -1,0 +1,82 @@
+# PharmaSuite development deployment
+
+Repository: https://github.com/MTFOODA/PharmaSuite, branch
+`development/supabase-runtime`. Preserve history and open a PR for main;
+do not force-push or merge past repository protections.
+
+The existing Cloudflare Worker is `pharmasuite`, account
+`191dfbad351e265b9f10d46ec543e5fd`. The expected URL is
+https://pharmasuite.mtfooda.workers.dev. A URL is not deployment evidence;
+record the actual deployment ID and HTTP checks in the handover.
+
+`wrangler.jsonc` publishes the Flutter Web output as static assets with SPA
+fallback. `--keep-vars` preserves remote Worker variables. No DNS, custom domain,
+paid service or backend server is required. Only the public Supabase URL and
+publishable key are compiled from `frontend/greencare/config/runtime.public.json`.
+This file is deliberately public; it contains no service-role key or user token.
+
+Local release from `frontend/greencare`:
+
+```text
+flutter pub get
+flutter gen-l10n
+flutter build web --release --dart-define-from-file=config/runtime.public.json
+```
+
+From the repository root:
+
+```text
+npm ci
+npx wrangler deploy --dry-run
+npm run deploy
+```
+
+For the existing Cloudflare Git build integration, select **MTFOODA/PharmaSuite**,
+repository root `/`, build command `npm run build`, deploy command
+`npm run deploy`. The build script uses the official Flutter SDK, pinned to
+3.47.7 when it needs to download it. Select the development branch for the
+development app; do not automatically merge it to main. Cloudflare dashboard
+integration settings are separate from a successful manual deployment.
+
+## First login and Google
+
+- Sign in as the owner-requested `fooda` account with the separately supplied
+  initial password. The initial password is not present in this repository.
+- Change it on the mandatory account-security page before management is enabled.
+  The old password is verified through Auth; password storage belongs to
+  Supabase Auth. Public signup is disabled, and provisioned users receive no
+  email confirmation message.
+- The platform administration page creates a pharmacy and its owner together.
+  That owner can create pharmacist, cashier and warehouse accounts in their own
+  pharmacy. Newly created accounts also change their initial password first.
+- In the Google Cloud Web client, add this **Authorized redirect URI**:
+  `https://ughstqmynlougwlwsbgm.supabase.co/auth/v1/callback`.
+  The supplied screenshot showed this list empty. Do not place the Cloudflare
+  callback here instead of the Supabase callback.
+- Supabase's site URL is the Cloudflare origin. Its redirect allowlist includes
+  `https://pharmasuite.mtfooda.workers.dev/auth/callback` and
+  `io.pharmasuite.app://login-callback`. Google was already enabled; its existing
+  client ID, secret and nonce checks were preserved.
+- Link Google from account security after a password sign-in, then test signing
+  out and using Google. If the OAuth consent screen is still in Testing, add the
+  intended Gmail accounts as Google test users. Consent must be completed by the
+  account holder. No Gmail password or client secret is needed in Flutter.
+- Android fingerprint unlock is optional and uses a biometric-gated refresh
+  token vault, not a saved account password. It still needs testing on an
+  installed Android device with an enrolled strong biometric. It is not a
+  browser fingerprint login feature.
+
+Google consent, the current Google-console callback, device biometrics, iOS and
+Windows native acceptance and direct Figma comparison remain separate checks.
+Do not label them passed based on a Web build or HTTP response.
+
+References: [Cloudflare build settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+and [Supabase Google setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+
+## Published development release, 2026-12-20
+
+Published successfully to https://pharmasuite.mtfooda.workers.dev, Worker version
+`f2e5199d-29fe-43c1-9ff5-2b80b07b98ff`. Seven HTTP/byte-match checks pass, including
+the brand/icon assets and `/auth/callback` SPA fallback. Real browser acceptance
+is pending; tools report no browser host/native pipe. Manual deployment preserves
+existing variables and does not update the separately stored Git build settings.

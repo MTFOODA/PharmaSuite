@@ -1,0 +1,176 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../domain/account.dart';
+
+enum AccountPhase { loading, signedOut, locked, ready, denied }
+
+/// حالة الهوية مستقلة عن صفحات الصيدلية؛ لا يفعّل زر مخفي أو رابط مباشر صلاحيات الخادم.
+class AccountState {
+  const AccountState({
+    this.phase = AccountPhase.loading,
+    this.account,
+    this.busy = false,
+    this.error = false,
+    this.biometricEnabled = false,
+    this.biometricAvailable = false,
+  });
+  final AccountPhase phase;
+  final AccountInfo? account;
+  final bool busy, error, biometricEnabled, biometricAvailable;
+}
+
+class AccountCubit extends Cubit<AccountState> {
+  AccountCubit(this.repository, this.vault) : super(const AccountState()) {
+    _subscription = repository.sessionChanges.listen((_) {
+      if (!_authenticating && state.phase != AccountPhase.locked) {
+        unawaited(load());
+        if (state.biometricEnabled) {
+          unawaited(vault.refresh().catchError((Object _) {}));
+        }
+      }
+    });
+  }
+  final AccountRepository repository;
+  final BiometricSessionVault vault;
+  late final StreamSubscription<void> _subscription;
+  int _generation = 0;
+  bool _authenticating = false;
+  Future<void> load() async {
+    if (isClosed) return;
+    final generation = ++_generation;
+    try {
+      final enabled = await vault.enabled();
+      final available = await vault.supported();
+      if (!repository.hasSession) {
+        if (!isClosed && generation == _generation) {
+          emit(
+            AccountState(
+              phase: enabled ? AccountPhase.locked : AccountPhase.signedOut,
+              biometricEnabled: enabled,
+              biometricAvailable: available,
+            ),
+          );
+        }
+        return;
+      }
+      final account = await repository.load();
+      if (!isClosed && generation == _generation) {
+        emit(
+          AccountState(
+            phase: account.active ? AccountPhase.ready : AccountPhase.denied,
+            account: account,
+            biometricEnabled: enabled,
+            biometricAvailable: available,
+          ),
+        );
+      }
+    } on Exception {
+      if (!isClosed && generation == _generation) {
+        emit(const AccountState(phase: AccountPhase.denied, error: true));
+      }
+    }
+  }
+
+  Future<bool> _run(Future<void> Function() action) async {
+    if (isClosed || state.busy) return false;
+    final previous = state;
+    _authenticating = true;
+    emit(
+      AccountState(
+        phase: previous.phase,
+        account: previous.account,
+        busy: true,
+        biometricEnabled: previous.biometricEnabled,
+        biometricAvailable: previous.biometricAvailable,
+      ),
+    );
+    try {
+      await action();
+      await load();
+      return true;
+    } on Exception {
+      if (!isClosed) {
+        emit(
+          AccountState(
+            phase: previous.phase,
+            account: previous.account,
+            error: true,
+            biometricEnabled: previous.biometricEnabled,
+            biometricAvailable: previous.biometricAvailable,
+          ),
+        );
+      }
+      return false;
+    } finally {
+      _authenticating = false;
+    }
+  }
+
+  Future<bool> signIn(String username, String password) =>
+      _run(() => repository.signIn(username, password));
+  Future<bool> google({bool link = false}) => _run(() async {
+    if (!link && repository.hasSession) {
+      await vault.clear();
+      await repository.signOut();
+    }
+    await repository.google(link: link);
+  });
+  Future<bool> unlock() => _run(vault.unlock);
+  Future<bool> changePassword(String oldPassword, String newPassword) =>
+      _run(() async {
+        await repository.changePassword(oldPassword, newPassword);
+        await vault.clear();
+      });
+  Future<bool> setBiometrics(bool enabled) =>
+      _run(enabled ? vault.enroll : vault.clear);
+  Future<bool> signOut() => _run(() async {
+    try {
+      await vault.clear();
+    } on Exception {
+      // إبطال جلسة الخادم يستمر حتى عند تعطل مفتاح خزنة الجهاز.
+    }
+    await repository.signOut();
+  });
+  void lock() {
+    if (state.phase == AccountPhase.ready &&
+        state.biometricEnabled &&
+        !state.busy) {
+      ++_generation;
+      emit(
+        AccountState(
+          phase: AccountPhase.locked,
+          biometricEnabled: true,
+          biometricAvailable: state.biometricAvailable,
+        ),
+      );
+    }
+  }
+
+  Future<bool> provision({
+    required String requestId,
+    required String username,
+    required String email,
+    required String password,
+    required String role,
+    String? pharmacyId,
+    String? pharmacyName,
+  }) => _run(
+    () => repository.provision(
+      requestId: requestId,
+      username: username,
+      email: email,
+      password: password,
+      role: role,
+      pharmacyId: pharmacyId,
+      pharmacyName: pharmacyName,
+    ),
+  );
+  @override
+  Future<void> close() async {
+    ++_generation;
+    await _subscription.cancel();
+    return super.close();
+  }
+}

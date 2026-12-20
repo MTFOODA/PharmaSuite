@@ -2,6 +2,8 @@ import '../../shelves/domain/storage_layout.dart';
 
 /// هيكل خيالي صريح للمعاينة فقط؛ تُحذف الأسماء والتصنيفات عند مغادرة المعاينة.
 class PreviewStorageRepository implements StorageLayoutRepository {
+  @override
+  bool get isPreview => true;
   final _nodes = <StorageNode>[
     for (final location in ['demo-store', 'demo-warehouse'])
       for (final letter in ['A', 'B', 'C']) ...[

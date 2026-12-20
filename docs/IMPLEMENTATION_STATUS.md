@@ -1,5 +1,98 @@
 # Implementation status
 
+## PharmaSuite accounts, live operations and branding — 2026-12-20
+
+This owner-authorized batch supersedes earlier authentication deferral. Kept the
+existing branch/history and renamed origin to `MTFOODA/PharmaSuite`; internal
+package/schema identifiers remain compatible. Added the generated transparent
+emerald 3D emblem, shared wordmark and Android/iOS/Web/Windows app icons.
+
+Applied exactly three additive migrations after hosted inspection, rollback-only
+schema/grant validation and CLI dry-run: `20261219185648`, `20261219190105`,
+`20261220052253`. The hosted history matches all ten local migrations. There are
+**43 application tables, all with RLS**, and zero exposed security-definer bodies.
+Added accounts/provisioning/audit/throttling and operational tables for inventory,
+purchasing, storage, customers/carts/orders/receipts and related records. Table
+existence does not complete checkout/POS, payments, reports or their workflows.
+The combined SQL artifact is synchronized with the ten migrations.
+
+Deployed `account-login` and `account-admin` Edge Functions. They validate real
+Auth identities, derive the actor server-side, enforce admin/owner scope and keep
+service credentials on the server. Provisioned the requested `fooda` identity via
+Auth Admin, with the owner's chosen password held in process memory only and a
+mandatory first-password change. Public signup is disabled; email confirmations
+are off and Admin-created accounts are confirmed without sending a message.
+Existing Google provider credentials/nonce checks were preserved, manual identity
+linking enabled and the PharmaSuite Web/mobile callback allowlist configured.
+
+Flutter now opens real account login and protected routing, account security,
+platform pharmacy/owner provisioning and owner staff provisioning. Management is
+blocked on both client and server until the initial password changes. Added old
+password verification, Google linking/login and an Android-only biometric-gated
+refresh-token vault. No account password is stored on the device. Native biometric
+hardware, Google consent and all supported platform acceptance remain separate.
+Live inventory/supplier/receiving/storage repositories replace historical HTTP
+adapters in the authenticated runtime. Receiving is exact EGP, atomic and request
+idempotent; immutable ledger entries record the actor. Storage saves names and
+hierarchy, but assignment/transfers are incomplete. Shelves explicitly warns when
+its first 100 loaded stock records limit the location search.
+
+Hosted checks passed: 13 Auth/login/initial-gate/negative-role checks; isolated
+positive hierarchy/receiving/idempotency/tenant/role/provisioning SQL checks. The
+latter rolled back all application fixtures and removed only its three tagged
+Auth identities. Postflight confirmed zero remaining test pharmacies/identities.
+No email, paid branch, schema reset, unrelated-record deletion or auth.users SQL
+write. Advisors still flag pre-existing `public.rls_auto_enable` access and the
+disabled paid leaked-password feature; unrelated public objects were not changed.
+Service-only deny-by-default tables intentionally have no client policies/grants.
+
+Validation: clean Flutter analysis; **77 local tests pass**, three opt-in live
+tests skipped. Release Web build and Wrangler dry-run pass. Fixed the longer
+brand's narrow-layout overflow, warehouse's legacy starting route, single-item
+NavigationBar assertion and SDK-isolate widget-test teardown hang. Android build
+and Cloudflare publication evidence are being collected below. A transient
+automatic approval-review usage limit prevented one earlier test invocation;
+it was retried only after the stated retry time and then ran successfully.
+
+Direct visual verification was attempted again on 2026-12-20: browser access host
+unavailable and Windows native pipe missing (os error 2). No paired Figma/Flutter
+screenshots or motion recordings were possible; all-screen visual parity remains
+pending. Verified Egyptian catalog coverage is unchanged: 1,000 community medicine
+candidates remain unverified. Live checkout/POS/stock allocation, cart repricing,
+receipts/reporting and pharmacist verification transitions still need work.
+
+See [deployment/setup](PHARMASUITE_DEPLOYMENT.md), [brand asset](PHARMASUITE_BRAND.md)
+and the handover for final release evidence. Do not rerun the admin bootstrap:
+it deliberately resets the requested account's password/initial-change gate.
+
+### Release evidence
+
+Current task checklist:
+
+| Task | Status | Evidence / remaining acceptance |
+| --- | --- | --- |
+| BRAND-001 PharmaSuite rename/logo/icons | Implemented | Shared app brand and native/PWA assets; hardware appearance pending |
+| AUTH-001 account/role provisioning | Implemented, partial acceptance | Hosted login/SQL role checks pass; Google consent and successful password-change acceptance pending |
+| OPS-001 live operational schema | Applied | 43 RLS tables, ten migrations; receiving/storage tested; other transaction workflows incomplete |
+| WEB-001 existing Worker release | Published | Version/HTTP evidence below; dashboard Git build configuration pending |
+| UI-REBUILD-001 all-screen design/motion | In progress | Direct visual tools unavailable; no Figma parity claim |
+| CATALOG-VERIFY-001 verified Egyptian coverage | In progress | 1,000 community candidates remain unverified |
+
+- Published existing Worker `pharmasuite`, version
+  `f2e5199d-29fe-43c1-9ff5-2b80b07b98ff`, to
+  https://pharmasuite.mtfooda.workers.dev. Wrangler exit 0; no DNS or purchases.
+- Seven deployed HTTP/asset checks pass, including matching SHA-256 bytes for
+  HTML, JS, bootstrap, PWA manifest, brand emblem and mobile-sized icon, plus
+  `/auth/callback` SPA fallback. This verifies delivery, not browser rendering.
+- Android debug APK with real runtime configuration built successfully:
+  `frontend/greencare/build/app/outputs/flutter-apk/app-debug.apk`.
+  No release signing, hardware biometric or Google consent acceptance is claimed.
+- Repaired the icon generator's unintended Xcode boolean-setting substitution;
+  original Swift-asset setting is preserved. iOS still requires a macOS build.
+- Cloudflare Git build commands/lockfile are prepared; dashboard Git integration
+  settings were not changed. Manual deployment success does not prove that its
+  formerly failing continuous build has been repaired.
+
 ## Smart Shelves and shared motion — 2026-12-19
 
 Code checkpoint `eda84d0` is pushed to `development/supabase-runtime`, preserving

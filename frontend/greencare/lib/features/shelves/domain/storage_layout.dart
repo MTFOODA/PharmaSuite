@@ -21,6 +21,7 @@ class StorageNode {
 
 /// التعديلات تتطلب مستودعاً مخولاً؛ تطبيق المعاينة الوحيد لا يكتب إلى Supabase.
 abstract interface class StorageLayoutRepository {
+  bool get isPreview;
   Future<List<StorageNode>> load(String pharmacyId);
   Future<void> save(String pharmacyId, StorageNode node);
 }

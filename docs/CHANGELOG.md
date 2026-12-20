@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-20 — PharmaSuite identity, accounts and live operations
+
+- Renamed product/origin to PharmaSuite while preserving package/schema/history;
+  added generated 3D logo and Android/iOS/Web/Windows icons with a shared wordmark.
+- Applied three inspected additive migrations: accounts/provisioning/audit plus
+  business tables and protected receiving/storage/supplier/inventory functions.
+  Ten migrations now match hosted history; all 43 application tables use RLS.
+- Deployed identity-verifying account Edge Functions and provisioned the requested
+  initial admin through Auth Admin. Disabled public signup/email confirmation,
+  preserved Google provider secrets and configured Web/mobile identity linking.
+- Added bilingual responsive login, first-password gate, old-password change,
+  platform pharmacy/owner and owner staff provisioning, optional Android biometric
+  session vault and live Supabase repositories. No password in the app/repository.
+- Passed 13 hosted Auth checks and rolled-back positive SQL workflow checks with
+  real isolated identities; removed only their three tagged users. Clean analysis,
+  77 local tests pass / three live skips; release Web and deployment dry-run pass.
+- Added pinned Wrangler/Cloudflare build configuration and setup documentation.
+  Direct visual tools remain unavailable; Google consent and device biometrics
+  remain pending. Transaction workflows and verified catalog coverage are partial.
+
 ## 2026-12-19 — Smart Shelves and shared accessible motion
 
 - Added a separate preview storage hierarchy, searchable named/classified

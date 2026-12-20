@@ -1128,3 +1128,640 @@ begin
 end;
 $migration$;
 commit;
+
+
+-- Source: supabase/migrations/20261219185648_accounts_business_runtime.sql
+
+begin;
+
+-- الهوية وكلمة المرور ملك Supabase Auth؛ لا نخزن نسخة أخرى من كلمة المرور أو هاشها.
+create table greencare.accounts (
+ user_id uuid primary key references auth.users(id) on delete restrict,
+ username text not null unique check(username=lower(username) and username ~ '^[a-z0-9][a-z0-9_.-]{2,31}$'),
+ email text not null unique check(email=lower(email) and length(email) between 3 and 254),
+ active boolean not null default true,
+ password_change_required boolean not null default true,
+ password_changed_at timestamptz,
+ created_by uuid references auth.users(id),
+ created_at timestamptz not null default now()
+);
+create index accounts_created_by_idx on greencare.accounts(created_by);
+create table greencare.platform_admins (
+ user_id uuid primary key references greencare.accounts(user_id) on delete restrict,
+ active boolean not null default true,
+ created_at timestamptz not null default now()
+);
+create table greencare.account_provisioning_requests (
+ request_id uuid primary key,
+ actor_id uuid not null references greencare.accounts(user_id),
+ username text not null unique,
+ email text not null unique,
+ pharmacy_id uuid not null,
+ pharmacy_name text,
+ member_role text not null check(member_role in ('owner','pharmacist','cashier','warehouse')),
+ payload jsonb not null,
+ user_id uuid references auth.users(id),
+ completed_at timestamptz,
+ created_at timestamptz not null default now()
+);
+create index account_provision_actor_idx on greencare.account_provisioning_requests(actor_id);
+create index account_provision_user_idx on greencare.account_provisioning_requests(user_id);
+create table greencare.account_audit (
+ id bigint generated always as identity primary key,
+ actor_id uuid not null references auth.users(id),
+ subject_id uuid references auth.users(id),
+ pharmacy_id uuid references greencare.pharmacies(id),
+ action text not null,
+ created_at timestamptz not null default now()
+);
+create index account_audit_actor_idx on greencare.account_audit(actor_id,created_at desc);
+create index account_audit_subject_idx on greencare.account_audit(subject_id);
+create index account_audit_tenant_idx on greencare.account_audit(pharmacy_id,created_at desc);
+create table greencare.login_throttles (
+ bucket text primary key,
+ window_start timestamptz not null default now(),
+ attempts integer not null default 0 check(attempts>=0)
+);
+
+create function greencare_private.actor_is_platform_admin(p_actor uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from greencare.platform_admins a join greencare.accounts u on u.user_id=a.user_id
+ where a.user_id=p_actor and a.active and u.active and not u.password_change_required)
+$$;
+revoke all on function greencare_private.actor_is_platform_admin(uuid) from public,anon,authenticated;
+grant execute on function greencare_private.actor_is_platform_admin(uuid) to service_role;
+
+create function greencare_private.is_platform_admin() returns boolean
+language sql stable security definer set search_path='' as $$
+ select auth.uid() is not null and greencare_private.actor_is_platform_admin(auth.uid())
+$$;
+revoke all on function greencare_private.is_platform_admin() from public,anon;
+grant execute on function greencare_private.is_platform_admin() to authenticated;
+
+-- إيقاف الحساب وفرض تغيير كلمة البداية يعملان في الخادم، وليس بإخفاء الأزرار فقط.
+create or replace function greencare_private.has_pharmacy_role(p_pharmacy_id uuid,p_roles text[]) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from greencare.pharmacy_memberships m join greencare.accounts a on a.user_id=m.user_id
+ where m.pharmacy_id=p_pharmacy_id and m.user_id=auth.uid() and m.status='active'
+ and m.role=any(p_roles) and a.active and not a.password_change_required)
+$$;
+create or replace function greencare_private.has_any_pharmacy_role(p_roles text[]) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from greencare.pharmacy_memberships m join greencare.accounts a on a.user_id=m.user_id
+ where m.user_id=auth.uid() and m.status='active' and m.role=any(p_roles)
+ and a.active and not a.password_change_required)
+$$;
+
+create function greencare_private.account_context() returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare result jsonb;
+begin
+ if auth.uid() is null then raise insufficient_privilege using message='Authentication required'; end if;
+ select jsonb_build_object('user_id',a.user_id,'username',a.username,'active',a.active,
+  'password_change_required',a.password_change_required,'is_platform_admin',greencare_private.is_platform_admin(),
+  'memberships',coalesce((select jsonb_agg(jsonb_build_object('pharmacy_id',m.pharmacy_id,'name',p.name,'role',m.role))
+  from greencare.pharmacy_memberships m join greencare.pharmacies p on p.id=m.pharmacy_id
+  where m.user_id=a.user_id and m.status='active'),'[]'::jsonb)) into result
+ from greencare.accounts a where a.user_id=auth.uid();
+ if result is null then raise insufficient_privilege using message='Account has not been provisioned'; end if;
+ return result;
+end $$;
+create function greencare.account_context() returns jsonb language sql security invoker set search_path=''
+as $$ select greencare_private.account_context() $$;
+revoke all on function greencare_private.account_context(),greencare.account_context() from public,anon;
+grant execute on function greencare_private.account_context(),greencare.account_context() to authenticated;
+
+-- وظائف الخدمة التالية لا تقبل هوية الفاعل من Flutter؛ تستخرجها Edge Function من JWT موثَّق.
+create function greencare_private.reserve_account_provision(
+ p_actor uuid,p_request_id uuid,p_username text,p_email text,p_role text,
+ p_pharmacy_id uuid default null,p_pharmacy_name text default null
+) returns jsonb language plpgsql security definer set search_path='' as $$
+declare request greencare.account_provisioning_requests; data jsonb; tenant uuid;
+begin
+ p_username:=lower(btrim(p_username)); p_email:=lower(btrim(p_email));
+ if p_username is null or p_username !~ '^[a-z0-9][a-z0-9_.-]{2,31}$'
+ or p_email is null or length(p_email)>254 or p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+ or p_request_id is null then raise invalid_parameter_value using message='Invalid account details'; end if;
+ if p_role is null or p_role not in ('owner','pharmacist','cashier','warehouse') then raise invalid_parameter_value using message='Invalid role'; end if;
+ if p_pharmacy_id is null then
+  if not greencare_private.actor_is_platform_admin(p_actor) or p_role<>'owner'
+    or p_pharmacy_name is null or length(btrim(p_pharmacy_name)) not between 1 and 200 then
+   raise insufficient_privilege using message='Only a platform administrator can provision a pharmacy owner'; end if;
+ elsif not greencare_private.actor_is_platform_admin(p_actor) and not exists(
+  select 1 from greencare.pharmacy_memberships m join greencare.accounts a on a.user_id=m.user_id
+  where m.pharmacy_id=p_pharmacy_id and m.user_id=p_actor and m.role='owner' and m.status='active'
+  and a.active and not a.password_change_required and p_role in ('pharmacist','cashier','warehouse')) then
+  raise insufficient_privilege using message='Only this pharmacy owner can provision its staff';
+ end if;
+ if p_pharmacy_id is not null and not exists(select 1 from greencare.pharmacies where id=p_pharmacy_id) then
+  raise invalid_parameter_value using message='Unknown pharmacy'; end if;
+ data:=jsonb_build_object('username',p_username,'email',p_email,'role',p_role,'pharmacy_id',p_pharmacy_id,'pharmacy_name',p_pharmacy_name);
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_request_id::text,0));
+ select * into request from greencare.account_provisioning_requests where request_id=p_request_id for update;
+ if found then
+  if request.actor_id<>p_actor or request.payload<>data then raise invalid_parameter_value using message='Request key conflict'; end if;
+ else
+  if exists(select 1 from greencare.accounts where username=p_username or email=p_email) then
+   raise unique_violation using message='Username or email already exists'; end if;
+  tenant:=coalesce(p_pharmacy_id,gen_random_uuid());
+  insert into greencare.account_provisioning_requests(request_id,actor_id,username,email,member_role,pharmacy_id,pharmacy_name,payload)
+  values(p_request_id,p_actor,p_username,p_email,p_role,tenant,case when p_pharmacy_id is null then btrim(p_pharmacy_name) end,data) returning * into request;
+ end if;
+ return jsonb_build_object('request_id',request.request_id,'user_id',request.user_id,'pharmacy_id',request.pharmacy_id,'completed',request.completed_at is not null);
+end $$;
+
+create function greencare_private.find_provisioned_identity(p_request_id uuid) returns uuid
+language sql stable security definer set search_path='' as $$
+ select u.id from auth.users u join greencare.account_provisioning_requests r on lower(u.email)=r.email
+ where r.request_id=p_request_id and u.raw_app_meta_data->>'greencare_provisioning_request'=p_request_id::text
+$$;
+
+create function greencare_private.finish_account_provision(p_actor uuid,p_request_id uuid,p_user_id uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare request greencare.account_provisioning_requests;
+begin
+ select * into strict request from greencare.account_provisioning_requests where request_id=p_request_id for update;
+ if request.actor_id<>p_actor then raise insufficient_privilege; end if;
+ -- يعيد فحص الصلاحية بعد استدعاء Auth حتى لا يكمل موظف سُحبت صلاحيته أثناء الطلب.
+ perform greencare_private.reserve_account_provision(p_actor,p_request_id,request.username,request.email,request.member_role,
+  case when request.pharmacy_name is null then request.pharmacy_id end,request.pharmacy_name);
+ if request.completed_at is not null then return jsonb_build_object('user_id',request.user_id,'pharmacy_id',request.pharmacy_id); end if;
+ if not exists(select 1 from auth.users u where u.id=p_user_id and lower(u.email)=request.email
+  and u.raw_app_meta_data->>'greencare_provisioning_request'=p_request_id::text) then raise insufficient_privilege using message='Identity does not belong to this request'; end if;
+ if request.pharmacy_name is not null then insert into greencare.pharmacies(id,name) values(request.pharmacy_id,request.pharmacy_name); end if;
+ insert into greencare.accounts(user_id,username,email,created_by) values(p_user_id,request.username,request.email,p_actor);
+ insert into greencare.profiles(id,display_name) values(p_user_id,request.username);
+ insert into greencare.pharmacy_memberships(pharmacy_id,user_id,role) values(request.pharmacy_id,p_user_id,request.member_role);
+ insert into greencare.account_audit(actor_id,subject_id,pharmacy_id,action) values(p_actor,p_user_id,request.pharmacy_id,'account_provisioned');
+ update greencare.account_provisioning_requests set user_id=p_user_id,completed_at=now() where request_id=p_request_id;
+ return jsonb_build_object('user_id',p_user_id,'pharmacy_id',request.pharmacy_id);
+end $$;
+
+create function greencare_private.resolve_account_login(p_username text,p_bucket text) returns text
+language plpgsql security definer set search_path='' as $$
+declare count_attempts integer; result text;
+begin
+ insert into greencare.login_throttles(bucket,attempts) values(p_bucket,1)
+ on conflict(bucket) do update set attempts=case when greencare.login_throttles.window_start<now()-interval '15 minutes' then 1 else greencare.login_throttles.attempts+1 end,
+ window_start=case when greencare.login_throttles.window_start<now()-interval '15 minutes' then now() else greencare.login_throttles.window_start end
+ returning attempts into count_attempts;
+ if count_attempts>15 then return null; end if;
+ select email into result from greencare.accounts where username=lower(btrim(p_username)) and active;
+ return result;
+end $$;
+create function greencare_private.finish_password_change(p_user_id uuid) returns void
+language plpgsql security definer set search_path='' as $$
+begin
+ update greencare.accounts set password_change_required=false,password_changed_at=now() where user_id=p_user_id and active;
+ if not found then raise insufficient_privilege; end if;
+ insert into greencare.account_audit(actor_id,subject_id,action) values(p_user_id,p_user_id,'password_changed');
+end $$;
+
+-- بوابات الخدمة مكشوفة كأغلفة invoker فقط، وتنفيذها ممنوع على المستخدمين العاديين.
+create function greencare.reserve_account_provision(p_actor uuid,p_request_id uuid,p_username text,p_email text,p_role text,p_pharmacy_id uuid default null,p_pharmacy_name text default null)
+returns jsonb language sql security invoker set search_path='' as $$select greencare_private.reserve_account_provision(p_actor,p_request_id,p_username,p_email,p_role,p_pharmacy_id,p_pharmacy_name)$$;
+create function greencare.find_provisioned_identity(p_request_id uuid) returns uuid language sql security invoker set search_path='' as $$select greencare_private.find_provisioned_identity(p_request_id)$$;
+create function greencare.finish_account_provision(p_actor uuid,p_request_id uuid,p_user_id uuid) returns jsonb language sql security invoker set search_path='' as $$select greencare_private.finish_account_provision(p_actor,p_request_id,p_user_id)$$;
+create function greencare.resolve_account_login(p_username text,p_bucket text) returns text language sql security invoker set search_path='' as $$select greencare_private.resolve_account_login(p_username,p_bucket)$$;
+create function greencare.finish_password_change(p_user_id uuid) returns void language sql security invoker set search_path='' as $$select greencare_private.finish_password_change(p_user_id)$$;
+do $$ declare item record; begin
+ for item in select n.nspname,p.proname,pg_get_function_identity_arguments(p.oid) args from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ where n.nspname in ('greencare','greencare_private') and p.proname in ('reserve_account_provision','find_provisioned_identity','finish_account_provision','resolve_account_login','finish_password_change') loop
+ execute format('revoke all on function %I.%I(%s) from public,anon,authenticated',item.nspname,item.proname,item.args);
+ execute format('grant execute on function %I.%I(%s) to service_role',item.nspname,item.proname,item.args);
+ end loop;
+end $$;
+grant usage on schema greencare,greencare_private to service_role;
+
+do $$ declare item text; begin
+ foreach item in array array['accounts','platform_admins','account_provisioning_requests','account_audit','login_throttles'] loop
+ execute format('alter table greencare.%I enable row level security',item);
+ execute format('revoke all on greencare.%I from public,anon,authenticated,service_role',item);
+ end loop;
+end $$;
+grant select on greencare.accounts,greencare.platform_admins,greencare.account_audit to authenticated;
+create policy accounts_read on greencare.accounts for select to authenticated
+ using(user_id=(select auth.uid()) or (select greencare_private.is_platform_admin()) or exists(
+ select 1 from greencare.pharmacy_memberships m where m.user_id=accounts.user_id
+ and greencare_private.has_pharmacy_role(m.pharmacy_id,array['owner'])));
+create policy admins_read_self on greencare.platform_admins for select to authenticated using(user_id=(select auth.uid()));
+create policy account_audit_read on greencare.account_audit for select to authenticated using((select greencare_private.is_platform_admin()) or greencare_private.has_pharmacy_role(pharmacy_id,array['owner']));
+create policy pharmacies_admin_read on greencare.pharmacies for select to authenticated using((select greencare_private.is_platform_admin()));
+create policy memberships_admin_read on greencare.pharmacy_memberships for select to authenticated using((select greencare_private.is_platform_admin()));
+create trigger account_audit_immutable before update or delete on greencare.account_audit for each row execute function greencare_private.pricing_audit_immutable();
+
+commit;
+
+
+-- Source: supabase/migrations/20261219190105_pharmacy_operations.sql
+
+begin;
+
+-- كل علاقة تشغيلية تربط هوية الصيدلية مع هوية السجل لمنع الربط بين مستأجرين.
+create table greencare.stock_locations (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null references greencare.pharmacies(id),
+ name text not null check(length(btrim(name)) between 1 and 200), location_type text not null check(location_type in ('store','warehouse')),
+ active boolean not null default true, unique(pharmacy_id,id)
+);
+create table greencare.storage_units (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null, location_id uuid not null, parent_id uuid,
+ code text not null check(length(btrim(code)) between 1 and 80), name_en text not null check(length(btrim(name_en)) between 1 and 200), name_ar text,
+ kind text not null check(kind in ('cabinet','shelf','drawer')), classification text not null default '',
+ unique(pharmacy_id,id), unique(pharmacy_id,location_id,id), unique(pharmacy_id,location_id,code),
+ foreign key(pharmacy_id,location_id) references greencare.stock_locations(pharmacy_id,id),
+ foreign key(pharmacy_id,location_id,parent_id) references greencare.storage_units(pharmacy_id,location_id,id),
+ check((kind='cabinet' and parent_id is null) or (kind in ('shelf','drawer') and parent_id is not null))
+);
+create index storage_parent_idx on greencare.storage_units(pharmacy_id,location_id,parent_id);
+create table greencare.suppliers (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null references greencare.pharmacies(id),
+ name text not null check(length(btrim(name)) between 1 and 200), phone text, email text, address text, notes text,
+ active boolean not null default true, created_at timestamptz not null default now(), unique(pharmacy_id,id)
+);
+create table greencare.purchases (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null, supplier_id uuid not null,
+ reference text, purchase_date date not null default ((now() at time zone 'Africa/Cairo')::date),
+ total numeric(14,2) not null check(total>=0), currency text not null default 'EGP' check(currency='EGP'),
+ posted_by uuid not null references auth.users(id), posted_at timestamptz not null default now(), unique(pharmacy_id,id),
+ foreign key(pharmacy_id,supplier_id) references greencare.suppliers(pharmacy_id,id)
+);
+create index purchases_supplier_idx on greencare.purchases(pharmacy_id,supplier_id,posted_at desc);
+create index purchases_actor_idx on greencare.purchases(posted_by);
+create unique index purchase_invoice_unique on greencare.purchases(pharmacy_id,supplier_id,reference) where reference is not null;
+create table greencare.stock_batches (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null, product_id uuid not null,
+ lot_number text not null check(length(btrim(lot_number)) between 1 and 100), expires_on date,
+ unit_cost numeric(12,2) not null check(unit_cost>=0), status text not null default 'available' check(status in ('available','quarantined','recalled')),
+ received_at timestamptz not null default now(), unique(pharmacy_id,id),
+ foreign key(pharmacy_id,product_id) references greencare.products(pharmacy_id,id)
+);
+create index batches_product_expiry_idx on greencare.stock_batches(pharmacy_id,product_id,expires_on);
+create table greencare.purchase_lines (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null, purchase_id uuid not null, product_id uuid not null, batch_id uuid not null,
+ quantity integer not null check(quantity>0), unit_cost numeric(12,2) not null check(unit_cost>=0),
+ foreign key(pharmacy_id,purchase_id) references greencare.purchases(pharmacy_id,id),
+ foreign key(pharmacy_id,product_id) references greencare.products(pharmacy_id,id),
+ foreign key(pharmacy_id,batch_id) references greencare.stock_batches(pharmacy_id,id)
+);
+create index purchase_lines_parent_idx on greencare.purchase_lines(pharmacy_id,purchase_id);
+create index purchase_lines_product_idx on greencare.purchase_lines(pharmacy_id,product_id);
+create index purchase_lines_batch_idx on greencare.purchase_lines(pharmacy_id,batch_id);
+create table greencare.stock_balances (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null, batch_id uuid not null, location_id uuid not null, storage_unit_id uuid,
+ quantity_on_hand integer not null default 0 check(quantity_on_hand>=0), quantity_reserved integer not null default 0 check(quantity_reserved>=0 and quantity_reserved<=quantity_on_hand),
+ unique(pharmacy_id,id), unique nulls not distinct(pharmacy_id,batch_id,location_id,storage_unit_id),
+ foreign key(pharmacy_id,batch_id) references greencare.stock_batches(pharmacy_id,id),
+ foreign key(pharmacy_id,location_id) references greencare.stock_locations(pharmacy_id,id),
+ foreign key(pharmacy_id,location_id,storage_unit_id) references greencare.storage_units(pharmacy_id,location_id,id)
+);
+create index balances_location_idx on greencare.stock_balances(pharmacy_id,location_id,storage_unit_id);
+create table greencare.business_requests (
+ pharmacy_id uuid not null references greencare.pharmacies(id), request_id uuid not null,
+ actor_id uuid not null references auth.users(id), operation text not null, payload jsonb not null, response jsonb not null,
+ created_at timestamptz not null default now(), primary key(pharmacy_id,request_id)
+);
+create index business_requests_actor_idx on greencare.business_requests(actor_id);
+create table greencare.stock_movements (
+ id bigint generated always as identity primary key, pharmacy_id uuid not null, balance_id uuid not null,
+ quantity_delta integer not null, reserved_delta integer not null default 0,
+ reason text not null check(reason in ('purchase','transfer','sale','reservation','release','adjustment','return')),
+ reference_id uuid not null, actor_id uuid not null references auth.users(id), created_at timestamptz not null default now(),
+ foreign key(pharmacy_id,balance_id) references greencare.stock_balances(pharmacy_id,id)
+);
+create index movements_balance_idx on greencare.stock_movements(pharmacy_id,balance_id,created_at desc);
+create index movements_actor_idx on greencare.stock_movements(actor_id);
+create table greencare.pharmacy_settings (
+ pharmacy_id uuid primary key references greencare.pharmacies(id), address text, phone text,
+ timezone text not null default 'Africa/Cairo' check(timezone='Africa/Cairo'),
+ currency text not null default 'EGP' check(currency='EGP'), delivery_enabled boolean not null default false,
+ delivery_fee numeric(12,2) not null default 0 check(delivery_fee>=0), updated_at timestamptz not null default now()
+);
+create table greencare.customer_addresses (
+ id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id),
+ label text not null, address text not null check(length(btrim(address)) between 1 and 1000), phone text,
+ created_at timestamptz not null default now(), unique(user_id,id)
+);
+create table greencare.favorites (
+ user_id uuid not null references auth.users(id), pharmacy_id uuid not null, product_id uuid not null,
+ created_at timestamptz not null default now(), primary key(user_id,pharmacy_id,product_id),
+ foreign key(pharmacy_id,product_id) references greencare.products(pharmacy_id,id)
+);
+create index favorites_product_idx on greencare.favorites(pharmacy_id,product_id);
+create table greencare.carts (
+ id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id), pharmacy_id uuid not null references greencare.pharmacies(id),
+ updated_at timestamptz not null default now(), unique(user_id,pharmacy_id), unique(pharmacy_id,id)
+);
+create index carts_pharmacy_idx on greencare.carts(pharmacy_id,id);
+create table greencare.cart_lines (
+ pharmacy_id uuid not null, cart_id uuid not null, product_id uuid not null,
+ quantity integer not null check(quantity between 1 and 999), primary key(cart_id,product_id),
+ foreign key(pharmacy_id,cart_id) references greencare.carts(pharmacy_id,id),
+ foreign key(pharmacy_id,product_id) references greencare.products(pharmacy_id,id)
+);
+create index cart_lines_tenant_idx on greencare.cart_lines(pharmacy_id,cart_id);
+create index cart_lines_product_idx on greencare.cart_lines(pharmacy_id,product_id);
+create table greencare.orders (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null references greencare.pharmacies(id),
+ customer_id uuid references auth.users(id), created_by uuid not null references auth.users(id),
+ channel text not null check(channel in ('pos','customer')),
+ status text not null check(status in ('confirmed','processing','dispatched','completed','cancelled')),
+ payment_status text not null default 'unpaid' check(payment_status in ('unpaid','cash_received','provider_verified','refunded')),
+ currency text not null default 'EGP' check(currency='EGP'), subtotal numeric(14,2) not null check(subtotal>=0),
+ delivery_fee numeric(12,2) not null default 0 check(delivery_fee>=0), total numeric(14,2) not null check(total=subtotal+delivery_fee),
+ delivery_address_snapshot jsonb, created_at timestamptz not null default now(), unique(pharmacy_id,id)
+);
+create index orders_customer_idx on greencare.orders(customer_id,created_at desc);
+create index orders_tenant_status_idx on greencare.orders(pharmacy_id,status,created_at desc);
+create index orders_actor_idx on greencare.orders(created_by);
+create table greencare.order_lines (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null, order_id uuid not null, product_id uuid not null,
+ product_name_snapshot text not null, quantity integer not null check(quantity>0),
+ regular_unit_price numeric(12,2) not null check(regular_unit_price>=0), discount_unit_amount numeric(12,2) not null check(discount_unit_amount>=0),
+ final_unit_price numeric(12,2) not null check(final_unit_price>=0 and final_unit_price=regular_unit_price-discount_unit_amount),
+ offer_id uuid, unique(pharmacy_id,id),
+ foreign key(pharmacy_id,order_id) references greencare.orders(pharmacy_id,id),
+ foreign key(pharmacy_id,product_id) references greencare.products(pharmacy_id,id)
+);
+create index order_lines_parent_idx on greencare.order_lines(pharmacy_id,order_id);
+create index order_lines_product_idx on greencare.order_lines(pharmacy_id,product_id);
+create table greencare.order_allocations (
+ pharmacy_id uuid not null, order_line_id uuid not null, balance_id uuid not null, quantity integer not null check(quantity>0),
+ primary key(order_line_id,balance_id),
+ foreign key(pharmacy_id,order_line_id) references greencare.order_lines(pharmacy_id,id),
+ foreign key(pharmacy_id,balance_id) references greencare.stock_balances(pharmacy_id,id)
+);
+create index allocations_balance_idx on greencare.order_allocations(pharmacy_id,balance_id);
+create table greencare.order_events (
+ id bigint generated always as identity primary key, pharmacy_id uuid not null, order_id uuid not null,
+ actor_id uuid not null references auth.users(id), status text not null, created_at timestamptz not null default now(),
+ foreign key(pharmacy_id,order_id) references greencare.orders(pharmacy_id,id)
+);
+create index order_events_parent_idx on greencare.order_events(pharmacy_id,order_id,created_at);
+create index order_events_actor_idx on greencare.order_events(actor_id);
+create table greencare.payment_attempts (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null, order_id uuid not null,
+ provider text not null, external_id text, status text not null default 'pending' check(status in ('pending','verified','failed','refunded')),
+ amount numeric(14,2) not null check(amount>=0), currency text not null default 'EGP' check(currency='EGP'),
+ verified_at timestamptz, created_at timestamptz not null default now(),
+ unique(provider,external_id), foreign key(pharmacy_id,order_id) references greencare.orders(pharmacy_id,id)
+);
+create index payment_order_idx on greencare.payment_attempts(pharmacy_id,order_id);
+create table greencare.receipts (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null, order_id uuid not null,
+ number bigint generated always as identity unique, snapshot jsonb not null, created_at timestamptz not null default now(),
+ unique(pharmacy_id,order_id), foreign key(pharmacy_id,order_id) references greencare.orders(pharmacy_id,id)
+);
+create table greencare.prescription_submissions (
+ id uuid primary key default gen_random_uuid(), pharmacy_id uuid not null references greencare.pharmacies(id),
+ customer_id uuid not null references auth.users(id), order_id uuid, private_object_path text,
+ status text not null default 'pending' check(status in ('pending','approved','rejected')),
+ reviewed_by uuid references auth.users(id), reviewed_at timestamptz, created_at timestamptz not null default now(),
+ foreign key(pharmacy_id,order_id) references greencare.orders(pharmacy_id,id)
+);
+create index prescriptions_customer_idx on greencare.prescription_submissions(customer_id,created_at desc);
+create index prescriptions_tenant_idx on greencare.prescription_submissions(pharmacy_id,status);
+create index prescriptions_order_idx on greencare.prescription_submissions(pharmacy_id,order_id);
+create index prescriptions_reviewer_idx on greencare.prescription_submissions(reviewed_by);
+create table greencare.catalog_reviews (
+ id uuid primary key default gen_random_uuid(), global_product_id uuid references greencare.global_products(id),
+ pharmacy_id uuid references greencare.pharmacies(id), product_id uuid,
+ status text not null check(status in ('unverified','pending','verified','rejected')),
+ evidence_url text, notes text, reviewer_id uuid references auth.users(id), created_at timestamptz not null default now(),
+ foreign key(pharmacy_id,product_id) references greencare.products(pharmacy_id,id),
+ check(global_product_id is not null or product_id is not null)
+);
+create index catalog_review_global_idx on greencare.catalog_reviews(global_product_id);
+create index catalog_review_tenant_idx on greencare.catalog_reviews(pharmacy_id,product_id,created_at desc);
+create index catalog_review_actor_idx on greencare.catalog_reviews(reviewer_id);
+create table greencare.notifications (
+ id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id), pharmacy_id uuid references greencare.pharmacies(id),
+ kind text not null, payload jsonb not null default '{}', read_at timestamptz, created_at timestamptz not null default now()
+);
+create index notifications_user_idx on greencare.notifications(user_id,created_at desc);
+create index notifications_tenant_idx on greencare.notifications(pharmacy_id);
+
+-- لا يوجد GRANT INSERT/UPDATE مباشر للمخزون أو المبيعات؛ الكتابة من RPC معاملاتي فقط.
+do $$ declare name text; begin
+ foreach name in array array['stock_locations','storage_units','suppliers','purchases','stock_batches','purchase_lines','stock_balances','business_requests','stock_movements','pharmacy_settings','customer_addresses','favorites','carts','cart_lines','orders','order_lines','order_allocations','order_events','payment_attempts','receipts','prescription_submissions','catalog_reviews','notifications'] loop
+ execute format('alter table greencare.%I enable row level security',name);
+ execute format('revoke all on greencare.%I from public,anon,authenticated,service_role',name);
+ if name<>'business_requests' then execute format('grant select on greencare.%I to authenticated',name); end if;
+ end loop;
+ foreach name in array array['stock_locations','storage_units','stock_balances'] loop
+ execute format('create policy tenant_read on greencare.%I for select to authenticated using(greencare_private.has_pharmacy_role(pharmacy_id,array[''owner'',''pharmacist'',''cashier'',''warehouse'']))',name);
+ end loop;
+ foreach name in array array['suppliers','purchases','stock_batches','purchase_lines','stock_movements','pharmacy_settings'] loop
+ execute format('create policy tenant_read on greencare.%I for select to authenticated using(greencare_private.has_pharmacy_role(pharmacy_id,array[''owner'',''pharmacist'',''warehouse'']))',name);
+ end loop;
+ foreach name in array array['customer_addresses','favorites','carts','notifications'] loop
+ execute format('create policy self_read on greencare.%I for select to authenticated using(user_id=(select auth.uid()))',name);
+ end loop;
+end $$;
+create policy cart_lines_self on greencare.cart_lines for select to authenticated using(exists(select 1 from greencare.carts c where c.id=cart_id and c.user_id=(select auth.uid())));
+create policy orders_read on greencare.orders for select to authenticated using(customer_id=(select auth.uid()) or greencare_private.has_pharmacy_role(pharmacy_id,array['owner','pharmacist','cashier']));
+create policy order_lines_read on greencare.order_lines for select to authenticated using(exists(select 1 from greencare.orders o where o.id=order_id));
+create policy allocations_read on greencare.order_allocations for select to authenticated using(greencare_private.has_pharmacy_role(pharmacy_id,array['owner','pharmacist','warehouse']));
+create policy order_events_read on greencare.order_events for select to authenticated using(exists(select 1 from greencare.orders o where o.id=order_id));
+create policy payments_read on greencare.payment_attempts for select to authenticated using(exists(select 1 from greencare.orders o where o.id=order_id));
+create policy receipts_read on greencare.receipts for select to authenticated using(exists(select 1 from greencare.orders o where o.id=order_id));
+create policy prescriptions_read on greencare.prescription_submissions for select to authenticated using(customer_id=(select auth.uid()) or greencare_private.has_pharmacy_role(pharmacy_id,array['owner','pharmacist']));
+create policy catalog_reviews_read on greencare.catalog_reviews for select to authenticated using((select greencare_private.is_platform_admin()) or greencare_private.has_pharmacy_role(pharmacy_id,array['owner','pharmacist']));
+do $$ declare name text; begin
+ foreach name in array array['stock_movements','order_lines','order_events','receipts','purchase_lines','purchases','catalog_reviews'] loop
+ execute format('create trigger immutable_records before update or delete on greencare.%I for each row execute function greencare_private.pricing_audit_immutable()',name);
+ end loop;
+end $$;
+
+-- تغييرات التشغيل تضيف لاحقاً دوال الكتابة؛ غياب الدالة لا يُعالج بفتح الجدول.
+commit;
+
+
+-- Source: supabase/migrations/20261220052253_business_workflows.sql
+
+begin;
+
+-- فحص الهوية والدور يسبق كل كتابة؛ لا يمكن استخدام RPC بمستخدم عابر للصيدليات.
+create function greencare_private.require_pharmacy_role(p_pharmacy_id uuid,p_roles text[]) returns void
+language plpgsql stable security definer set search_path='' as $$ begin
+ if auth.uid() is null or not greencare_private.has_pharmacy_role(p_pharmacy_id,p_roles) then
+  raise insufficient_privilege using message='Pharmacy role required'; end if;
+end $$;
+revoke all on function greencare_private.require_pharmacy_role(uuid,text[]) from public,anon,authenticated;
+
+create function greencare_private.begin_business_request(p_pharmacy_id uuid,p_request_id uuid,p_operation text,p_payload jsonb) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare existing greencare.business_requests;
+begin
+ if auth.uid() is null or p_request_id is null then raise insufficient_privilege; end if;
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_pharmacy_id::text||p_request_id::text,0));
+ select * into existing from greencare.business_requests where pharmacy_id=p_pharmacy_id and request_id=p_request_id;
+ if found then
+  if existing.actor_id<>auth.uid() or existing.operation<>p_operation or existing.payload<>p_payload then
+   raise invalid_parameter_value using message='Request key conflict'; end if;
+  return existing.response;
+ end if;
+ return null;
+end $$;
+revoke all on function greencare_private.begin_business_request(uuid,uuid,text,jsonb) from public,anon,authenticated;
+
+create function greencare_private.save_stock_location(p_pharmacy_id uuid,p_name text,p_type text,p_id uuid default null) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare result_id uuid;
+begin
+ perform greencare_private.require_pharmacy_role(p_pharmacy_id,array['owner']);
+ if p_id is null then
+  insert into greencare.stock_locations(pharmacy_id,name,location_type) values(p_pharmacy_id,btrim(p_name),p_type) returning id into result_id;
+ else
+  update greencare.stock_locations set name=btrim(p_name) where pharmacy_id=p_pharmacy_id and id=p_id returning id into result_id;
+  if not found then raise invalid_parameter_value using message='Unknown location'; end if;
+ end if;
+ return jsonb_build_object('id',result_id);
+end $$;
+
+create function greencare_private.save_storage_unit(p_pharmacy_id uuid,p_location_id uuid,p_name_en text,p_code text,p_kind text,
+ p_parent_id uuid default null,p_name_ar text default null,p_classification text default '',p_id uuid default null) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare result_id uuid; parent_kind text;
+begin
+ perform greencare_private.require_pharmacy_role(p_pharmacy_id,array['owner','pharmacist','warehouse']);
+ if p_kind<>'cabinet' then
+  select kind into parent_kind from greencare.storage_units where pharmacy_id=p_pharmacy_id and location_id=p_location_id and id=p_parent_id for share;
+  if parent_kind is null or (p_kind='shelf' and parent_kind<>'cabinet') or (p_kind='drawer' and parent_kind<>'shelf') then
+   raise invalid_parameter_value using message='Invalid storage hierarchy'; end if;
+ elsif p_parent_id is not null then raise invalid_parameter_value using message='Cabinet cannot have a parent'; end if;
+ if p_id is null then
+  insert into greencare.storage_units(pharmacy_id,location_id,parent_id,name_en,name_ar,code,kind,classification)
+  values(p_pharmacy_id,p_location_id,p_parent_id,btrim(p_name_en),p_name_ar,btrim(p_code),p_kind,p_classification) returning id into result_id;
+ else
+  update greencare.storage_units set name_en=btrim(p_name_en),name_ar=p_name_ar,classification=p_classification
+  where pharmacy_id=p_pharmacy_id and location_id=p_location_id and id=p_id and code=p_code and kind=p_kind
+   and parent_id is not distinct from p_parent_id returning id into result_id;
+  if not found then raise invalid_parameter_value using message='Storage identity is immutable'; end if;
+ end if;
+ return jsonb_build_object('id',result_id);
+end $$;
+
+create function greencare_private.save_supplier(p_pharmacy_id uuid,p_name text,p_phone text default null,p_email text default null,p_contact text default null) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare row greencare.suppliers;
+begin
+ perform greencare_private.require_pharmacy_role(p_pharmacy_id,array['owner','pharmacist']);
+ insert into greencare.suppliers(pharmacy_id,name,phone,email,notes) values(p_pharmacy_id,btrim(p_name),p_phone,p_email,p_contact) returning * into row;
+ return jsonb_build_object('id',row.id,'company_name',row.name,'phone',row.phone,'email',row.email,'contact_name',row.notes,'is_active',row.active);
+end $$;
+
+create function greencare_private.receive_purchase(p_pharmacy_id uuid,p_request_id uuid,p_supplier_id uuid,p_location_id uuid,p_reference text,p_lines jsonb,p_purchase_date date default null) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare payload jsonb; result jsonb; line jsonb; total numeric(14,2):=0; quantity integer; cost numeric; purchase_id uuid;
+ product_id uuid; batch_id uuid; balance_id uuid; expires date; kind text;
+begin
+ perform greencare_private.require_pharmacy_role(p_pharmacy_id,array['owner','pharmacist']);
+ if p_lines is null or jsonb_typeof(p_lines)<>'array' or jsonb_array_length(p_lines) not between 1 and 100 then raise invalid_parameter_value; end if;
+ if not exists(select 1 from greencare.suppliers where pharmacy_id=p_pharmacy_id and id=p_supplier_id and active)
+  or not exists(select 1 from greencare.stock_locations where pharmacy_id=p_pharmacy_id and id=p_location_id and active) then
+  raise invalid_parameter_value using message='Invalid supplier or location'; end if;
+ p_purchase_date:=coalesce(p_purchase_date,(now() at time zone 'Africa/Cairo')::date);
+ if p_purchase_date>(now() at time zone 'Africa/Cairo')::date then raise invalid_parameter_value using message='Future purchase date'; end if;
+ payload:=jsonb_build_object('supplier',p_supplier_id,'location',p_location_id,'reference',p_reference,'lines',p_lines,'purchase_date',p_purchase_date);
+ result:=greencare_private.begin_business_request(p_pharmacy_id,p_request_id,'purchase',payload);
+ if result is not null then return result; end if;
+ for line in select value from jsonb_array_elements(p_lines) loop
+  quantity:=(line->>'quantity')::integer; cost:=(line->>'unit_cost')::numeric;
+  if quantity is null or quantity<=0 or cost is null or cost<0 or cost<>round(cost,2) then raise invalid_parameter_value using message='Invalid quantity or cost'; end if;
+  total:=total+quantity*cost;
+ end loop;
+ insert into greencare.purchases(pharmacy_id,supplier_id,reference,purchase_date,total,posted_by) values(p_pharmacy_id,p_supplier_id,p_reference,p_purchase_date,total,auth.uid()) returning id into purchase_id;
+ for line in select value from jsonb_array_elements(p_lines) loop
+  product_id:=(line->>'product_id')::uuid; quantity:=(line->>'quantity')::integer; cost:=(line->>'unit_cost')::numeric; expires:=(line->>'expires_on')::date;
+  select product_kind into kind from greencare.products where pharmacy_id=p_pharmacy_id and id=product_id for share;
+  if not found or (kind='medicine' and expires is null) or (expires is not null and expires<=(now() at time zone 'Africa/Cairo')::date) then raise invalid_parameter_value using message='Invalid product or expiry'; end if;
+  insert into greencare.stock_batches(pharmacy_id,product_id,lot_number,expires_on,unit_cost)
+   values(p_pharmacy_id,product_id,line->>'lot_number',expires,cost) returning id into batch_id;
+  insert into greencare.purchase_lines(pharmacy_id,purchase_id,product_id,batch_id,quantity,unit_cost)
+   values(p_pharmacy_id,purchase_id,product_id,batch_id,quantity,cost);
+  insert into greencare.stock_balances(pharmacy_id,batch_id,location_id,quantity_on_hand)
+   values(p_pharmacy_id,batch_id,p_location_id,quantity) returning id into balance_id;
+  insert into greencare.stock_movements(pharmacy_id,balance_id,quantity_delta,reason,reference_id,actor_id)
+   values(p_pharmacy_id,balance_id,quantity,'purchase',purchase_id,auth.uid());
+ end loop;
+ result:=jsonb_build_object('id',purchase_id,'supplier_invoice_number',coalesce(p_reference,purchase_id::text),'purchase_date',p_purchase_date,'subtotal',total::text);
+ insert into greencare.business_requests(pharmacy_id,request_id,actor_id,operation,payload,response)
+  values(p_pharmacy_id,p_request_id,auth.uid(),'purchase',payload,result);
+ return result;
+end $$;
+
+create function greencare_private.inventory_page(p_pharmacy_id uuid,p_location_id uuid default null,p_query text default '',p_limit integer default 100,p_offset integer default 0)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare result jsonb;
+begin
+ perform greencare_private.require_pharmacy_role(p_pharmacy_id,array['owner','pharmacist','cashier','warehouse']);
+ if p_limit not between 1 and 100 or p_offset<0 then raise invalid_parameter_value; end if;
+ select coalesce(jsonb_agg(to_jsonb(rows)),'[]'::jsonb) into result from (
+  select p.id product_id,p.name_en,p.name_ar,p.product_kind,p.verification_status,p.listing_status,p.selling_price::text,
+   c.name_en category_name_en,c.name_ar category_name_ar,b.id batch_id,b.lot_number,b.expires_on,
+   case when greencare_private.has_pharmacy_role(p_pharmacy_id,array['owner','pharmacist','warehouse']) then b.unit_cost::text end unit_cost,
+   l.id location_id,l.name location_name,l.location_type,u.id storage_position_id,u.code storage_position_code,
+   s.quantity_on_hand,s.quantity_reserved,s.quantity_on_hand-s.quantity_reserved available_quantity,p.minimum_stock
+  from greencare.stock_balances s join greencare.stock_batches b on b.id=s.batch_id and b.pharmacy_id=s.pharmacy_id
+  join greencare.products p on p.id=b.product_id and p.pharmacy_id=b.pharmacy_id
+  join greencare.stock_locations l on l.id=s.location_id and l.pharmacy_id=s.pharmacy_id
+  left join greencare.categories c on c.id=p.category_id and c.pharmacy_id=p.pharmacy_id
+  left join greencare.storage_units u on u.id=s.storage_unit_id and u.pharmacy_id=s.pharmacy_id
+  where s.pharmacy_id=p_pharmacy_id and (p_location_id is null or s.location_id=p_location_id)
+   and (coalesce(p_query,'')='' or p.name_en ilike '%'||p_query||'%' or p.name_ar ilike '%'||p_query||'%' or b.lot_number ilike '%'||p_query||'%'
+    or u.code ilike '%'||p_query||'%' or exists(select 1 from greencare.product_barcodes codes where codes.pharmacy_id=p.pharmacy_id and codes.product_id=p.id and codes.gtin=p_query))
+  order by p.name_en,b.expires_on nulls last,s.id limit p_limit offset p_offset
+ ) rows;
+ return result;
+end $$;
+
+-- جدول المنتجات يحتوي تكلفة الشراء؛ قراءة المتجر تمر على إسقاط آمن بدلاً من كشف كل أعمدته.
+drop policy products_read_member_or_storefront on greencare.products;
+create policy products_read_member_or_storefront on greencare.products for select to authenticated
+ using(greencare_private.has_pharmacy_role(pharmacy_id,array['owner','pharmacist','cashier','warehouse']));
+create function greencare_private.browse_storefront_products(p_pharmacy_id uuid,p_query text default '',p_limit integer default 40,p_offset integer default 0) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare result jsonb;
+begin
+ if p_limit not between 1 and 100 or p_offset<0 then raise invalid_parameter_value; end if;
+ select coalesce(jsonb_agg(to_jsonb(rows)),'[]'::jsonb) into result from (
+  select p.id,p.name_en,p.name_ar,p.product_kind,p.image_url,p.package_size,p.category_id,
+   prices.regular_price::text,prices.effective_price::text,prices.currency,prices.ends_at,
+   (select coalesce(sum(s.quantity_on_hand-s.quantity_reserved),0) from greencare.stock_balances s
+    join greencare.stock_batches b on b.id=s.batch_id and b.pharmacy_id=s.pharmacy_id
+    where b.pharmacy_id=p.pharmacy_id and b.product_id=p.id and b.status='available' and (b.expires_on is null or b.expires_on>(now() at time zone 'Africa/Cairo')::date)) as available_quantity
+  from greencare.products p join greencare.effective_product_prices prices on prices.pharmacy_id=p.pharmacy_id and prices.product_id=p.id
+  where p.pharmacy_id=p_pharmacy_id and p.listing_status='published' and p.verification_status='verified'
+   and (p.product_kind<>'medicine' or p.compliance_status='approved')
+   and (coalesce(p_query,'')='' or p.name_en ilike '%'||p_query||'%' or p.name_ar ilike '%'||p_query||'%')
+  order by p.name_en,p.id limit p_limit offset p_offset
+ ) rows;
+ return result;
+end $$;
+
+create function greencare_private.pharmacy_overview(p_pharmacy_id uuid) returns jsonb
+language plpgsql stable security definer set search_path='' as $$ begin
+ perform greencare_private.require_pharmacy_role(p_pharmacy_id,array['owner','pharmacist','cashier','warehouse']);
+ return jsonb_build_object('products',(select count(*) from greencare.products where pharmacy_id=p_pharmacy_id),
+  'locations',(select count(*) from greencare.stock_locations where pharmacy_id=p_pharmacy_id),
+  'staff',(select count(*) from greencare.pharmacy_memberships where pharmacy_id=p_pharmacy_id and status='active'),
+  'available_units',(select coalesce(sum(quantity_on_hand-quantity_reserved),0) from greencare.stock_balances where pharmacy_id=p_pharmacy_id),
+  'orders',(select count(*) from greencare.orders where pharmacy_id=p_pharmacy_id));
+end $$;
+
+-- إنشاء أغلفة API محدودة التنفيذ، مع بقاء جسم SECURITY DEFINER داخل المخطط الخاص.
+do $$ declare item record; parameters text; begin
+ for item in select p.proname,p.pronargs,p.proargnames,pg_get_function_arguments(p.oid) declaration,
+  pg_get_function_identity_arguments(p.oid) identity,pg_get_function_result(p.oid) result_type
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='greencare_private' and p.proname in
+  ('save_stock_location','save_storage_unit','save_supplier','receive_purchase','inventory_page','pharmacy_overview','browse_storefront_products') loop
+  select string_agg(format('%I',item.proargnames[i]),',' order by i) into parameters from generate_series(1,item.pronargs) i;
+  execute format('create function greencare.%I(%s) returns %s language sql security invoker set search_path=%L as %L',
+    item.proname,item.declaration,item.result_type,'',format('select greencare_private.%I(%s)',item.proname,parameters));
+  execute format('revoke all on function greencare.%I(%s) from public,anon',item.proname,item.identity);
+  execute format('revoke all on function greencare_private.%I(%s) from public,anon',item.proname,item.identity);
+  execute format('grant execute on function greencare.%I(%s) to authenticated',item.proname,item.identity);
+  execute format('grant execute on function greencare_private.%I(%s) to authenticated',item.proname,item.identity);
+ end loop;
+end $$;
+commit;
