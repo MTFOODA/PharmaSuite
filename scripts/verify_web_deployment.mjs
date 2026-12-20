@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 // فحص HTTP ومطابقة ملفات البناء؛ لا يُعد مقارنة بصرية أو اختبارًا لموافقة Google.
 const base = 'https://pharmasuite.mtfooda.workers.dev';
 const files = ['index.html', 'main.dart.js', 'manifest.json', 'flutter_bootstrap.js',
-  'assets/assets/brand/pharmasuite-emblem-3d.png', 'icons/Icon-192.png'];
+  'assets/assets/brand/pharmasuite-emblem-3d-v2.png', 'icons/Icon-192.png',
+  'assets/assets/backgrounds/pharma-light.png', 'assets/assets/backgrounds/pharma-dark.png'];
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 for (const file of files) {
   const response = await fetch(`${base}/${file}`, { cache: 'no-store' });
@@ -24,4 +25,4 @@ for (const file of files) {
 const callback = await fetch(`${base}/auth/callback`, { cache: 'no-store' });
 assert.equal(callback.status, 200, 'SPA callback unavailable');
 assert.match(await callback.text(), /<title>PharmaSuite<\/title>/);
-console.log('7 deployed HTTP/asset checks passed; public release bytes match the local build. Browser/Google/device acceptance remains separate.');
+console.log(`${files.length+1} deployed HTTP/asset checks passed; public release bytes match the local build. Browser/Google/device acceptance remains separate.`);

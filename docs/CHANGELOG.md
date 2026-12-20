@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-12-20 — approved pharmaceutical glass design
+
+- Applied the new owner references globally with slate-blue/graphite/emerald
+  Light/Dark artwork, interpolated ThemeExtension and nine shared glass components.
+- Preserved all pending customer-mode/logo work and existing business callbacks;
+  no schema, RLS, Auth or live product-data mutation. Decorative art adds no
+  pharmaceutical identity/price claims or mock production data.
+- Selected pinned official `animations` 3.0.0 after evaluating flutter_animate,
+  Rive and Lottie. Added grouped bounded blur, adaptive frame, fade-through,
+  stagger/hover/press, dialog frost and accessible skeletons.
+- Analysis clean and 101 local tests pass / three live skips. Saved all-screen
+  Light/Dark before/after widget evidence and responsive customer variants.
+  Fixed mobile overlay clipping and waited for asset decoding in visual captures.
+- Final release Web/Android debug builds passed; deployed existing Worker version
+  `e50e1995-dfba-4b3b-85c0-9258477213cf` with preserved remote variables.
+  Windows host requires plugin symlink support and
+  iOS requires macOS. Direct browser/device/reference timing acceptance pending.
+
+## 2026-12-20 — customer access and visual refinement
+
+- Added account-preserving admin customer view and workspace return, using the
+  existing safe published-product RPC. Added bilingual search/pagination, details,
+  genuine EGP promotional labels and visit-only favorites; no demo checkout.
+- Refined shared dark colors into charcoal surfaces with emerald accents,
+  improved account-security hierarchy and softened shared accessible motion.
+- Edited the 3D logo for broader forms/tighter padding, added density-aware
+  rendering and regenerated native/PWA icons; original logo is preserved.
+- Analysis clean; 94 local tests pass / three live skips. Added identity/route,
+  data projection, paging, stale response, contrast and 12 responsive variant
+  checks. Widget renders are labelled test evidence; browser/Figma tools absent.
+
 ## 2026-12-20 — PharmaSuite identity, accounts and live operations
 
 - Pushed runtime milestone `fadf64d`; repeated PR creation remains blocked by

@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/greencare_motion.dart';
@@ -84,7 +86,7 @@ class _PricingView extends StatelessWidget {
                       padding: const EdgeInsets.all(20),
                       children: [
                         if (state.error != null)
-                          Card(
+                          PharmaGlassCard(
                             child: Padding(
                               padding: const EdgeInsets.all(16),
                               child: Column(
@@ -199,7 +201,7 @@ class _PricingView extends StatelessWidget {
                             const SizedBox(height: 12),
                             Align(
                               alignment: AlignmentDirectional.centerStart,
-                              child: FilledButton.icon(
+                              child: PharmaGlassButton.icon(
                                 onPressed: !state.saving && data.canCreateOffer
                                     ? () => _offer(context, data)
                                     : null,
@@ -213,7 +215,7 @@ class _PricingView extends StatelessWidget {
                                 child: Text(s.noOffers),
                               ),
                             for (final offer in data.offers)
-                              Card(
+                              PharmaGlassCard(
                                 child: Padding(
                                   padding: const EdgeInsets.all(12),
                                   child: Wrap(
@@ -317,7 +319,7 @@ class _PricingView extends StatelessWidget {
   }
 
   Widget _panel(BuildContext context, String title, List<Widget> children) =>
-      Card(
+      PharmaGlassCard(
         margin: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.all(18),
@@ -370,7 +372,7 @@ class _PricingView extends StatelessWidget {
             onPressed: () => Navigator.pop(context, false),
             child: Text(s.cancel),
           ),
-          FilledButton(
+          PharmaGlassButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(s.cancelOffer),
           ),
@@ -409,7 +411,7 @@ class _RegularPriceDialogState extends State<_RegularPriceDialog> {
       title: Text(s.updateRegularPrice),
       content: Form(
         key: _key,
-        child: TextFormField(
+        child: PharmaGlassInput(
           controller: _controller,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(labelText: s.regularSellingPrice),
@@ -428,7 +430,7 @@ class _RegularPriceDialogState extends State<_RegularPriceDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(s.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (_key.currentState!.validate()) {
               Navigator.pop(context, EgpAmount.parse(_controller.text));
@@ -527,7 +529,7 @@ class _ScheduledOfferDialogState extends State<_ScheduledOfferDialog> {
                     _preview = null;
                   }),
                 ),
-                TextFormField(
+                PharmaGlassInput(
                   controller: _value,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -558,7 +560,7 @@ class _ScheduledOfferDialogState extends State<_ScheduledOfferDialog> {
                   },
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                PharmaGlassInput(
                   controller: _start,
                   decoration: InputDecoration(
                     labelText: s.offerStarts,
@@ -579,7 +581,7 @@ class _ScheduledOfferDialogState extends State<_ScheduledOfferDialog> {
                   },
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                PharmaGlassInput(
                   controller: _end,
                   decoration: InputDecoration(
                     labelText: s.offerEnds,
@@ -624,7 +626,7 @@ class _ScheduledOfferDialogState extends State<_ScheduledOfferDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(s.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (_key.currentState!.validate()) {
               Navigator.pop(

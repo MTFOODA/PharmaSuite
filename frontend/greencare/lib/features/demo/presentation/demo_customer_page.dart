@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/greencare_motion.dart';
@@ -153,65 +155,67 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
         child: Row(
           children: [
             if (wide)
-              Container(
-                width: GreenCareTokens.sidebarWidth,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  border: BorderDirectional(
-                    end: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant,
+              PharmaGlassSidebar(
+                child: Container(
+                  width: GreenCareTokens.sidebarWidth,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    border: BorderDirectional(
+                      end: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
                     ),
                   ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          const PharmaSuiteBrand(size: 40, showName: false),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'PharmaSuite',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    for (final item in destinations)
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 2,
-                        ),
-                        child: Material(
-                          color: item.section == _section
-                              ? Theme.of(context).colorScheme.primaryContainer
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(8),
-                          child: ListTile(
-                            dense: true,
-                            minLeadingWidth: 20,
-                            horizontalTitleGap: 12,
-                            leading: Icon(item.icon, size: 20),
-                            selected: item.section == _section,
-                            title: Text(
-                              item.label,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            const PharmaSuiteBrand(size: 40, showName: false),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'PharmaSuite',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleMedium,
                               ),
                             ),
-                            onTap: () =>
-                                setState(() => _section = item.section),
-                          ),
+                          ],
                         ),
                       ),
-                  ],
+                      for (final item in destinations)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 2,
+                          ),
+                          child: Material(
+                            color: item.section == _section
+                                ? Theme.of(context).colorScheme.primaryContainer
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(8),
+                            child: ListTile(
+                              dense: true,
+                              minLeadingWidth: 20,
+                              horizontalTitleGap: 12,
+                              leading: Icon(item.icon, size: 20),
+                              selected: item.section == _section,
+                              title: Text(
+                                item.label,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              onTap: () =>
+                                  setState(() => _section = item.section),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             Expanded(
@@ -360,7 +364,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                       in widget.repository?.supportedProductKinds ?? <String>[])
                     SizedBox(
                       width: width,
-                      child: Card(
+                      child: PharmaGlassCard(
                         margin: EdgeInsets.zero,
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
@@ -460,7 +464,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
             for (final product in products)
               SizedBox(
                 width: width,
-                child: Card(
+                child: PharmaGlassCard(
                   margin: EdgeInsets.zero,
                   child: Padding(
                     padding: const EdgeInsets.all(12),

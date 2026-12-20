@@ -10,10 +10,11 @@ class PharmaSuiteBrand extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Image.asset(
-        'assets/brand/pharmasuite-emblem-3d.png',
+        'assets/brand/pharmasuite-emblem-3d-v2.png',
         width: size,
         height: size,
         filterQuality: FilterQuality.high,
+        cacheWidth: (size * MediaQuery.devicePixelRatioOf(context) * 2).ceil(),
         excludeFromSemantics: showName,
         semanticLabel: 'PharmaSuite',
       ),

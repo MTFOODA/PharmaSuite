@@ -1,5 +1,87 @@
 # Agent handover
 
+## Approved Light/Dark glass redesign — 2026-12-20 (authoritative)
+
+Owner supplied two new background/dashboard references while the customer/dark/
+logo batch was still uncommitted. These now govern the visual system. Preserved
+all that work, including `/shop` account-preserving customer view and logo v2;
+no reset/history rewrite or feature removal. Shared `PharmaVisuals` and nine
+components live in `app/pharma_design.dart`; all three app roots use the same
+background/frame. ColorScheme/native themes and 15 presentation-module wrapper
+adoptions cover the 17 existing destinations and real account/admin forms.
+Colors remain centralized, with slate/graphite/emerald dark and icy light art.
+
+`animations: 3.0.0` is the only selected package after current API research;
+keep it and Supabase's existing pin/lockfile. Motion tokens moved to
+`pharma_motion_tokens.dart`, re-exported from the previous motion library to
+preserve imports. Official fade-through transitions, bounded stagger/hover/press,
+shared dialog backdrop and accessible skeletons are integrated. Background
+artwork is newly generated, decorative, excluded from semantics and visible
+through translucent surfaces; it is not catalog product data. PNGs and prompts
+are documented in `PHARMA_GLASS_DESIGN.md`. Both theme images are prefetched;
+decoded dimensions are bounded. Do not put opacity outside backdrop-filter cards.
+
+Analysis clean, 101 tests pass / three live skips. Existing 17-route navigation,
+forms and business adapter checks remain. New tests cover ThemeExtension lerp,
+nested-filter count and static high-contrast/reduced-motion loading. All 34
+before/after desktop captures and 12 responsive customer counterparts are widget
+renders with original preview/test data. Explicitly await image decoding before
+capture; pumpAndSettle alone captured blank artwork initially. The glass frame
+originally clipped the mobile More sheet: fixed with an inner MediaQuery size
+and zero mobile frame inset. Sidebar test scrolling now handles lazy last items.
+
+Windows build attempted: blocked by plugin symlink support/Developer Mode; do
+not claim a Windows binary or change OS settings without authorization. iOS needs
+a macOS host. Final Web release and Android debug builds passed after the
+prefetch refinement; clean analysis and 101 tests were run on that source.
+Published existing Worker version `e50e1995-dfba-4b3b-85c0-9258477213cf`
+at https://pharmasuite.mtfooda.workers.dev using `--keep-vars`; dry-run passed,
+no new infrastructure or DNS changes. Nine deployed HTTP/asset checks pass:
+index, bootstrap, JS, manifest, logo, icon, both backgrounds and SPA callback;
+release bytes match the local build. Exact CI format check: 82 files, zero changes.
+No SQL migration, protected live write,
+Auth bootstrap or account password test in this presentation batch. Git and CI
+evidence follows at delivery. Keep exact live browser/reference and
+device motion acceptance separate; current browser/native capture hosts absent.
+
+## Customer-mode / dark palette / logo follow-up — 2026-12-20
+
+Continued from `eb1d2ca`, preserving `fadf64d` and `8083616`. The current owner
+request is admin customer-view access plus dark-mode/motion/logo refinement.
+An optional preference question about customer versus owner/staff simulation
+has not been answered; implemented the customer interpretation with explicit
+return navigation. No staff impersonation/privilege changes were added.
+
+`features/storefront` adds a Clean Architecture repository/domain/Cubit/page.
+Account home opens `/shop`; the shell returns to the existing workspace and
+keeps its real identity. Initial-password and locked/signed-out route gates still
+apply. Reads use existing `browse_storefront_products`, not raw products with
+purchase costs, and existing pharmacy-name RLS. The shop has server search,
+40-row pagination, details, server-derived regular/effective EGP offer prices
+and visit-only favorites. No demo shopping/orders/payment are exposed in release.
+Public pharmacy discovery, persistent favorites and checkout remain unfinished.
+Empty live inventory/catalog is not replaced by fixtures. No SQL/schema changes.
+
+Neutral charcoal dark surfaces replace the all-green canvas/cards; emerald
+accents remain. Account-security header now groups icon/title/help consistently.
+Central motion is 140ms feedback / 240ms routes / 280ms expansion, easeOutQuart,
+1.2% route slide and 2px hover lift; reduced motion removes movement. Timing is
+provisional visual tuning. New imagegen-edited transparent 3D logo v2 has broader
+forms/tighter padding; original source is preserved. Shared Image.asset decoding
+uses display density. Native/Web/Windows icons regenerated; corrected the icon
+generator's unrelated Xcode boolean substitution again. Never retain that change.
+
+Clean analysis, 94 local tests pass / three opt-in live skips, 24 final focused
+checks pass. Twelve font-loaded customer widget renders include every viewport,
+language and theme; they contain explicitly fictional test products, not seeded
+live records or paired Figma screenshots. Capture resets scroll to show the full
+header. Direct browser/native availability was checked once: browser host absent,
+native pipe error 2. Live visual and device/motion acceptance stays pending.
+Web/Android/deployment/CI final evidence follows when complete. Do not rerun
+admin bootstrap/login tests with the old initial password: the owner may already
+have changed it. Google redirect mismatch shown by the owner included `?utm_...`
+in the Google Console callback; instructed exact bare Supabase callback instead.
+
 ## PharmaSuite runtime takeover — 2026-12-20 (authoritative)
 
 Owner explicitly authorized authentication and deployment, superseding older

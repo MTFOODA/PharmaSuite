@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -106,7 +108,7 @@ class _DemoDashboardPageState extends State<DemoDashboardPage> {
                                   ],
                                 ),
                                 if (widget.operationsAvailable)
-                                  FilledButton.icon(
+                                  PharmaGlassButton.icon(
                                     onPressed: () => context.go(
                                       '/pos',
                                       extra: widget.session,
@@ -213,6 +215,7 @@ class _DemoDashboardPageState extends State<DemoDashboardPage> {
                                   runSpacing: 12,
                                   children: [
                                     _MetricCard(
+                                      entranceIndex: 0,
                                       width: cardWidth,
                                       icon: Icons.payments_outlined,
                                       title: strings.dashboardSales,
@@ -220,6 +223,7 @@ class _DemoDashboardPageState extends State<DemoDashboardPage> {
                                       subtitle: strings.dashboardUnavailable,
                                     ),
                                     _MetricCard(
+                                      entranceIndex: 1,
                                       width: cardWidth,
                                       icon: Icons.receipt_long_outlined,
                                       title: strings.dashboardTransactions,
@@ -227,6 +231,7 @@ class _DemoDashboardPageState extends State<DemoDashboardPage> {
                                       subtitle: strings.dashboardUnavailable,
                                     ),
                                     _MetricCard(
+                                      entranceIndex: 2,
                                       width: cardWidth,
                                       icon: Icons.inventory_2_outlined,
                                       title: strings.dashboardInventoryUnits,
@@ -234,6 +239,7 @@ class _DemoDashboardPageState extends State<DemoDashboardPage> {
                                       subtitle: strings.dashboardDemoInventory,
                                     ),
                                     _MetricCard(
+                                      entranceIndex: 3,
                                       width: cardWidth,
                                       icon: Icons.shopping_bag_outlined,
                                       title: strings.dashboardPendingOrders,
@@ -315,19 +321,22 @@ class _MetricCard extends StatelessWidget {
     required this.title,
     required this.value,
     required this.subtitle,
+    this.entranceIndex = 0,
   });
   final double width;
   final IconData icon;
   final String title;
   final String value;
   final String subtitle;
+  final int entranceIndex;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return SizedBox(
       width: width,
-      child: Card(
+      child: PharmaGlassCard(
+        entranceIndex: entranceIndex,
         margin: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -389,7 +398,7 @@ class _DashboardPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: width,
-    child: Card(
+    child: PharmaGlassCard(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(20),

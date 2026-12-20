@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/greencare_motion.dart';
@@ -143,7 +145,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                         children: [
                                           SizedBox(
                                             width: width,
-                                            child: Card(
+                                            child: PharmaGlassCard(
                                               margin: EdgeInsets.zero,
                                               child: Padding(
                                                 padding: const EdgeInsets.all(
@@ -158,7 +160,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                                       title: strings
                                                           .supplierDirectory,
                                                       action: canManage
-                                                          ? FilledButton.icon(
+                                                          ? PharmaGlassButton.icon(
                                                               onPressed: () =>
                                                                   _createSupplier(
                                                                     context,
@@ -247,7 +249,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                           ),
                                           SizedBox(
                                             width: width,
-                                            child: Card(
+                                            child: PharmaGlassCard(
                                               margin: EdgeInsets.zero,
                                               child: Padding(
                                                 padding: const EdgeInsets.all(
@@ -426,7 +428,7 @@ class _SupplierCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -491,26 +493,30 @@ class _PurchaseCard extends StatelessWidget {
   final String subtotalLabel;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.receipt_long_outlined),
-              const SizedBox(width: 12),
-              Expanded(child: Text('$invoiceLabel ${purchase.invoiceNumber}')),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text('$dateLabel ${purchase.purchaseDate}'),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Text('$subtotalLabel ${purchase.subtotal}'),
-          ),
-        ],
+  Widget build(BuildContext context) => PharmaGlassCard(
+    child: PharmaGlassTable(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.receipt_long_outlined),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text('$invoiceLabel ${purchase.invoiceNumber}'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text('$dateLabel ${purchase.purchaseDate}'),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text('$subtotalLabel ${purchase.subtotal}'),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -524,7 +530,7 @@ class _EmptyState extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => PharmaGlassCard(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -590,7 +596,7 @@ class _SupplierFormDialogState extends State<_SupplierFormDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) {
               return;
@@ -617,7 +623,7 @@ class _SupplierFormDialogState extends State<_SupplierFormDialog> {
     TextInputType keyboardType = TextInputType.text,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextFormField(
+    child: PharmaGlassInput(
       controller: controller,
       keyboardType: keyboardType,
       decoration: InputDecoration(labelText: label),
@@ -767,7 +773,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (!_formKey.currentState!.validate() ||
                 _supplierId == null ||
@@ -803,7 +809,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
 
   Widget _purchaseLine(int index, AppLocalizations strings, bool isArabic) {
     final line = _lines[index];
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -901,7 +907,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
     String? Function(String?)? validator,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextFormField(
+    child: PharmaGlassInput(
       controller: controller,
       keyboardType: keyboardType,
       decoration: InputDecoration(labelText: label),

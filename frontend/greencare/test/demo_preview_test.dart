@@ -33,7 +33,20 @@ void main() {
         of: find.byType(ManagementNavigation),
         matching: find.text(entry.key),
       );
-      await tester.ensureVisible(item);
+      if (item.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          item,
+          120,
+          scrollable: find
+              .descendant(
+                of: find.byType(ManagementNavigation),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+      } else {
+        await tester.ensureVisible(item);
+      }
       await tester.tap(item);
       await tester.pumpAndSettle();
       expect(find.text(entry.value), findsWidgets, reason: entry.key);

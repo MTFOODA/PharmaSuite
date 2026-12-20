@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -137,7 +139,7 @@ class _InventoryViewState extends State<_InventoryView> {
                                 title: strings.inventoryTitle,
                                 subtitle: strings.inventoryDescription,
                                 action: canManageCatalog
-                                    ? FilledButton.icon(
+                                    ? PharmaGlassButton.icon(
                                         onPressed: () => context.go(
                                           '/catalog',
                                           extra: widget.session,
@@ -348,7 +350,7 @@ class _InventoryBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    return PharmaGlassCard(
       color: colors.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(22),
@@ -422,7 +424,7 @@ class _InventoryCard extends StatelessWidget {
     final category = useArabic && item.categoryNameArabic?.isNotEmpty == true
         ? item.categoryNameArabic
         : item.categoryNameEnglish;
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -521,7 +523,7 @@ class _InventoryEmptyState extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => PharmaGlassCard(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(

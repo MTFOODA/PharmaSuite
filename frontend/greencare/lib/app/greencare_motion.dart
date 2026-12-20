@@ -1,26 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:animations/animations.dart';
+
+import 'pharma_design.dart';
+import 'pharma_motion_tokens.dart';
+export 'pharma_motion_tokens.dart';
 
 /// قيم حركة مشتركة قابلة للضبط بعد المقارنة البصرية؛ ليست قياسات مؤكدة من Figma.
-abstract final class GreenCareMotion {
-  static const quick = Duration(milliseconds: 120);
-  static const standard = Duration(milliseconds: 220);
-  static const expand = Duration(milliseconds: 320);
-  static const curve = Curves.easeOutCubic;
-
-  static bool reduced(BuildContext context) {
-    final media = MediaQuery.maybeOf(context);
-    return (media?.disableAnimations ??
-            WidgetsBinding
-                .instance
-                .platformDispatcher
-                .accessibilityFeatures
-                .disableAnimations) ||
-        (media?.accessibleNavigation ?? false);
-  }
-
-  static Duration duration(BuildContext context, [Duration value = standard]) =>
-      reduced(context) ? Duration.zero : value;
-}
 
 /// انتقال المسار يتبع اتجاه اللغة ويزيل الحركة بالكامل عند طلب تقليلها.
 class GreenCarePageTransitions extends PageTransitionsBuilder {
@@ -56,11 +41,13 @@ class GreenCarePageTransitions extends PageTransitionsBuilder {
     final direction = Directionality.of(context) == TextDirection.rtl
         ? -1.0
         : 1.0;
-    return FadeTransition(
-      opacity: curved,
+    return FadeThroughTransition(
+      animation: animation,
+      secondaryAnimation: secondaryAnimation,
+      fillColor: Colors.transparent,
       child: SlideTransition(
         position: Tween(
-          begin: Offset(.025 * direction, 0),
+          begin: Offset(.012 * direction, 0),
           end: Offset.zero,
         ).animate(curved),
         child: child,
@@ -109,7 +96,7 @@ Future<T?> showGreenCareDialog<T>({
     curve: GreenCareMotion.curve,
     reverseCurve: Curves.easeInCubic,
   ),
-  builder: builder,
+  builder: (context) => PharmaGlassDialog(child: builder(context)),
 );
 
 /// سطح تفاعلي موحّد للتحويم والتركيز والاختيار دون نبضات أو مؤقتات مستمرة.
@@ -142,9 +129,16 @@ class _GreenCareMotionSurfaceState extends State<GreenCareMotionSurface> {
       child: AnimatedContainer(
         duration: GreenCareMotion.duration(context, GreenCareMotion.quick),
         curve: GreenCareMotion.curve,
+        transform: Matrix4.translationValues(
+          0,
+          _hover && widget.onTap != null && !GreenCareMotion.reduced(context)
+              ? -2
+              : 0,
+          0,
+        ),
         decoration: BoxDecoration(
-          color: widget.selected ? colors.primaryContainer : colors.surface,
-          borderRadius: BorderRadius.circular(12),
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(PharmaVisuals.of(context).radius),
           border: Border.all(
             color: emphasized ? colors.primary : colors.outlineVariant,
             width: 1,
@@ -159,16 +153,20 @@ class _GreenCareMotionSurfaceState extends State<GreenCareMotionSurface> {
                 ]
               : null,
         ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: widget.onTap,
-            onFocusChange: (value) => setState(() => _focus = value),
-            child: Semantics(
-              label: widget.semanticLabel,
-              selected: widget.selected,
-              child: widget.child,
+        child: PharmaGlassSurface(
+          color: widget.selected ? colors.primaryContainer : null,
+          shadow: false,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: widget.onTap,
+              onFocusChange: (value) => setState(() => _focus = value),
+              child: Semantics(
+                label: widget.semanticLabel,
+                selected: widget.selected,
+                child: widget.child,
+              ),
             ),
           ),
         ),

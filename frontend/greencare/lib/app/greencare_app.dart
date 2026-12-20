@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import 'pharma_design.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -389,6 +392,8 @@ class _GreenCareAppState extends State<GreenCareApp> {
     final app = ManagementNavigationScope(
       collapsed: _navigationCollapsed,
       child: MaterialApp.router(
+        builder: (context, child) =>
+            PharmaBackground(child: child ?? const SizedBox.shrink()),
         onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -397,7 +402,10 @@ class _GreenCareAppState extends State<GreenCareApp> {
         theme: GreenCareTheme.create(Brightness.light),
         darkTheme: GreenCareTheme.create(Brightness.dark),
         themeMode: widget.themeMode,
-        themeAnimationDuration: GreenCareMotion.duration(context),
+        themeAnimationDuration: GreenCareMotion.duration(
+          context,
+          GreenCareMotion.theme,
+        ),
         themeAnimationCurve: GreenCareMotion.curve,
         routerConfig: _router,
       ),

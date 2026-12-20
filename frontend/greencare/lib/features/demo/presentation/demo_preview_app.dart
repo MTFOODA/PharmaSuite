@@ -1,6 +1,10 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/greencare_app.dart';
+import '../../../app/greencare_theme.dart';
+import '../../../app/greencare_motion.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/domain/global_catalog_repository.dart';
 import '../data/demo_repositories.dart';
@@ -118,18 +122,23 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
       );
     }
     return MaterialApp(
+      builder: (context, child) =>
+          PharmaBackground(child: child ?? const SizedBox.shrink()),
       locale: _locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF096B4D)),
-        useMaterial3: true,
+      theme: GreenCareTheme.create(Brightness.light),
+      darkTheme: GreenCareTheme.create(Brightness.dark),
+      themeMode: _themeMode,
+      themeAnimationDuration: GreenCareMotion.duration(
+        context,
+        GreenCareMotion.theme,
       ),
       home: Builder(
         builder: (context) {
           final strings = AppLocalizations.of(context)!;
           return Scaffold(
-            appBar: AppBar(title: Text(strings.demoTitle)),
+            appBar: PharmaGlassAppBar(title: Text(strings.demoTitle)),
             body: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
@@ -145,7 +154,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                       const SizedBox(height: 16),
-                      FilledButton.icon(
+                      PharmaGlassButton.icon(
                         onPressed: () => setState(() {
                           _repositories = DemoRepositories();
                           _basket = DemoBasketCubit();

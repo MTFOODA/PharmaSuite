@@ -12,6 +12,8 @@ import 'package:greencare/features/accounts/presentation/account_runtime_app.dar
 import 'package:greencare/features/catalog/domain/catalog.dart';
 import 'package:greencare/features/catalog/domain/global_catalog_repository.dart';
 import 'package:greencare/l10n/app_localizations.dart';
+import 'package:greencare/features/storefront/domain/storefront.dart';
+import 'package:greencare/features/storefront/presentation/storefront_page.dart';
 
 void main() {
   test('refresh events cannot bypass a biometric lock; failed password keeps it locked', () async {
@@ -168,6 +170,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AccountSecurityPage), findsOneWidget);
     expect(find.text('Add pharmacy and owner'), findsNothing);
+    GoRouter.of(tester.element(find.byType(AccountSecurityPage))).go('/shop');
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountSecurityPage), findsOneWidget);
+    expect(find.byType(StorefrontPage), findsNothing);
     expect(tester.takeException(), isNull);
   });
   testWidgets('ordinary accounts cannot open platform administration', (
@@ -205,6 +211,61 @@ void main() {
     expect(find.text('Hello fixture'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+    'admin can visit the customer shop and return without changing identity',
+    (tester) async {
+      final repository = _Accounts()
+        ..signedIn = true
+        ..admin = true;
+      final client = (await tester.runAsync(
+        () async => SupabaseClient(
+          'https://fixture.supabase.co',
+          'fixture-publishable',
+          authOptions: const AuthClientOptions(autoRefreshToken: false),
+        ),
+      ))!;
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.runAsync(() async {
+          await repository.dispose();
+          await client.dispose();
+        });
+      });
+      await tester.pumpWidget(
+        AccountRuntimeApp(
+          client: client,
+          catalog: _Catalog(),
+          repository: repository,
+          vault: _Vault(),
+          locale: const Locale('en'),
+          storefront: _Shop(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View as customer'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StorefrontPage), findsOneWidget);
+      expect(find.text('Platform administration'), findsNothing);
+      expect(repository.admin, isTrue);
+      expect(repository.hasSession, isTrue);
+      await tester.tap(find.text('Back to workspace'));
+      await tester.pumpAndSettle();
+      expect(find.text('Platform administration'), findsOneWidget);
+      expect(repository.signIns, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+class _Shop implements StorefrontRepository {
+  @override
+  Future<List<ShopPharmacy>> pharmacies() async => [];
+  @override
+  Future<List<StorefrontProduct>> products(
+    String pharmacyId, {
+    String query = '',
+    int offset = 0,
+  }) async => [];
 }
 
 class _Accounts implements AccountRepository {

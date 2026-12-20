@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/greencare_motion.dart';
@@ -119,7 +121,7 @@ class _GlobalCatalogViewState extends State<_GlobalCatalogView> {
                 },
               ),
               const SizedBox(height: 12),
-              FilledButton.icon(
+              PharmaGlassButton.icon(
                 onPressed: _search,
                 icon: const Icon(Icons.search),
                 label: Text(s.searchCatalog),
@@ -137,7 +139,7 @@ class _GlobalCatalogViewState extends State<_GlobalCatalogView> {
                   child: Text(s.noMatchingProducts),
                 ),
               for (final product in state.products)
-                Card(
+                PharmaGlassCard(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -264,7 +266,7 @@ class _ConfigureDialogState extends State<_ConfigureDialog> {
                     Text(s.selectionNoStockNotice),
                     _amount(_price, s.sellingPrice, optional: false),
                     _amount(_cost, s.optionalPurchaseCost, optional: true),
-                    TextFormField(
+                    PharmaGlassInput(
                       controller: _minimum,
                       enabled: !state.isSaving,
                       decoration: InputDecoration(labelText: s.minimumStock),
@@ -305,7 +307,7 @@ class _ConfigureDialogState extends State<_ConfigureDialog> {
               onPressed: state.isSaving ? null : () => Navigator.pop(context),
               child: Text(s.cancel),
             ),
-            FilledButton(
+            PharmaGlassButton(
               onPressed: state.isSaving
                   ? null
                   : () async {
@@ -337,7 +339,7 @@ class _ConfigureDialogState extends State<_ConfigureDialog> {
     required bool optional,
   }) {
     final s = AppLocalizations.of(context)!;
-    return TextFormField(
+    return PharmaGlassInput(
       controller: controller,
       enabled: !context.watch<GlobalCatalogCubit>().state.isSaving,
       decoration: InputDecoration(labelText: label),

@@ -7,6 +7,7 @@ import 'greencare_theme.dart';
 import 'preview_controls.dart';
 import 'greencare_motion.dart';
 import 'pharmasuite_brand.dart';
+import 'pharma_design.dart';
 
 enum ManagementSection {
   dashboard,
@@ -152,169 +153,175 @@ class ManagementNavigation extends StatelessWidget {
         context.go(item.path, extra: session);
 
     if (desktop) {
-      return AnimatedContainer(
-        duration: GreenCareMotion.duration(context),
-        curve: GreenCareMotion.curve,
-        width: collapsed ? 76 : GreenCareTokens.sidebarWidth,
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: BorderDirectional(
-            end: BorderSide(color: colors.outlineVariant),
+      return PharmaGlassSidebar(
+        child: AnimatedContainer(
+          duration: GreenCareMotion.duration(context),
+          curve: GreenCareMotion.curve,
+          width: collapsed ? 76 : GreenCareTokens.sidebarWidth,
+          decoration: BoxDecoration(
+            color: Colors.transparent,
+            border: BorderDirectional(
+              end: BorderSide(color: colors.outlineVariant),
+            ),
           ),
-        ),
-        child: ClipRect(
-          child: OverflowBox(
-            minWidth: collapsed ? 76 : GreenCareTokens.sidebarWidth,
-            maxWidth: collapsed ? 76 : GreenCareTokens.sidebarWidth,
-            alignment: AlignmentDirectional.topStart,
-            child: SizedBox(
-              width: collapsed ? 76 : GreenCareTokens.sidebarWidth,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (navigation != null)
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: IconButton(
-                        tooltip: collapsed
-                            ? strings.expandSidebar
-                            : strings.collapseSidebar,
-                        onPressed: () => navigation.value = !collapsed,
-                        icon: Icon(collapsed ? Icons.menu_open : Icons.menu),
+          child: ClipRect(
+            child: OverflowBox(
+              minWidth: collapsed ? 76 : GreenCareTokens.sidebarWidth,
+              maxWidth: collapsed ? 76 : GreenCareTokens.sidebarWidth,
+              alignment: AlignmentDirectional.topStart,
+              child: SizedBox(
+                width: collapsed ? 76 : GreenCareTokens.sidebarWidth,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (navigation != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: IconButton(
+                          tooltip: collapsed
+                              ? strings.expandSidebar
+                              : strings.collapseSidebar,
+                          onPressed: () => navigation.value = !collapsed,
+                          icon: Icon(collapsed ? Icons.menu_open : Icons.menu),
+                        ),
                       ),
-                    ),
-                  if (!collapsed)
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          const PharmaSuiteBrand(size: 40, showName: false),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'PharmaSuite',
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w800),
-                                ),
-                                Text(
-                                  preview != null
-                                      ? strings.demoManagement
-                                      : strings.workspace,
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
+                    if (!collapsed)
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            const PharmaSuiteBrand(size: 40, showName: false),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'PharmaSuite',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w800),
+                                  ),
+                                  Text(
+                                    preview != null
+                                        ? strings.demoManagement
+                                        : strings.workspace,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
+                          ],
+                        ),
+                      ),
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        children: [
+                          if (!collapsed)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                              child: Text(
+                                strings.workspace.toUpperCase(),
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(letterSpacing: 1.1),
+                              ),
+                            ),
+                          for (final item in items)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: AnimatedContainer(
+                                duration: GreenCareMotion.duration(
+                                  context,
+                                  GreenCareMotion.quick,
+                                ),
+                                curve: GreenCareMotion.curve,
+                                decoration: BoxDecoration(
+                                  color: item.section == section
+                                      ? colors.primaryContainer
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: ListTile(
+                                    dense: true,
+                                    minLeadingWidth: 20,
+                                    horizontalTitleGap: 12,
+                                    leading: Tooltip(
+                                      message: item.label,
+                                      child: Icon(item.icon, size: 20),
+                                    ),
+                                    title: collapsed
+                                        ? null
+                                        : Text(
+                                            item.label,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                    selected: item.section == section,
+                                    onTap: () => navigate(item),
+                                    contentPadding: collapsed
+                                        ? const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      children: [
-                        if (!collapsed)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                            child: Text(
-                              strings.workspace.toUpperCase(),
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(letterSpacing: 1.1),
-                            ),
-                          ),
-                        for (final item in items)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: AnimatedContainer(
-                              duration: GreenCareMotion.duration(
-                                context,
-                                GreenCareMotion.quick,
-                              ),
-                              curve: GreenCareMotion.curve,
-                              decoration: BoxDecoration(
-                                color: item.section == section
-                                    ? colors.primaryContainer
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Material(
-                                color: Colors.transparent,
-                                child: ListTile(
-                                  dense: true,
-                                  minLeadingWidth: 20,
-                                  horizontalTitleGap: 12,
-                                  leading: Tooltip(
-                                    message: item.label,
-                                    child: Icon(item.icon, size: 20),
-                                  ),
-                                  title: collapsed
-                                      ? null
-                                      : Text(
-                                          item.label,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                  selected: item.section == section,
-                                  onTap: () => navigate(item),
-                                  contentPadding: collapsed
-                                      ? const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                        )
-                                      : null,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (preview != null && !collapsed)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: OutlinedButton.icon(
-                        onPressed: preview.onSwitchExperience,
-                        icon: const Icon(Icons.swap_horiz),
-                        label: Text(strings.switchExperience),
+                    if (preview != null && !collapsed)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: OutlinedButton.icon(
+                          onPressed: preview.onSwitchExperience,
+                          icon: const Icon(Icons.swap_horiz),
+                          label: Text(strings.switchExperience),
+                        ),
                       ),
-                    ),
-                  const Divider(),
-                  if (collapsed)
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Tooltip(
-                        message: preview != null
-                            ? strings.developmentSession
-                            : strings.workspace,
-                        child: CircleAvatar(
+                    const Divider(),
+                    if (collapsed)
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Tooltip(
+                          message: preview != null
+                              ? strings.developmentSession
+                              : strings.workspace,
+                          child: CircleAvatar(
+                            backgroundColor: colors.primaryContainer,
+                            child: Icon(
+                              Icons.person_outline,
+                              color: colors.primary,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      ListTile(
+                        leading: CircleAvatar(
                           backgroundColor: colors.primaryContainer,
                           child: Icon(
                             Icons.person_outline,
                             color: colors.primary,
                           ),
                         ),
+                        title: collapsed
+                            ? null
+                            : Text(
+                                preview != null
+                                    ? strings.developmentSession
+                                    : strings.workspace,
+                              ),
                       ),
-                    )
-                  else
-                    ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: colors.primaryContainer,
-                        child: Icon(
-                          Icons.person_outline,
-                          color: colors.primary,
-                        ),
-                      ),
-                      title: collapsed
-                          ? null
-                          : Text(
-                              preview != null
-                                  ? strings.developmentSession
-                                  : strings.workspace,
-                            ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -403,46 +410,49 @@ class ManagementTopBar extends StatelessWidget {
     final strings = AppLocalizations.of(context)!;
     final preview = PreviewControls.maybeOf(context);
     final colors = Theme.of(context).colorScheme;
-    return Container(
+    return PharmaGlassAppBar(
       height: GreenCareTokens.topBarHeight,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(bottom: BorderSide(color: colors.outlineVariant)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ),
-          if (preview != null) ...[
-            TextButton(
-              onPressed: () =>
-                  preview.onToggleLanguage(Localizations.localeOf(context)),
+      child: Container(
+        height: GreenCareTokens.topBarHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
               child: Text(
-                Localizations.localeOf(context).languageCode == 'ar'
-                    ? 'EN'
-                    : 'عربي',
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
-            IconButton(
-              tooltip: strings.switchTheme,
-              onPressed: preview.onToggleTheme,
-              icon: const Icon(Icons.dark_mode_outlined),
-            ),
-            IconButton(
-              tooltip: strings.switchExperience,
-              onPressed: preview.onSwitchExperience,
-              icon: const Icon(Icons.swap_horiz),
-            ),
+            if (preview != null) ...[
+              TextButton(
+                onPressed: () =>
+                    preview.onToggleLanguage(Localizations.localeOf(context)),
+                child: Text(
+                  Localizations.localeOf(context).languageCode == 'ar'
+                      ? 'EN'
+                      : 'عربي',
+                ),
+              ),
+              IconButton(
+                tooltip: strings.switchTheme,
+                onPressed: preview.onToggleTheme,
+                icon: const Icon(Icons.dark_mode_outlined),
+              ),
+              IconButton(
+                tooltip: strings.switchExperience,
+                onPressed: preview.onSwitchExperience,
+                icon: const Icon(Icons.swap_horiz),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

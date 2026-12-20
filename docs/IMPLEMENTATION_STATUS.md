@@ -1,5 +1,82 @@
 # Implementation status
 
+## Approved pharmaceutical glass identity — 2026-12-20 (current)
+
+The owner's two newly attached Light/Dark references supersede the preceding
+charcoal/flat palette. Implemented a central ThemeExtension/ColorScheme and all
+nine requested Pharma glass components. Both runtime and preview app roots use
+the generated pharmaceutical artwork, mesh atmosphere and adaptive glass frame.
+Shared cards/buttons/forms across existing presentation modules now consume the
+system. Sidebar, headers, dialogs, skeletons, dense invoice surfaces, hover/press,
+staggered entrances and official fade-through page transitions are integrated.
+Preserved the prior uncommitted customer-view feature, logo refinement and every
+existing data/business callback. No database/Auth/RLS/provider changes or runtime
+fixture insertion. The new background art is decorative and excluded from semantics.
+
+Researched current stable flutter_animate 4.5.2, Rive 0.14.11, Lottie 3.8.2 and
+Flutter-maintained animations 3.0.0 using current pub.dev API metadata. Selected
+only **animations 3.0.0**, compatible with installed Flutter 3.47.7. Other movement
+uses SDK widgets. Glass blur is grouped/clipped, reduced on mobile and skipped
+when nested or high contrast; card opacity does not wrap filters. Background
+movement is finite and theme images are prefetched with bounded decode sizes.
+
+Validation: clean analysis; **101 local tests pass**, three opt-in live tests
+skipped. All 17 existing preview screens are checked in both themes. Saved 34
+before and 34 after desktop widget renders, plus 12 before/after responsive
+customer variants. Captures wait for actual image decoding; earlier flat-looking
+captures without decoded artwork were replaced. Checked contrast, nested blur,
+reduced motion, viewport/overlay behavior and existing workflows. Fixed real
+mobile bottom-sheet clipping by supplying the inner viewport and keeping mobile
+full bleed. Final release Web and Android debug builds passed after the
+background-prefetch refinement. Published Worker version
+`e50e1995-dfba-4b3b-85c0-9258477213cf` at
+https://pharmasuite.mtfooda.workers.dev. Windows
+Hosted checks: nine HTTP/asset checks pass, including exact local/release bytes
+for both new background assets. CI-format check: 82 Dart files, zero changes.
+Windows
+build was attempted and stopped at the host's plugin symlink/Developer Mode
+requirement. iOS requires macOS. No host security/system setting was changed.
+
+See [design system and library evaluation](PHARMA_GLASS_DESIGN.md) and
+[comparison evidence](visual-verification/glass-2026-12-20/README.md). Direct
+browser/native capture is still unavailable; widget renders are not live browser
+screenshots. Hardware smoothness, live animations and exact reference parity
+remain separately pending. Earlier incomplete commerce/catalog workflows remain
+incomplete; this batch does not fabricate chart values or complete them by styling.
+
+## Customer view and visual refinement — 2026-12-20
+
+Owner requested administrator access to the customer experience plus improved
+dark colors, motion and logo clarity. Added a workspace entry to `/shop` and
+an explicit return control. It keeps the authenticated identity/admin role;
+no impersonation, artificial membership, anonymous access or RLS changes.
+The shop uses the existing `browse_storefront_products` safe RPC, not private
+product-table reads or demo products. Pharmacy choice respects existing RLS.
+Includes bilingual search, paginated results, product details, genuine EGP offer
+labels and visit-only favorites. Checkout/order submission is still incomplete;
+this page creates no fictional order/payment. A pharmacy with no reviewed,
+published products correctly displays an empty shop. General public pharmacy
+discovery and persistent customer favorites remain separate unfinished workflows.
+
+Shared dark theme now uses charcoal surfaces, layered neutral inputs/cards,
+readable secondary text and emerald action accents. Updated account-security
+header. Shared motion uses 140/240/280ms easeOutQuart timing, smaller route slides
+and a 2px interactive-card hover lift, honoring reduced-motion settings. These
+are explicit visual refinements, not measured latest-Figma animation timings.
+Generated/refined a second transparent 3D emblem with broader cleaner forms and
+tighter padding, kept the original, added density-aware decoding and regenerated
+native/PWA icons. See `PHARMASUITE_BRAND.md` for the asset and exact prompt.
+
+Validation so far: clean analysis; full suite **94 local tests pass**, three
+opt-in live tests skipped; 24 final focused checks cover admin/return identity,
+initial-password gating, safe RPC shape, stale-response rejection, pagination,
+text contrast and 12 viewport/language/theme variants. Saved 12 labelled widget
+renders under `visual-verification/2026-12-20/`, using fictional test products
+only. Reviewed desktop dark and Arabic mobile dark renders. Browser host and
+native pipe remain unavailable, so live browser/Figma/device acceptance is
+pending. Web/Android builds and deployment evidence are recorded at delivery.
+No new SQL migration, hosted mutation or admin password operation in this batch.
+
 ## PharmaSuite accounts, live operations and branding — 2026-12-20
 
 This owner-authorized batch supersedes earlier authentication deferral. Kept the

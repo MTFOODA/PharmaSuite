@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/greencare_motion.dart';
@@ -256,7 +258,7 @@ class _CatalogViewState extends State<_CatalogView> {
                               const SizedBox(height: 16),
                               _SectionHeading(
                                 title: strings.products,
-                                action: FilledButton.icon(
+                                action: PharmaGlassButton.icon(
                                   onPressed: () =>
                                       _createProduct(context, categories),
                                   icon: const Icon(Icons.add),
@@ -415,7 +417,7 @@ class _CatalogBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    return PharmaGlassCard(
       color: colors.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(22),
@@ -517,7 +519,7 @@ class _ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final useArabic = Localizations.localeOf(context).languageCode == 'ar';
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -599,7 +601,7 @@ class _CatalogEmptyState extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => PharmaGlassCard(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -658,7 +660,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) {
               return;
@@ -683,7 +685,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
     bool required = false,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextFormField(
+    child: PharmaGlassInput(
       controller: controller,
       decoration: InputDecoration(labelText: label),
       validator: (value) {
@@ -833,7 +835,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) {
               return;
@@ -869,7 +871,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     String? Function(String?)? validator,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextFormField(
+    child: PharmaGlassInput(
       controller: controller,
       keyboardType: keyboardType,
       decoration: InputDecoration(labelText: label),

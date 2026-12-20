@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/greencare_motion.dart';
@@ -216,7 +218,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
             );
           }
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const PharmaSkeletonPage();
           }
           final now = DateTime.now();
           bool nearExpiry(InventoryItem item) {
@@ -268,7 +270,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
               for (final item in items)
                 SizedBox(
                   width: 280,
-                  child: Card(
+                  child: PharmaGlassCard(
                     margin: EdgeInsets.zero,
                     child: ListTile(
                       leading: CircleAvatar(
@@ -302,7 +304,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
     final values = _period == 'week'
         ? [28.0, 52.0, 38.0, 76.0, 55.0, 92.0, 68.0]
         : [40.0, 30.0, 60.0, 48.0, 68.0, 58.0, 85.0];
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -359,7 +361,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
 
   Widget _summary(BuildContext context) {
     final s = AppLocalizations.of(context)!;
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -391,7 +393,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
 
   Widget _team(BuildContext context) {
     final s = AppLocalizations.of(context)!;
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: BlocBuilder<DemoWorkspaceCubit, DemoWorkspaceState>(
@@ -428,7 +430,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                       title: Text(s.demoStaffAdd),
                       content: Form(
                         key: form,
-                        child: TextFormField(
+                        child: PharmaGlassInput(
                           decoration: InputDecoration(
                             labelText: s.demoStaffName,
                           ),
@@ -444,7 +446,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                           onPressed: () => Navigator.pop(context),
                           child: Text(s.cancel),
                         ),
-                        FilledButton(
+                        PharmaGlassButton(
                           onPressed: () {
                             if (form.currentState!.validate()) {
                               Navigator.pop(context, name.trim());
@@ -474,7 +476,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
 
   Widget _settings(BuildContext context) {
     final s = AppLocalizations.of(context)!;
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -488,14 +490,14 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                     ?.copyWith(fontWeight: FontWeight.w800),
               ),
               Text(s.demoSettingsNotice),
-              TextFormField(
+              PharmaGlassInput(
                 controller: _name,
                 decoration: InputDecoration(labelText: s.demoPharmacyName),
                 validator: (value) => value == null || value.trim().isEmpty
                     ? s.requiredField
                     : null,
               ),
-              TextFormField(
+              PharmaGlassInput(
                 controller: _radius,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(labelText: s.demoRadius),
@@ -505,7 +507,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                 },
               ),
               const SizedBox(height: 12),
-              FilledButton(
+              PharmaGlassButton(
                 onPressed: () {
                   if (!_settingsForm.currentState!.validate()) return;
                   widget.workspace.saveSettings(
@@ -527,7 +529,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
 
   Widget _preferences(BuildContext context) {
     final s = AppLocalizations.of(context)!;
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: BlocBuilder<DemoWorkspaceCubit, DemoWorkspaceState>(
@@ -602,7 +604,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
     String title,
     String message,
     IconData icon,
-  ) => Card(
+  ) => PharmaGlassCard(
     margin: EdgeInsets.zero,
     child: Padding(
       padding: const EdgeInsets.all(20),

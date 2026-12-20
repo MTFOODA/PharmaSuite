@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -80,7 +82,7 @@ class _OfferEditorDialogState extends State<OfferEditorDialog> {
                   }),
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                PharmaGlassInput(
                   controller: _value,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -131,7 +133,7 @@ class _OfferEditorDialogState extends State<OfferEditorDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(s.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (_form.currentState!.validate()) {
               Navigator.pop(context, _offer());

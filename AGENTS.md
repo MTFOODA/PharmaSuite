@@ -1,5 +1,11 @@
 # GreenCare agent instructions
 
+The owner's 2026-12-20 attached Light/Dark pharmaceutical glass references now
+govern the global visual identity, superseding the earlier flat/charcoal palette.
+Use `docs/PHARMA_GLASS_DESIGN.md`, shared PharmaVisuals/PharmaBackground and glass
+components. Preserve existing business logic, Auth/RLS, the PharmaSuite emblem,
+and the account-preserving customer view. Generated artwork is decorative only.
+
 Latest owner direction (2026-12-19) authorizes implementing real Supabase Auth,
 admin-provisioned pharmacy-owner/staff accounts, password changes, optional Google
 identity linking and mobile biometric session unlock. It also authorizes deployment

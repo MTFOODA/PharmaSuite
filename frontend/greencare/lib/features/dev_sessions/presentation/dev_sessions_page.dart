@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -24,7 +26,7 @@ class DevSessionsPage extends StatelessWidget {
               child: BlocBuilder<DevSessionsCubit, DevSessionsState>(
                 builder: (context, state) {
                   if (state.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const PharmaSkeletonPage();
                   }
                   if (state.error != null) {
                     return _LoadFailure(
@@ -92,7 +94,7 @@ class _SessionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    return Card(
+    return PharmaGlassCard(
       child: ListTile(
         leading: const CircleAvatar(child: Icon(Icons.person_outline)),
         title: Text(roleName),

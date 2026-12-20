@@ -1,8 +1,16 @@
 # Visual and motion verification
 
+The owner's newly attached Light/Dark pharmaceutical glass references supersede
+the prior flat palette. Latest [all-screen before/after report and comparison](glass-2026-12-20/README.md)
+contains 92 labelled widget renders and the current validation boundaries.
+
 Latest requested reference: https://dairy-cover-39318921.figma.site/.
 The latest interactive appearance is the acceptance source; the older measured
 audit is fallback evidence only. No screen is visually accepted in this batch.
+
+Latest customer/dark/logo refinement: [2026-12-20 renders and checklist](2026-12-20/README.md).
+Admin can now open the real safe storefront projection and return to the same
+workspace identity. Direct browser/Figma comparison remains pending.
 
 ## 2026-12-20 account/branding verification
 

@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/greencare_motion.dart';
@@ -178,7 +180,7 @@ class DemoProducts extends StatelessWidget {
                 for (final product in DemoProduct.values)
                   SizedBox(
                     width: width,
-                    child: Card(
+                    child: PharmaGlassCard(
                       margin: EdgeInsets.zero,
                       child: Padding(
                         padding: const EdgeInsets.all(14),
@@ -268,7 +270,7 @@ class DemoCartView extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 672),
-              child: Card(
+              child: PharmaGlassCard(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
@@ -322,7 +324,7 @@ class DemoCartView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      FilledButton(
+                      PharmaGlassButton(
                         onPressed: state.cart.isEmpty
                             ? null
                             : () => showGreenCareDialog<void>(
@@ -375,7 +377,7 @@ class _DemoCheckoutDialogState extends State<_DemoCheckoutDialog> {
             children: [
               Text(s.demoCheckoutNotice),
               const SizedBox(height: 12),
-              TextFormField(
+              PharmaGlassInput(
                 controller: _address,
                 decoration: InputDecoration(labelText: s.demoAddress),
                 validator: (value) => value == null || value.trim().isEmpty
@@ -403,7 +405,7 @@ class _DemoCheckoutDialogState extends State<_DemoCheckoutDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(s.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (!_form.currentState!.validate()) return;
             widget.cubit.saveDemoOrder();
@@ -439,14 +441,14 @@ class _DemoCustomerOrdersViewState extends State<DemoCustomerOrdersView> {
           _heading(context, s.myOrders, s.demoOrdersIntro),
           const SizedBox(height: 16),
           if (state.orders.isEmpty)
-            Card(
+            PharmaGlassCard(
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(s.demoNoOrders),
               ),
             ),
           for (final order in state.orders)
-            Card(
+            PharmaGlassCard(
               child: ListTile(
                 leading: const CircleAvatar(
                   child: Icon(Icons.shopping_bag_outlined),
@@ -457,7 +459,7 @@ class _DemoCustomerOrdersViewState extends State<DemoCustomerOrdersView> {
                 onTap: () => setState(() => _selected = order),
               ),
             ),
-          Card(
+          PharmaGlassCard(
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -523,7 +525,7 @@ class _DemoCustomerProfileViewState extends State<DemoCustomerProfileView> {
       children: [
         _heading(context, s.profileTitle, s.demoProfileIntro),
         const SizedBox(height: 16),
-        Card(
+        PharmaGlassCard(
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -574,7 +576,7 @@ class _DemoCustomerProfileViewState extends State<DemoCustomerProfileView> {
                 const SizedBox(height: 12),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: FilledButton(
+                  child: PharmaGlassButton(
                     onPressed: () {
                       widget.cubit.saveProfile(
                         _name.text,
@@ -592,7 +594,7 @@ class _DemoCustomerProfileViewState extends State<DemoCustomerProfileView> {
             ),
           ),
         ),
-        Card(
+        PharmaGlassCard(
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(

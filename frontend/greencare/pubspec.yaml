@@ -19,6 +19,7 @@ dependencies:
   supabase_flutter: 2.18.5
   flutter_secure_storage: 11.2.0
   local_auth: 3.0.4
+  animations: 3.0.0
 
 dev_dependencies:
   flutter_test:
@@ -31,7 +32,9 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
-    - assets/brand/pharmasuite-emblem-3d.png
+    - assets/brand/pharmasuite-emblem-3d-v2.png
+    - assets/backgrounds/pharma-light.png
+    - assets/backgrounds/pharma-dark.png
   fonts:
     - family: DMSans
       fonts:
@@ -46,17 +49,17 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/brand/pharmasuite-emblem-3d.png
+  image_path: assets/brand/pharmasuite-emblem-3d-v2.png
   adaptive_icon_background: '#F4F7F5'
-  adaptive_icon_foreground: assets/brand/pharmasuite-emblem-3d.png
+  adaptive_icon_foreground: assets/brand/pharmasuite-emblem-3d-v2.png
   remove_alpha_ios: true
   background_color_ios: '#F4F7F5'
   web:
     generate: true
-    image_path: assets/brand/pharmasuite-emblem-3d.png
+    image_path: assets/brand/pharmasuite-emblem-3d-v2.png
     background_color: '#F4F7F5'
     theme_color: '#08724C'
   windows:
     generate: true
-    image_path: assets/brand/pharmasuite-emblem-3d.png
+    image_path: assets/brand/pharmasuite-emblem-3d-v2.png
     icon_size: 256

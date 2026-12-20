@@ -16,6 +16,10 @@ is `pharmasuite`; deployment and Google setup are documented in
 [the deployment guide](docs/PHARMASUITE_DEPLOYMENT.md). The new 3D emblem and
 mobile/Web/Windows icons are recorded in [the brand guide](docs/PHARMASUITE_BRAND.md).
 
+The approved pharmaceutical Light/Dark glass identity uses a
+[shared design system](docs/PHARMA_GLASS_DESIGN.md). See the
+[before/after gallery and verification limits](docs/visual-verification/glass-2026-12-20/README.md).
+
 ## Project guidance
 
 - [Project requirements](docs/PROJECT_REQUIREMENTS.md)

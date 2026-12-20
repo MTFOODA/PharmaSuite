@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -94,9 +96,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                       listener: (_, state) => _reveal(state.selectedId),
                       builder: (context, state) {
                         if (state.loading) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
-                          );
+                          return const PharmaSkeletonPage();
                         }
                         if (state.error && state.locations.isEmpty) {
                           return Center(
@@ -164,7 +164,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                                     Text(s.storageHierarchyDescription),
                                   ],
                                 ),
-                                FilledButton.icon(
+                                PharmaGlassButton.icon(
                                   onPressed:
                                       state.saving || state.locationId == null
                                       ? null
@@ -236,7 +236,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                               const SizedBox(height: 12),
                               if (matches.isEmpty) Text(s.noPositions),
                               for (final node in matches)
-                                Card(
+                                PharmaGlassCard(
                                   child: ListTile(
                                     leading: Icon(_icon(node.kind)),
                                     title: Text(node.label(arabic)),
@@ -404,7 +404,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
     final cubit = context.read<ShelvesCubit>();
     final open = state.openCabinets.contains(node.id);
     final s = AppLocalizations.of(context)!;
-    return Card(
+    return PharmaGlassCard(
       margin: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -597,7 +597,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
     final s = AppLocalizations.of(context)!;
     final cubit = context.read<ShelvesCubit>();
     final contents = cubit.contents(node);
-    return Card(
+    return PharmaGlassCard(
       key: _details,
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -781,19 +781,19 @@ class _StorageDialogState extends State<_StorageDialog> {
                         value == null ? s.requiredField : null,
                   ),
                 const SizedBox(height: 12),
-                TextFormField(
+                PharmaGlassInput(
                   controller: _name,
                   decoration: InputDecoration(labelText: s.storageNameEnglish),
                   validator: (value) =>
                       (value ?? '').trim().isEmpty ? s.requiredField : null,
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                PharmaGlassInput(
                   controller: _arabic,
                   decoration: InputDecoration(labelText: s.storageNameArabic),
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                PharmaGlassInput(
                   controller: _code,
                   readOnly: editing,
                   decoration: InputDecoration(labelText: s.storageCode),
@@ -810,7 +810,7 @@ class _StorageDialogState extends State<_StorageDialog> {
                       : null,
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
+                PharmaGlassInput(
                   controller: _classification,
                   decoration: InputDecoration(
                     labelText: s.storageClassification,
@@ -826,7 +826,7 @@ class _StorageDialogState extends State<_StorageDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(s.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (_form.currentState!.validate()) {
               Navigator.pop(

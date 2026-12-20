@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/greencare_motion.dart';
@@ -129,9 +131,7 @@ class _DemoPosPageState extends State<DemoPosPage> {
                                 );
                               }
                               if (!snapshot.hasData) {
-                                return const Center(
-                                  child: CircularProgressIndicator(),
-                                );
+                                return const PharmaSkeletonPage();
                               }
                               final items = snapshot.data!
                                   .where(
@@ -164,7 +164,7 @@ class _DemoPosPageState extends State<DemoPosPage> {
                                   for (final item in items)
                                     SizedBox(
                                       width: width,
-                                      child: Card(
+                                      child: PharmaGlassCard(
                                         margin: EdgeInsets.zero,
                                         clipBehavior: Clip.antiAlias,
                                         child: Padding(
@@ -242,7 +242,7 @@ class _DemoPosPageState extends State<DemoPosPage> {
                     ),
                     SizedBox(
                       width: basketWidth,
-                      child: Card(
+                      child: PharmaGlassCard(
                         margin: EdgeInsets.zero,
                         child: Padding(
                           padding: const EdgeInsets.all(20),
@@ -416,7 +416,7 @@ class _DemoOrdersPageState extends State<DemoOrdersPage> {
                         children: [
                           if (orders.isEmpty) Text(strings.ordersNone),
                           for (final order in orders)
-                            Card(
+                            PharmaGlassCard(
                               child: ListTile(
                                 leading: const CircleAvatar(
                                   child: Icon(Icons.shopping_bag_outlined),
@@ -459,7 +459,7 @@ class _DemoOrdersPageState extends State<DemoOrdersPage> {
                     ),
                     SizedBox(
                       width: width,
-                      child: Card(
+                      child: PharmaGlassCard(
                         margin: EdgeInsets.zero,
                         child: Padding(
                           padding: const EdgeInsets.all(20),

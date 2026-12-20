@@ -1,5 +1,22 @@
 # PharmaSuite brand asset
 
+## Active refinement, 2026-12-20
+
+The app and icon generator now consume
+`frontend/greencare/assets/brand/pharmasuite-emblem-3d-v2.png` (1280px source).
+The original v1 asset below is preserved. Built-in image generation **edit** mode
+used the v1 image as its only reference. V2 broadens the forms, reduces small
+reflections and tightens padding to make the mark more legible in headers/icons.
+The Flutter widget decodes for the actual display density instead of leaving
+the whole large source in memory at every small size. Raster assets still have
+finite resolution; hardware/browser clarity acceptance remains pending.
+
+Exact editing prompt:
+
+> Refine this exact PharmaSuite brand emblem for crisp application rendering. Preserve its identity: an emerald green three-dimensional capital P formed like a rounded capsule, with a clear white pharmacy plus in its upper bowl. Produce a cleaner professional version, same recognizable silhouette and emerald palette, with restrained shallow 3D bevels and soft studio reflections, broad simple forms and sharply defined clean antialiased edges. Remove the noisy bright-green fringes, smeared contours and tiny glossy details that become muddy at 32–64px. The white plus must remain clear at small sizes. Center the emblem upright, front-facing with subtle depth, taking about 88% of image height with equal safe padding. No wording, no letters beyond the P symbol, no added symbols, no colored background, no app-device mockup, no external cast shadow. Truly transparent background with clean alpha edges. Render at the highest available quality/resolution; legibility at mobile and desktop app-header sizes is the priority.
+
+## Original asset
+
 Created using the built-in image generation tool, with a transparent background.
 The original output is preserved; the project copy is
 `frontend/greencare/assets/brand/pharmasuite-emblem-3d.png`.

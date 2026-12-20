@@ -1,3 +1,5 @@
+import '../../../app/pharma_design.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -24,6 +26,9 @@ import '../../shelves/data/supabase_storage_repository.dart';
 import '../../shelves/presentation/smart_shelves_page.dart';
 import '../../suppliers/data/supabase_supplier_repository.dart';
 import '../../suppliers/presentation/suppliers_page.dart';
+import '../../storefront/domain/storefront.dart';
+import '../../storefront/data/supabase_storefront_repository.dart';
+import '../../storefront/presentation/storefront_page.dart';
 import '../data/biometric_session_vault.dart';
 import '../data/supabase_account_repository.dart';
 import '../domain/account.dart';
@@ -40,6 +45,7 @@ class AccountRuntimeApp extends StatefulWidget {
     this.repository,
     this.vault,
     this.locale,
+    this.storefront,
     super.key,
   });
   final SupabaseClient client;
@@ -47,6 +53,7 @@ class AccountRuntimeApp extends StatefulWidget {
   final AccountRepository? repository;
   final BiometricSessionVault? vault;
   final Locale? locale;
+  final StorefrontRepository? storefront;
   @override
   State<AccountRuntimeApp> createState() => _AccountRuntimeAppState();
 }
@@ -161,13 +168,11 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
         ),
         GoRoute(
           path: '/loading',
-          builder: (_, _) =>
-              const Scaffold(body: Center(child: CircularProgressIndicator())),
+          builder: (_, _) => const Scaffold(body: PharmaSkeletonPage()),
         ),
         GoRoute(
           path: '/auth/callback',
-          builder: (_, _) =>
-              const Scaffold(body: Center(child: CircularProgressIndicator())),
+          builder: (_, _) => const Scaffold(body: PharmaSkeletonPage()),
         ),
         GoRoute(
           path: '/reference',
@@ -179,11 +184,20 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
         ),
         ShellRoute(
           builder: (context, route, child) => _RuntimeFrame(
+            customerView: route.uri.path == '/shop',
             onLanguage: () => _toggleLanguage(context),
             onTheme: () => _toggleTheme(context),
             child: child,
           ),
           routes: [
+            GoRoute(
+              path: '/shop',
+              builder: (_, _) => StorefrontPage(
+                repository:
+                    widget.storefront ??
+                    SupabaseStorefrontRepository(widget.client),
+              ),
+            ),
             GoRoute(
               path: '/',
               builder: (_, _) => _AccountHome(client: widget.client),
@@ -283,6 +297,8 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
       collapsed: _collapsed,
       liveOperations: true,
       child: MaterialApp.router(
+        builder: (context, child) =>
+            PharmaBackground(child: child ?? const SizedBox.shrink()),
         title: 'PharmaSuite',
         debugShowCheckedModeBanner: false,
         locale: _locale,
@@ -291,7 +307,10 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
         theme: GreenCareTheme.create(Brightness.light),
         darkTheme: GreenCareTheme.create(Brightness.dark),
         themeMode: _theme,
-        themeAnimationDuration: GreenCareMotion.duration(context),
+        themeAnimationDuration: GreenCareMotion.duration(
+          context,
+          GreenCareMotion.theme,
+        ),
         themeAnimationCurve: GreenCareMotion.curve,
         routerConfig: _router,
       ),
@@ -304,66 +323,80 @@ class _RuntimeFrame extends StatelessWidget {
     required this.child,
     required this.onLanguage,
     required this.onTheme,
+    this.customerView = false,
   });
   final Widget child;
   final VoidCallback onLanguage, onTheme;
+  final bool customerView;
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      Material(
-        color: Theme.of(context).colorScheme.surface,
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              children: [
-                TextButton.icon(
-                  onPressed: () => context.go('/'),
-                  icon: const Icon(Icons.home_outlined),
-                  label: const Text('PharmaSuite'),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: accountText(context, 'Language', 'اللغة'),
-                      onPressed: onLanguage,
-                      icon: const Icon(Icons.language),
+      PharmaGlassAppBar(
+        child: Material(
+          color: Colors.transparent,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => context.go('/'),
+                    icon: Icon(
+                      customerView ? Icons.arrow_back : Icons.home_outlined,
                     ),
-                    IconButton(
-                      tooltip: accountText(context, 'Theme', 'المظهر'),
-                      onPressed: onTheme,
-                      icon: const Icon(Icons.dark_mode_outlined),
+                    label: Text(
+                      customerView
+                          ? accountText(
+                              context,
+                              'Back to workspace',
+                              'رجوع لمساحة العمل',
+                            )
+                          : 'PharmaSuite',
                     ),
-                    IconButton(
-                      tooltip: accountText(
-                        context,
-                        'Account security',
-                        'أمان الحساب',
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: accountText(context, 'Language', 'اللغة'),
+                        onPressed: onLanguage,
+                        icon: const Icon(Icons.language),
                       ),
-                      onPressed: () => context.go('/account'),
-                      icon: const Icon(Icons.manage_accounts_outlined),
-                    ),
-                    BlocBuilder<AccountCubit, AccountState>(
-                      builder: (context, state) => IconButton(
+                      IconButton(
+                        tooltip: accountText(context, 'Theme', 'المظهر'),
+                        onPressed: onTheme,
+                        icon: const Icon(Icons.dark_mode_outlined),
+                      ),
+                      IconButton(
                         tooltip: accountText(
                           context,
-                          'Sign out',
-                          'تسجيل الخروج',
+                          'Account security',
+                          'أمان الحساب',
                         ),
-                        onPressed: state.busy
-                            ? null
-                            : context.read<AccountCubit>().signOut,
-                        icon: const Icon(Icons.logout),
+                        onPressed: () => context.go('/account'),
+                        icon: const Icon(Icons.manage_accounts_outlined),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      BlocBuilder<AccountCubit, AccountState>(
+                        builder: (context, state) => IconButton(
+                          tooltip: accountText(
+                            context,
+                            'Sign out',
+                            'تسجيل الخروج',
+                          ),
+                          onPressed: state.busy
+                              ? null
+                              : context.read<AccountCubit>().signOut,
+                          icon: const Icon(Icons.logout),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -397,7 +430,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
   Widget build(BuildContext context) => Scaffold(
     appBar: widget.onLanguage == null && widget.onTheme == null
         ? null
-        : AppBar(
+        : PharmaGlassAppBar(
             actions: [
               TextButton(
                 onPressed: widget.onLanguage,
@@ -420,7 +453,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
-            child: Card(
+            child: PharmaGlassCard(
               child: Padding(
                 padding: const EdgeInsets.all(28),
                 child: BlocBuilder<AccountCubit, AccountState>(
@@ -474,7 +507,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                               ),
                               const SizedBox(height: 16),
                             ],
-                            TextFormField(
+                            PharmaGlassInput(
                               controller: _username,
                               enabled: !state.busy,
                               autofillHints: const [AutofillHints.username],
@@ -492,7 +525,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                                   : null,
                             ),
                             const SizedBox(height: 16),
-                            TextFormField(
+                            PharmaGlassInput(
                               controller: _password,
                               enabled: !state.busy,
                               obscureText: !_visible,
@@ -529,7 +562,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                                   : null,
                             ),
                             const SizedBox(height: 24),
-                            FilledButton(
+                            PharmaGlassButton(
                               onPressed: state.busy ? null : signIn,
                               child: Text(
                                 accountText(context, 'Sign in', 'تسجيل الدخول'),
@@ -609,8 +642,54 @@ class _AccountHome extends StatelessWidget {
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 20),
+            GreenCareMotionSurface(
+              onTap: () => context.go('/shop'),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.storefront_outlined,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 32,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            accountText(
+                              context,
+                              account.isPlatformAdmin
+                                  ? 'View as customer'
+                                  : 'Visit the shop',
+                              account.isPlatformAdmin
+                                  ? 'العرض كعميل'
+                                  : 'زيارة المتجر',
+                            ),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            accountText(
+                              context,
+                              'Browse published pharmacy products and return to your workspace at any time.',
+                              'تصفح منتجات الصيدليات المنشورة وارجع لمساحة عملك في أي وقت.',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Icon(Icons.arrow_forward),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
             if (account.isPlatformAdmin)
-              Card(
+              PharmaGlassCard(
                 child: ListTile(
                   leading: const Icon(Icons.admin_panel_settings_outlined),
                   title: Text(
@@ -632,7 +711,7 @@ class _AccountHome extends StatelessWidget {
                 ),
               ),
             for (final membership in account.memberships)
-              Card(
+              PharmaGlassCard(
                 child: ListTile(
                   leading: const Icon(Icons.local_pharmacy_outlined),
                   title: Text(membership.name),
@@ -700,7 +779,7 @@ class _AdminPageState extends State<_AdminPage> {
         const SizedBox(height: 20),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FilledButton.icon(
+          child: PharmaGlassButton.icon(
             icon: const Icon(Icons.add_business),
             label: Text(
               accountText(
@@ -740,7 +819,7 @@ class _AdminPageState extends State<_AdminPage> {
             return Column(
               children: [
                 for (final pharmacy in snapshot.data!)
-                  Card(
+                  PharmaGlassCard(
                     child: ListTile(
                       leading: const Icon(Icons.local_pharmacy_outlined),
                       title: Text(pharmacy['name'] as String),
@@ -813,7 +892,7 @@ class _StaffPageState extends State<_StaffPage> {
         const SizedBox(height: 16),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FilledButton.icon(
+          child: PharmaGlassButton.icon(
             icon: const Icon(Icons.person_add_alt),
             label: Text(
               accountText(context, 'Add staff account', 'إضافة حساب موظف'),
@@ -840,7 +919,7 @@ class _StaffPageState extends State<_StaffPage> {
             return Column(
               children: [
                 for (final user in snapshot.data!)
-                  Card(
+                  PharmaGlassCard(
                     child: ListTile(
                       leading: const Icon(Icons.badge_outlined),
                       title: Text(user['username'] as String? ?? '—'),
@@ -1001,7 +1080,7 @@ class _ProvisionDialogState extends State<_ProvisionDialog> {
               onPressed: state.busy ? null : () => Navigator.pop(context),
               child: Text(accountText(context, 'Cancel', 'إلغاء')),
             ),
-            FilledButton(
+            PharmaGlassButton(
               onPressed: state.busy
                   ? null
                   : () async {
@@ -1038,7 +1117,7 @@ Widget _field(
   bool secret = false,
   FormFieldValidator<String>? validator,
   TextInputType? keyboard,
-}) => TextFormField(
+}) => PharmaGlassInput(
   controller: controller,
   obscureText: secret,
   autocorrect: false,
@@ -1085,9 +1164,54 @@ class _AccountSecurityPageState extends State<AccountSecurityPage> {
         return ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            Text(
-              accountText(context, 'Account security', 'أمان الحساب'),
-              style: Theme.of(context).textTheme.headlineMedium,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .primaryContainer,
+                      child: Icon(
+                        Icons.shield_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            accountText(
+                              context,
+                              'Account security',
+                              'أمان الحساب',
+                            ),
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            accountText(
+                              context,
+                              'Manage your password and connected sign-in methods.',
+                              'إدارة كلمة المرور وطرق الدخول المرتبطة بحسابك.',
+                            ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 12),
             if (state.account?.passwordChangeRequired == true)
@@ -1102,7 +1226,7 @@ class _AccountSecurityPageState extends State<AccountSecurityPage> {
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 600),
-                child: Card(
+                child: PharmaGlassCard(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Form(
@@ -1152,7 +1276,7 @@ class _AccountSecurityPageState extends State<AccountSecurityPage> {
                                 : null,
                           ),
                           const SizedBox(height: 20),
-                          FilledButton(
+                          PharmaGlassButton(
                             onPressed: state.busy
                                 ? null
                                 : () async {
@@ -1301,7 +1425,7 @@ class _PharmacyHomeState extends State<_PharmacyHome> {
                 ])
                   SizedBox(
                     width: 180,
-                    child: Card(
+                    child: PharmaGlassCard(
                       child: Padding(
                         padding: const EdgeInsets.all(20),
                         child: Column(
@@ -1370,7 +1494,7 @@ class _PharmacyHomeState extends State<_PharmacyHome> {
               Icons.groups_outlined,
             ),
         ])
-          Card(
+          PharmaGlassCard(
             child: ListTile(
               leading: Icon(route.$4),
               title: Text(accountText(context, route.$2, route.$3)),
@@ -1465,7 +1589,7 @@ class _LocationDialogState extends State<_LocationDialog> {
           onPressed: _busy ? null : () => Navigator.pop(context),
           child: Text(accountText(context, 'Cancel', 'إلغاء')),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: _busy
               ? null
               : () async {
