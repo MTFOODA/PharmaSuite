@@ -74,7 +74,18 @@ plus 34 focused gallery checks after removing only the test debug banner. Final
 Web/Android builds pass. All 92 tracked Dart files pass the exact CI formatter;
 combined SQL artifact matches all 13 migrations. The nine deployed HTTP/byte checks
 also verify presence of new operational integration names in the JS bundle.
-No credentials or `.temp` artifacts are staged. Git/CI evidence follows below.
+No credentials or `.temp` artifacts were staged. Implementation `51ac325` is
+pushed to `development/supabase-runtime`; remote
+[CI run 50840022732](https://github.com/MTFOODA/PharmaSuite/actions/runs/50840022732)
+passed all formatting, analysis, tests, Web build and SQL artifact checks. Nine
+deployed HTTP/asset checks passed with exact release bytes. Prior PR connector
+403 is unchanged; updated draft/comparison is available without bypassing main.
+Next user acceptance: copy the local encrypted initial credential as documented,
+sign in `elshaab`, change it, then use training mode in POS. Do not test/reset
+that initial credential again after the owner may have changed it. Remaining
+implementation: full customer checkout, verified medicine dispensing/review,
+complete order processing and authoritative catalog access; remaining visual
+acceptance: live Figma/browser/device comparison and hardware motion profiling.
 
 ## Approved Light/Dark glass redesign — 2026-12-20 (authoritative)
 

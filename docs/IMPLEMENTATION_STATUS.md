@@ -49,7 +49,9 @@ exact Figma/device animation parity remains pending. See
 
 Published Worker version `7e41ba3e-803c-410f-b606-0dff6449aa24` at the existing
 PharmaSuite URL. Final format: 92 tracked Dart files unchanged; combined migration
-artifact matches all 13 local/hosted entries. Final Git/CI evidence follows.
+artifact matches all 13 local/hosted entries. Implementation `51ac325` is pushed;
+[remote CI 50840022732](https://github.com/MTFOODA/PharmaSuite/actions/runs/50840022732)
+passed all steps. Nine hosted HTTP/asset checks match local release bytes.
 
 ## Approved pharmaceutical glass identity — 2026-12-20 (current)
 

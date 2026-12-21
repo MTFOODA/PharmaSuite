@@ -1,5 +1,12 @@
 # GreenCare agent instructions
 
+The owner's 2026-12-21 scenario request is now applied: Hussam El-Dine and
+El-Shaab each have tagged development inventory. The new `elshaab` owner was
+explicitly approved with a real mailbox and retains its initial-password gate.
+Read `docs/PHARMACY_DEMO_SCENARIOS.md`; do not recreate/reset either owner or
+republish synthetic inventory. Local initial credentials are DPAPI-encrypted,
+ignored and must never be printed/committed.
+
 The owner's 2026-12-20 attached Light/Dark pharmaceutical glass references now
 govern the global visual identity, superseding the earlier flat/charcoal palette.
 Use `docs/PHARMA_GLASS_DESIGN.md`, shared PharmaVisuals/PharmaBackground and glass
