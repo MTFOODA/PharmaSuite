@@ -4,6 +4,34 @@ import 'package:greencare/app/greencare_theme.dart';
 import 'package:greencare/app/pharma_design.dart';
 
 void main() {
+  testWidgets(
+    'Android glass entrance keeps translation without inherited opacity',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: GreenCareTheme.create(Brightness.dark)
+              .copyWith(platform: TargetPlatform.android),
+          home: const Scaffold(
+            body: PharmaGlassCard(
+              child: Text('Native glass', key: ValueKey('native-glass')),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(
+        find.ancestor(
+          of: find.byKey(const ValueKey('native-glass')),
+          matching: find.byType(Opacity),
+        ),
+        findsNothing,
+      );
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(find.byType(Transform), findsWidgets);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+    },
+  );
   test(
     'theme extension interpolates glass colors without mutating endpoints',
     () {

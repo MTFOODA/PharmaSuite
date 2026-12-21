@@ -1,5 +1,40 @@
 # Agent handover
 
+## Physical Android and native Windows build/launch — 2026-12-21 (latest)
+
+Owner requested install/open Android and build/open Windows. Both are complete
+as native debug builds with existing public Supabase configuration. Android
+ARM64 physical phone/API37: `adb install -r` succeeded without clearing data;
+app cold start succeeded (~1.84s), new PID 6874 remained resumed. Initial native
+run exposed Impeller inherited-opacity validation errors. Android entrances now
+translate without alpha inheritance, and Android page transitions keep slide
+without fading a glass subtree; other platforms keep fade-through. Impeller stays
+enabled; reduced motion behavior preserved. Fresh app error logs are clean.
+
+Windows initial plugin symlink failure is handled with local ignored NTFS
+junctions via `scripts/prepare_windows_plugins.ps1`; no Developer Mode/registry
+change. Owner explicitly approved missing Visual Studio components and confirmed
+Administrator flow: C++ desktop/CMake then ATL installed from signed Microsoft
+installer, no force-close/reboot. Build then exposed local_auth_windows 2.0.2's
+MSVC14.52 coroutine deprecation. A narrow target-only compile definition resolves
+it; remove shim after upstream moves to standard coroutines. Never patch pub cache.
+
+Final Windows debug build succeeded. Native process 48960 is alive/responding
+with title PharmaSuite and nonzero window handle; startup error matches zero.
+Left open. Executable: `frontend/greencare/build/windows/x64/runner/Debug/greencare.exe`
+(keep adjacent DLLs/data). APK: `frontend/greencare/build/app/outputs/flutter-apk/app-debug.apk`.
+Analysis clean; 136 tests pass / three opt-in live skips, plus focused 12 glass/
+account checks. No database/Auth/RLS changes or account sign-ins/password tests.
+
+Actual login render was inspected on phone, but floating unrelated video appears
+in full-screen captures; private images are ignored in `.temp`, not committed.
+Phone blocks shell touch injection with INJECT_EVENTS; do not weaken its security.
+Manual language/theme smoke-test question remains unanswered. Desktop screenshot
+host unavailable, so no direct desktop visual acceptance claim. Device biometrics,
+Google consent, authenticated workflows, signing/packaging remain pending.
+Preserve the pre-existing `.metadata` edit outside this milestone. See
+`docs/visual-verification/native-2026-12-21/README.md` for hashes and precise limits.
+
 ## Live workspace and two-pharmacy scenarios — 2026-12-21 (authoritative)
 
 Current batch adds `features/operations`: typed money/operations contracts,

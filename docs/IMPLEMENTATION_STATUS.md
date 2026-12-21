@@ -1,5 +1,19 @@
 # Implementation status
 
+## Native installation and launch — 2026-12-21 (latest)
+
+- Android debug APK built, updated in place on the physical Android17/ARM64
+  device and opened. Fresh startup error log clear after Android-specific
+  Impeller-safe motion composition (translation retained, alpha inheritance removed).
+- Windows x64 native debug build passed after owner-approved C++/CMake/ATL setup,
+  local build junctions and a target-scoped local_auth/MSVC14.52 compatibility shim.
+  PharmaSuite is open in a responsive titled window with no startup errors.
+- Analysis clean; 136 tests pass / three opt-in live skips. Both artifacts use
+  the existing public runtime configuration. No app data cleared or account reset.
+- Native launch evidence/hashes/limits: [device report](visual-verification/native-2026-12-21/README.md).
+  Manual phone interactions and live desktop visual acceptance remain pending;
+  screenshots contain unrelated overlay or the capture host is unavailable.
+
 ## Pharmacy runtime and development scenarios — 2026-12-21 (current)
 
 Continued from `0590cda`; no reset or prior-work replacement. Added live dashboard,

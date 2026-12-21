@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-21 — native Android/Windows verification
+
+- Built, installed/updated and opened Android on the actual connected phone;
+  preserved app data and accounts. Addressed native Impeller glass-opacity errors
+  using Android-specific slide/translation while retaining other-platform fades.
+- Prepared repeatable local Windows plugin junctions; owner approved installation
+  of missing signed Microsoft C++/CMake/ATL components. Added target-scoped MSVC
+  compatibility for local_auth_windows 2.0.2; native Windows debug build passes.
+- Opened responsive PharmaSuite desktop window; startup logs clear. Both native
+  apps left open. Analysis clean, 136 tests pass / three live skips. No hosted
+  mutations, credentials, device security changes or production-signing claims.
+
 ## 2026-12-21 — live pharmacy workspace and scoped development scenarios
 
 - Connected real dashboard, sales chart, POS, orders/immutable receipts,

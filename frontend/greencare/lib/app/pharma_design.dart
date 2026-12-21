@@ -560,13 +560,16 @@ class PharmaEntrance extends StatelessWidget {
             curve: Curves.easeOutCubic,
           ),
           child: child,
-          builder: (context, value, child) => Opacity(
-            opacity: value,
-            child: Transform.translate(
+          builder: (context, value, child) {
+            final translated = Transform.translate(
               offset: Offset(0, 8 * (1 - value)),
               child: child,
-            ),
-          ),
+            );
+            // مسار Android المجرب على الجهاز يتجنب نشر alpha داخل محتوى Impeller الزجاجي.
+            return Theme.of(context).platform == TargetPlatform.android
+                ? translated
+                : Opacity(opacity: value, child: translated);
+          },
         );
 }
 

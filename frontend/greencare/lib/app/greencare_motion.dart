@@ -41,17 +41,20 @@ class GreenCarePageTransitions extends PageTransitionsBuilder {
     final direction = Directionality.of(context) == TextDirection.rtl
         ? -1.0
         : 1.0;
+    final slide = SlideTransition(
+      position: Tween(
+        begin: Offset(.012 * direction, 0),
+        end: Offset.zero,
+      ).animate(curved),
+      child: child,
+    );
+    // Impeller على Android لا يقبل inherited opacity لبعض محتويات الزجاج؛ حركة مكانية تحافظ على الفلاتر.
+    if (Theme.of(context).platform == TargetPlatform.android) return slide;
     return FadeThroughTransition(
       animation: animation,
       secondaryAnimation: secondaryAnimation,
       fillColor: Colors.transparent,
-      child: SlideTransition(
-        position: Tween(
-          begin: Offset(.012 * direction, 0),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
-      ),
+      child: slide,
     );
   }
 }
