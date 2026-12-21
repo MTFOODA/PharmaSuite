@@ -57,15 +57,21 @@ class ManagementNavigation extends StatelessWidget {
     final preview = PreviewControls.maybeOf(context);
     final navigation = ManagementNavigationScope.maybeOf(context);
     final collapsed = navigation?.value ?? false;
+    final live =
+        context
+            .dependOnInheritedWidgetOfExactType<ManagementNavigationScope>()
+            ?.liveOperations ??
+        false;
+    final sales = live && session.role != 'warehouse_employee';
     final items = <_ManagementItem>[
-      if (preview != null)
+      if (preview != null || sales)
         _ManagementItem(
           section: ManagementSection.dashboard,
           path: '/dashboard',
           icon: Icons.dashboard_outlined,
           label: strings.dashboardTitle,
         ),
-      if (preview != null)
+      if (preview != null || sales)
         _ManagementItem(
           section: ManagementSection.pos,
           path: '/pos',
@@ -81,7 +87,7 @@ class ManagementNavigation extends StatelessWidget {
           icon: Icons.inventory_2_outlined,
           label: strings.inventoryTitle,
         ),
-      if (preview != null)
+      if (preview != null || sales)
         _ManagementItem(
           section: ManagementSection.orders,
           path: '/orders',
@@ -113,7 +119,7 @@ class ManagementNavigation extends StatelessWidget {
           icon: Icons.menu_book_outlined,
           label: strings.catalogTitle,
         ),
-      if (preview != null)
+      if (preview != null || sales)
         _ManagementItem(
           section: ManagementSection.alerts,
           path: '/alerts',
@@ -127,26 +133,27 @@ class ManagementNavigation extends StatelessWidget {
           icon: Icons.local_shipping_outlined,
           label: strings.supplierTitle,
         ),
-      if (preview != null) ...[
+      if (preview != null || sales)
         _ManagementItem(
           section: ManagementSection.reports,
           path: '/reports',
           icon: Icons.bar_chart,
           label: strings.reportsTitle,
         ),
+      if (preview != null || (live && session.role == 'owner'))
         _ManagementItem(
           section: ManagementSection.staff,
           path: '/staff',
           icon: Icons.people_outline,
           label: strings.staffTitle,
         ),
+      if (preview != null || (live && session.role != 'cashier'))
         _ManagementItem(
           section: ManagementSection.settings,
           path: '/settings',
           icon: Icons.settings_outlined,
           label: strings.settingsTitle,
         ),
-      ],
     ];
 
     void navigate(_ManagementItem item) =>
@@ -329,10 +336,12 @@ class ManagementNavigation extends StatelessWidget {
       );
     }
 
-    if (preview == null) {
+    if (preview == null && !live) {
       if (items.length < 2) return const SizedBox.shrink();
       return NavigationBar(
-        selectedIndex: items.indexWhere((item) => item.section == section),
+        selectedIndex: items
+            .indexWhere((item) => item.section == section)
+            .clamp(0, items.length - 1),
         destinations: [
           for (final item in items)
             NavigationDestination(icon: Icon(item.icon), label: item.label),

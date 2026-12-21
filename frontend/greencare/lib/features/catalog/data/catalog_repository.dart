@@ -248,7 +248,7 @@ class SupabaseCatalogRepository
           .from('products')
           .select(
             'id,name_en,name_ar,product_kind,verification_status,'
-            'listing_status,selling_price,minimum_stock,category_id',
+            'listing_status,selling_price,minimum_stock,category_id,sku,demo_scenario',
           )
           .eq('pharmacy_id', pharmacyId)
           .order('created_at', ascending: false)

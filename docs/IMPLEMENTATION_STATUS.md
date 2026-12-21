@@ -1,5 +1,56 @@
 # Implementation status
 
+## Pharmacy runtime and development scenarios — 2026-12-21 (current)
+
+Continued from `0590cda`; no reset or prior-work replacement. Added live dashboard,
+sales chart, orders/immutable receipts, alerts, reports, POS, owner settings and
+stock-transfer UI using the existing glass system. Authenticated routes/sidebar
+now connect them to protected RPCs rather than preview fixtures. Shelves load
+all paginated balances and sort trade names/Arabic-only names; inventory handles
+Data API failures, SKU/demo badges and sale-ineligible batches correctly.
+Three additive migrations applied after inspection/dry-runs; existing ten preserved.
+
+Located Hussam El-Dine and `hussam`; no password reset. Prepared an idempotent
+database seed for 100 bilingual pharmaceutical candidates plus 30 synthetic
+care/supply products per pharmacy, independent sales-floor/warehouse lots,
+alphabetical storage, three fictional suppliers, purchases and demo sales.
+Hosted rollback validation passed: 130 products, 520 batches/balances, 260
+positions and five demo orders; repeated seed did not duplicate them. Those
+initial validation records were rolled back. After explicit owner approval with
+a real email, the scenario was permanently populated in both pharmacies:
+**130 products each (100 pharmaceutical candidates + 30 care/supply), 520
+batches/balances, 260 occupied positions, two locations and three synthetic
+suppliers each.** Initial receipts are maintenance imports audited to the platform
+admin; they do not activate or bypass the new owner's password gate. Community
+names remain unverified/draft, and a database constraint prohibits demo publication.
+
+The earlier fake-email proposal was rejected before execution; the owner then
+explicitly supplied a real mailbox. `elshaab` was provisioned through existing
+Auth Admin/reserve/finish workflows with owner access to El-Shaab only. Username
+login and actual Auth identity were verified; initial password change is still
+required and blocks protected management RPCs. Its temporary password is DPAPI
+encrypted locally and absent from source/logs. Existing `hussam` was preserved.
+Hussam has six labelled training orders (five initial plus one concurrency test);
+El-Shaab has none while its initial-password gate is active. No genuine sale or
+payment is claimed. Re-running the approved seed did not duplicate records.
+
+Hosted rollback tests passed FEFO/reservations, expiry/quarantine exclusion,
+floor/warehouse separation, exact EGP totals, idempotency, stale-price and oversell
+rejection, tenant isolation, transfers and immutable order/receipt snapshots.
+**135 local tests pass / three opt-in live skips**, analysis is clean, final Web
+release/Android debug builds pass. Two competing real database requests against
+tagged DEMO stock produced one committed training sale and one stock rejection;
+remaining stock and the ledger reconcile. New 24 responsive widget captures cover
+dashboard/POS at three sizes, both languages/themes. Final deployment/CI evidence
+follows at delivery. Existing security advisor warnings outside greencare
+are documented, not changed. Live browser/native reference tools remain unavailable;
+exact Figma/device animation parity remains pending. See
+[scenario implementation and approval boundary](PHARMACY_DEMO_SCENARIOS.md).
+
+Published Worker version `7e41ba3e-803c-410f-b606-0dff6449aa24` at the existing
+PharmaSuite URL. Final format: 92 tracked Dart files unchanged; combined migration
+artifact matches all 13 local/hosted entries. Final Git/CI evidence follows.
+
 ## Approved pharmaceutical glass identity — 2026-12-20 (current)
 
 The owner's two newly attached Light/Dark references supersede the preceding

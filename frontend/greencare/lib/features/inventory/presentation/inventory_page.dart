@@ -12,6 +12,8 @@ import '../../../l10n/app_localizations.dart';
 import '../data/inventory_repository.dart';
 import '../domain/inventory.dart';
 import 'inventory_cubit.dart';
+import 'stock_transfer_dialog.dart';
+import '../../../app/greencare_motion.dart';
 
 /// يعرض أرصدة الدفعات الفعلية مع الفصل بين الكمية الموجودة والمتاحة للبيع.
 class InventoryPage extends StatelessWidget {
@@ -42,13 +44,19 @@ class InventoryPage extends StatelessWidget {
       create: (_) =>
           InventoryCubit(repository, session)
             ..load(search: '', locationId: null),
-      child: _InventoryView(session: session),
+      child: _InventoryView(
+        session: session,
+        transfers: repository is StockTransferRepository
+            ? repository as StockTransferRepository
+            : null,
+      ),
     );
   }
 }
 
 class _InventoryView extends StatefulWidget {
-  const _InventoryView({required this.session});
+  const _InventoryView({required this.session, this.transfers});
+  final StockTransferRepository? transfers;
 
   final DevSession session;
 
@@ -279,7 +287,41 @@ class _InventoryViewState extends State<_InventoryView> {
                                 )
                               else ...[
                                 for (final item in state.items)
-                                  _InventoryCard(item: item, strings: strings),
+                                  _InventoryCard(
+                                    item: item,
+                                    strings: strings,
+                                    onTransfer:
+                                        widget.transfers == null ||
+                                            item.balanceId == null ||
+                                            item.availableQuantity <= 0
+                                        ? null
+                                        : () async {
+                                            final moved =
+                                                await showGreenCareDialog<bool>(
+                                                  context: context,
+                                                  barrierDismissible: false,
+                                                  builder: (_) =>
+                                                      StockTransferDialog(
+                                                        repository:
+                                                            widget.transfers!,
+                                                        pharmacyId: widget
+                                                            .session
+                                                            .pharmacyId,
+                                                        item: item,
+                                                      ),
+                                                );
+                                            if (moved == true &&
+                                                context.mounted) {
+                                              await context
+                                                  .read<InventoryCubit>()
+                                                  .load(
+                                                    search: state.search,
+                                                    locationId:
+                                                        state.locationId,
+                                                  );
+                                            }
+                                          },
+                                  ),
                                 if (state.hasMore)
                                   Center(
                                     child: TextButton.icon(
@@ -409,7 +451,12 @@ class _InventoryBanner extends StatelessWidget {
 }
 
 class _InventoryCard extends StatelessWidget {
-  const _InventoryCard({required this.item, required this.strings});
+  const _InventoryCard({
+    required this.item,
+    required this.strings,
+    this.onTransfer,
+  });
+  final VoidCallback? onTransfer;
 
   final InventoryItem item;
   final AppLocalizations strings;
@@ -447,6 +494,14 @@ class _InventoryCard extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       if (category != null) Text(category),
+                      if (item.sku != null) Text(item.sku!),
+                      if (item.demoScenario != null)
+                        Text(
+                          useArabic
+                              ? 'DEMO · مخزون وأسعار ودفعات تدريبية'
+                              : 'DEMO · Synthetic stock, prices and batches',
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
                       Text(
                         '${item.locationName}'
                         '${item.storagePositionCode == null ? '' : ' · ${item.storagePositionCode}'}',
@@ -502,6 +557,12 @@ class _InventoryCard extends StatelessWidget {
                 Text('${strings.sellingPrice}: ${item.sellingPrice}'),
                 if (item.unitCost != null)
                   Text('${strings.purchaseCost}: ${item.unitCost}'),
+                if (onTransfer != null)
+                  TextButton.icon(
+                    onPressed: onTransfer,
+                    icon: const Icon(Icons.swap_horiz),
+                    label: Text(useArabic ? 'نقل المخزون' : 'Transfer stock'),
+                  ),
               ],
             ),
           ],

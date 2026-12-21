@@ -41,6 +41,9 @@ class InventoryItem {
     this.unitCost,
     this.storagePositionId,
     this.storagePositionCode,
+    this.sku,
+    this.demoScenario,
+    this.balanceId,
   });
 
   final String productId;
@@ -61,6 +64,7 @@ class InventoryItem {
   final String locationType;
   final String? storagePositionId;
   final String? storagePositionCode;
+  final String? sku, demoScenario, balanceId;
   final int quantityOnHand;
   final int quantityReserved;
   final int availableQuantity;
@@ -85,6 +89,9 @@ class InventoryItem {
     locationType: json['location_type']! as String,
     storagePositionId: json['storage_position_id'] as String?,
     storagePositionCode: json['storage_position_code'] as String?,
+    sku: json['sku'] as String?,
+    demoScenario: json['demo_scenario'] as String?,
+    balanceId: json['balance_id'] as String?,
     quantityOnHand: json['quantity_on_hand']! as int,
     quantityReserved: json['quantity_reserved']! as int,
     availableQuantity: json['available_quantity']! as int,

@@ -31,6 +31,8 @@ class CatalogProduct {
     required this.minimumStock,
     this.categoryId,
     this.nameArabic,
+    this.sku,
+    this.demoScenario,
   });
 
   final String id;
@@ -42,6 +44,7 @@ class CatalogProduct {
   final int minimumStock;
   final String? categoryId;
   final String? nameArabic;
+  final String? sku, demoScenario;
 
   factory CatalogProduct.fromJson(Map<String, Object?> json) => CatalogProduct(
     id: json['id']! as String,
@@ -53,6 +56,8 @@ class CatalogProduct {
     minimumStock: json['minimum_stock']! as int,
     categoryId: json['category_id'] as String?,
     nameArabic: json['name_ar'] as String?,
+    sku: json['sku'] as String?,
+    demoScenario: json['demo_scenario'] as String?,
   );
 }
 

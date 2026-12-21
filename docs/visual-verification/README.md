@@ -1,5 +1,8 @@
 # Visual and motion verification
 
+Latest connected runtime evidence: [2026-12-21 operational screens](operations-2026-12-21/README.md)
+contains 24 bilingual/theme/viewport dashboard/POS renders plus interaction checks.
+
 The owner's newly attached Light/Dark pharmaceutical glass references supersede
 the prior flat palette. Latest [all-screen before/after report and comparison](glass-2026-12-20/README.md)
 contains 92 labelled widget renders and the current validation boundaries.

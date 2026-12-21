@@ -29,6 +29,11 @@ import '../../suppliers/presentation/suppliers_page.dart';
 import '../../storefront/domain/storefront.dart';
 import '../../storefront/data/supabase_storefront_repository.dart';
 import '../../storefront/presentation/storefront_page.dart';
+import '../../operations/data/supabase_operations_repository.dart';
+import '../../operations/presentation/pharmacy_workspace_page.dart';
+import '../../operations/presentation/pos_page.dart';
+import '../../operations/presentation/pharmacy_settings_page.dart';
+import '../../operations/data/pharmacy_settings_repository.dart';
 import '../data/biometric_session_vault.dart';
 import '../data/supabase_account_repository.dart';
 import '../domain/account.dart';
@@ -143,10 +148,28 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
           '/shelves',
           '/staff',
           '/pharmacy',
+          '/dashboard',
+          '/pos',
+          '/orders',
+          '/reports',
+          '/alerts',
+          '/settings',
+          '/locations',
         ].contains(path)) {
           final access = _access(route);
           if (access == null) return '/';
+          if ([
+                '/dashboard',
+                '/pos',
+                '/orders',
+                '/reports',
+                '/alerts',
+              ].contains(path) &&
+              access.role == 'warehouse') {
+            return '/';
+          }
           if (path == '/staff' && !access.canProvisionStaff) return '/';
+          if (path == '/settings' && access.role == 'cashier') return '/';
           if (['/catalog', '/suppliers'].contains(path) &&
               !['owner', 'pharmacist'].contains(access.role)) {
             return '/';
@@ -229,13 +252,65 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
             ),
             GoRoute(
               path: '/staff',
-              builder: (_, state) =>
-                  _StaffPage(client: widget.client, access: _access(state)!),
+              builder: (_, state) => OperationsScaffold(
+                session: _session(_access(state)!),
+                section: ManagementSection.staff,
+                child: _StaffPage(
+                  client: widget.client,
+                  access: _access(state)!,
+                ),
+              ),
             ),
             GoRoute(
               path: '/pharmacy',
-              builder: (_, state) =>
-                  _PharmacyHome(client: widget.client, access: _access(state)!),
+              builder: (_, state) => _access(state)!.role == 'warehouse'
+                  ? _PharmacyHome(
+                      client: widget.client,
+                      access: _access(state)!,
+                    )
+                  : PharmacyWorkspacePage(
+                      session: _session(_access(state)!),
+                      repository: SupabaseOperationsRepository(widget.client),
+                    ),
+            ),
+            for (final section in [
+              ManagementSection.dashboard,
+              ManagementSection.orders,
+              ManagementSection.reports,
+              ManagementSection.alerts,
+            ])
+              GoRoute(
+                path: '/${section.name}',
+                builder: (_, state) => PharmacyWorkspacePage(
+                  session: _session(_access(state)!),
+                  repository: SupabaseOperationsRepository(widget.client),
+                  section: section,
+                ),
+              ),
+            GoRoute(
+              path: '/pos',
+              builder: (_, state) => PharmacyPosPage(
+                session: _session(_access(state)!),
+                repository: SupabaseOperationsRepository(widget.client),
+              ),
+            ),
+            GoRoute(
+              path: '/settings',
+              builder: (_, state) => PharmacySettingsPage(
+                session: _session(_access(state)!),
+                repository: SupabasePharmacySettingsRepository(widget.client),
+              ),
+            ),
+            GoRoute(
+              path: '/locations',
+              builder: (_, state) => OperationsScaffold(
+                session: _session(_access(state)!),
+                section: ManagementSection.settings,
+                child: _PharmacyHome(
+                  client: widget.client,
+                  access: _access(state)!,
+                ),
+              ),
             ),
             GoRoute(
               path: '/inventory',

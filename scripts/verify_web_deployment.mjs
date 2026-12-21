@@ -20,6 +20,9 @@ for (const file of files) {
     assert.ok(remote.includes(Buffer.from('https://ughstqmynlougwlwsbgm.supabase.co')));
     assert.equal(/sb_secret_[A-Za-z0-9_-]+/.test(remote.toString()), false,
       'Privileged key prefix in browser bundle');
+    for (const rpc of ['pharmacy_workspace','confirm_pos_sale','transfer_stock','demo_scenario']) {
+      assert.ok(remote.includes(Buffer.from(rpc)), `Missing operational integration: ${rpc}`);
+    }
   }
 }
 const callback = await fetch(`${base}/auth/callback`, { cache: 'no-store' });

@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-21 — live pharmacy workspace and scoped development scenarios
+
+- Connected real dashboard, sales chart, POS, orders/immutable receipts,
+  reports/alerts, owner settings and transfer UI to protected Supabase RPCs.
+- Added atomic FEFO POS with immutable price snapshots, exact EGP, idempotent
+  retries, stale-price/stock validation and separate demo revenue. Preserved
+  medicine publication/dispensing restrictions and tenant isolation.
+- Fixed shelves truncation at 100 balances, Arabic/commercial ordering,
+  inventory Data API error handling, demo/SKU labels and expired-stock eligibility.
+- Applied three additive migrations; rollback-only stock/security tests pass.
+  Seed rollback validation produced 130 products, 520 balances/batches, 260
+  positions and five demo orders, then left no scenario records behind.
+- Owner approved a real email after the initial fake-email proposal was rejected.
+  Provisioned `elshaab` securely with mandatory initial password change and one
+  pharmacy-owner membership; existing `hussam` untouched. Persisted 130 products,
+  520 batches/balances, 260 positions, two locations and three suppliers per tenant.
+- Six Hussam training orders include one successful concurrency test; a competing
+  request failed stock validation. New-owner gate remains active, so El-Shaab has
+  zero sales. Stock ledger, tenant isolation and idempotent seed rerun pass.
+- 135 tests pass / three live skips; clean analysis, release Web and Android debug
+  builds pass. Added 24 responsive operational widget renders; live visual
+  comparison remains pending. No paid infrastructure or genuine prices invented.
+- Deployed existing Worker version `7e41ba3e-803c-410f-b606-0dff6449aa24` with
+  preserved variables. Exact formatter (92 files) and 13-migration artifact checks pass.
+
 ## 2026-12-20 — approved pharmaceutical glass design
 
 - Applied the new owner references globally with slate-blue/graphite/emerald

@@ -182,15 +182,6 @@ class _ShelvesViewState extends State<_ShelvesView> {
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],
-                            if (!cubit.layout.isPreview &&
-                                state.items.length >= 100)
-                              Text(
-                                Localizations.localeOf(context).languageCode ==
-                                        'ar'
-                                    ? 'يعرض البحث أول 100 سجل مخزون محمّل. استخدم صفحة المخزون للبحث في جميع السجلات.'
-                                    : 'Location search covers the first 100 loaded stock records. Use Inventory to search all records.',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
                             const SizedBox(height: 20),
                             Wrap(
                               spacing: 8,

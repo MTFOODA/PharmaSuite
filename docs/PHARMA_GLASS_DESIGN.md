@@ -1,5 +1,12 @@
 # PharmaSuite pharmaceutical glass design system
 
+2026-12-21: the real account runtime now uses connected dashboard/chart, POS,
+orders/receipts, alerts/reports and owner settings through the same shared system.
+See [operational verification](visual-verification/operations-2026-12-21/README.md)
+and [database scenario provenance](PHARMACY_DEMO_SCENARIOS.md). Earlier unavailable
+financial panels in the isolated preview remain historical; the live workspace
+uses actual Supabase projections and explicitly separates training revenue.
+
 Owner-approved references: the two Light/Dark pharmacy artwork/dashboard images
 attached on 2026-12-20. These supersede the previous flat green/near-black palette.
 The existing PharmaSuite emblem, data, permissions and workflows are preserved.

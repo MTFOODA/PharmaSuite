@@ -8,8 +8,10 @@ The runtime now uses provisioned username/password accounts, an initial-password
 change gate, optional Google identity linking and Android biometric session unlock.
 Platform administrators create pharmacy owners; owners provision their own staff.
 There is no public registration. Inventory, suppliers, receiving and named storage
-use tenant-protected Supabase repositories. Checkout/POS and several management
-workflows remain incomplete; this is a development application.
+use tenant-protected Supabase repositories. The connected workspace now includes
+dashboard/reports, stock alerts, immutable receipts, FEFO cash POS, owner settings
+and stock transfers. Real medicine dispensing and full customer checkout remain
+gated/incomplete; this is a development application.
 
 Repository: https://github.com/MTFOODA/PharmaSuite. The existing Cloudflare Worker
 is `pharmasuite`; deployment and Google setup are documented in
@@ -25,6 +27,7 @@ The approved pharmaceutical Light/Dark glass identity uses a
 - [Project requirements](docs/PROJECT_REQUIREMENTS.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md) and
   [agent handover](docs/AGENT_HANDOVER.md)
+- [Populated pharmacy scenarios, provenance and initial login](docs/PHARMACY_DEMO_SCENARIOS.md)
 - [Architecture](docs/ARCHITECTURE.md) and
   [Supabase migration plan](docs/SUPABASE_MIGRATION_PLAN.md)
 - [Security](docs/SECURITY.md), [testing](docs/TESTING.md), and

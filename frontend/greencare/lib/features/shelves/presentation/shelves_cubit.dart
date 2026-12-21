@@ -4,6 +4,7 @@ import '../../dev_sessions/domain/dev_session.dart';
 import '../../inventory/data/inventory_repository.dart';
 import '../../inventory/domain/inventory.dart';
 import '../domain/storage_layout.dart';
+import '../domain/trade_alphabet.dart';
 
 /// لقطة واجهة التخزين؛ الحركة والبحث لا يغيران كميات المخزون أو موقع دفعة.
 class ShelvesState {
@@ -47,11 +48,18 @@ class ShelvesCubit extends Cubit<ShelvesState> {
         session.accessToken,
       );
       final nodes = await layout.load(session.pharmacyId);
-      final items = await inventory.listItems(
-        session.pharmacyId,
-        session.accessToken,
-        offset: 0,
-      );
+      // الأرفف تحتاج كل أرصدة الدفعات؛ الصفحة الأولى وحدها تخفي منتجات بعد السجل 100.
+      final items = <InventoryItem>[];
+      while (true) {
+        final page = await inventory.listItems(
+          session.pharmacyId,
+          session.accessToken,
+          offset: items.length,
+        );
+        if (isClosed || generation != _generation) return;
+        items.addAll(page);
+        if (page.length < 100) break;
+      }
       if (!isClosed && generation == _generation) {
         emit(
           ShelvesState(
@@ -138,15 +146,22 @@ class ShelvesCubit extends Cubit<ShelvesState> {
     return path;
   }
 
-  List<InventoryItem> contents(StorageNode node) => state.items
-      .where(
-        (item) =>
-            item.locationId == node.locationId &&
-            (item.storagePositionId == node.id ||
-                (item.storagePositionCode != null &&
-                    item.storagePositionCode == node.code)),
-      )
-      .toList();
+  List<InventoryItem> contents(StorageNode node) =>
+      state.items
+          .where(
+            (item) =>
+                item.locationId == node.locationId &&
+                (item.storagePositionId == node.id ||
+                    (item.storagePositionCode != null &&
+                        item.storagePositionCode == node.code)),
+          )
+          .toList()
+        ..sort(
+          (a, b) => TradeAlphabet.key(
+            a.nameEnglish,
+            a.nameArabic,
+          ).compareTo(TradeAlphabet.key(b.nameEnglish, b.nameArabic)),
+        );
 
   StorageNode? positionOf(InventoryItem item) => state.nodes
       .where(

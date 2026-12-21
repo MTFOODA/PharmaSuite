@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../dev_sessions/domain/dev_session.dart';
@@ -80,19 +79,7 @@ class InventoryCubit extends Cubit<InventoryState> {
           hasMore: items.length == _pageSize,
         ),
       );
-    } on DioException catch (error) {
-      if (generation == _requestGeneration && !isClosed) {
-        emit(
-          InventoryState(
-            items: state.items,
-            locations: state.locations,
-            search: search,
-            locationId: locationId,
-            error: error,
-          ),
-        );
-      }
-    } on FormatException catch (error) {
+    } on Exception catch (error) {
       if (generation == _requestGeneration && !isClosed) {
         emit(
           InventoryState(
@@ -144,20 +131,7 @@ class InventoryCubit extends Cubit<InventoryState> {
           hasMore: nextPage.length == _pageSize,
         ),
       );
-    } on DioException catch (error) {
-      if (generation == _requestGeneration && !isClosed) {
-        emit(
-          InventoryState(
-            items: current.items,
-            locations: current.locations,
-            search: current.search,
-            locationId: current.locationId,
-            hasMore: current.hasMore,
-            error: error,
-          ),
-        );
-      }
-    } on FormatException catch (error) {
+    } on Exception catch (error) {
       if (generation == _requestGeneration && !isClosed) {
         emit(
           InventoryState(

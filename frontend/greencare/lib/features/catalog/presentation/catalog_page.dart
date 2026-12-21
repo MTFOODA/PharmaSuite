@@ -188,6 +188,10 @@ class _CatalogViewState extends State<_CatalogView> {
                                   (product.nameArabic?.toLowerCase().contains(
                                         _query.toLowerCase(),
                                       ) ??
+                                      false) ||
+                                  (product.sku?.toLowerCase().contains(
+                                        _query.toLowerCase(),
+                                      ) ??
                                       false);
                               final matchesCategory =
                                   _categoryId == null ||
@@ -541,6 +545,12 @@ class _ProductCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   if (categoryName != null) Text(categoryName!),
+                  if (product.sku != null) Text(product.sku!),
+                  if (product.demoScenario != null)
+                    Text(
+                      useArabic ? 'DEMO · أسعار وعبوات تدريبية وصورة توضيحية' : 'DEMO · Synthetic prices, packages and placeholder image',
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,

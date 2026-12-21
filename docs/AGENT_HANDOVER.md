@@ -1,5 +1,81 @@
 # Agent handover
 
+## Live workspace and two-pharmacy scenarios — 2026-12-21 (authoritative)
+
+Current batch adds `features/operations`: typed money/operations contracts,
+Supabase repositories, Cubits, dashboard/revenue chart, POS, orders/receipt dialog,
+alerts/reports and persistent owner settings. Existing account runtime connects
+these routes and shared navigation. POS is server-validated, atomic, FEFO and
+idempotent; unknown response retains request/payload, stale quotes recalculate
+and require explicit re-confirmation. Genuine medicines remain blocked from POS
+until verified dispensing review; demo items are never falsely published.
+
+Added inventory transfer contract/repository/dialog and protected RPC; quantity
+conservation verified. Added SKU/demo/balance ID projection and error handling.
+Shelves now load every page beyond 100 and normalize Arabic trade ordering.
+Source uses shared glass components/motion; library versions rechecked, no new
+animation engines. Source analysis/final build evidence follows below.
+
+Applied migrations `20261221050402`, `20261221051515`, `20261221052840` after individual
+dry-runs. New exposed functions are invoker wrappers; private implementations
+derive identity and enforce tenant/role checks with empty search paths. The second
+migration aligns revenue/receipt scope with order roles and adds owner settings;
+the third permanently prohibits publishing demo inventory.
+Do not edit/recreate these applied migrations. Combined SQL artifact must remain
+in sync. `supabase/tests/operations_development.sql` passes and rolls back all
+isolated fixture records; no new Auth identity required.
+
+`scripts/seed_pharmacy_scenarios.mjs` has read-only, `--validate` (Hussam-only,
+all writes rolled back, no Auth call) and `--apply` modes. Validation succeeded
+with 130 products (100 community identities + 30 generic care/supply), 520
+batches/balances, 260 occupied positions and five demo orders. Double execution
+within that transaction stayed idempotent. Following explicit approval with a
+real mailbox, `--apply` populated both named pharmacies: each has 130 products,
+520 batches/balances, 260 occupied drawer positions, two locations, three suppliers
+and 12 synthetic purchase invoices. Owner `hussam` and its password are preserved.
+
+The fake-email proposal was initially rejected before execution. Owner later
+explicitly supplied a real email and authorized creation/seeding. New `elshaab`
+has owner membership only in El-Shaab (`887e0c3b-7d8e-4ee2-8e1b-02fff60b6507`),
+no platform-admin rights. Its first-password requirement remains active. Initial
+seed attempt correctly hit that gate at owner-level receiving and rolled back
+all application seed records; provisioning remained idempotently complete. The
+approved maintenance import now records initial receipts/movements to existing
+platform admin, without clearing the new owner's gate or changing any RLS.
+Synthetic sale RPCs run only for an activated owner. Hussam has six demo orders;
+El-Shaab has zero until first password change. Re-running `--apply` skips complete
+scenarios without new accounts/inventory/orders. Do not bootstrap/reset owners.
+
+Seed uses existing secure account reserve/find/finish and Auth Admin provisioning,
+random temporary password encrypted by Windows DPAPI only in ignored `.temp`.
+No password in arguments/source/logs. All products tagged `ps-training-20261221-v1`
+remain unverified/draft, medicine compliance pending. Real storefront remains
+empty until legitimate verified publication; never bypass those checks for demo.
+Read `PHARMACY_DEMO_SCENARIOS.md` for counts, provenance, commands and limitations.
+Actual new-owner username login, Auth `/user`, single-tenant account context and
+denial of protected new RPCs before initial password change passed. Test session
+alone was signed out; no password/token logged or persisted. Hosted cross-tenant
+reads/RPC denial, Arabic/SKU searches, location assignment and movement-ledger
+reconciliation pass both directions. Concurrent approved DEMO POS requests yield
+one successful sale/one stock rejection, with exact remaining quantity. Test uses
+fixed request keys to avoid another sale on rerun (`--concurrency` is explicit).
+135 tests pass / three live skips; final analysis/Web release/Android debug builds
+pass. Latest mobile live navigation uses four primary destinations plus More;
+standalone fallback clamps missing sections safely. A failed interactive receipt
+test exposed this assertion and now passes with the full suite. Final capture/
+deploy/CI follows. An unrelated `.metadata` change is preserved for review rather
+than silently discarded/staged. Visual
+hosts remain unavailable; actual paired live screenshots/recordings still pending.
+
+Release: existing Worker version `7e41ba3e-803c-410f-b606-0dff6449aa24`
+published at https://pharmasuite.mtfooda.workers.dev with `--keep-vars` after dry-run.
+Final source is clean under analysis; 135 full-suite tests pass / three live skips,
+plus 34 focused gallery checks after removing only the test debug banner. Final
+Web/Android builds pass. All 92 tracked Dart files pass the exact CI formatter;
+combined SQL artifact matches all 13 migrations. The nine deployed HTTP/byte checks
+also verify presence of new operational integration names in the JS bundle.
+No credentials or `.temp` artifacts are staged. Git/CI evidence follows below.
+
 ## Approved Light/Dark glass redesign — 2026-12-20 (authoritative)
 
 Owner supplied two new background/dashboard references while the customer/dark/
