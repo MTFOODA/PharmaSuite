@@ -39,14 +39,20 @@ source/hash in docs/SHARED_DEVICE_ACCOUNTS.md. No new Flutter dependency.
 Analysis clean; 173 Flutter tests pass / three live skips; six Node Edge tests
 pass. New CI step runs Edge tests without secrets. Four fictional bilingual/theme
 picker renders saved. Web release/Android debug/Windows debug builds pass.
-Existing Windows process closed gracefully for rebuild, then new process 7148
-opened. Phone install -r succeeded, PID 23218 foregrounded (start intent delivered
+Existing Windows process closed gracefully for rebuild, then final process 17360
+opened/responding with title PharmaSuite. Phone install -r succeeded, PID 32699 foregrounded (start intent delivered
 to top activity; not a measured cold start). No data clearing or sign-in/password
-test on real accounts. Worker version `992a1477-0f64-4da8-a712-98035c11816e`
+test on real accounts. Final Worker version `2da7aacc-1a13-48b4-b34e-fe820bddc922`
 published with --keep-vars; 15 deployed HTTP/asset byte checks pass. No purchases
-or DNS changes. Normal branch push and remote CI results pending this checkpoint.
-Signed-in hardware
-switching, biometric and Google consent acceptance remain pending.
+or DNS changes. Both native startup error logs clear; apps left open.
+Source milestone `b9d2478` pushed normally; [remote CI](https://github.com/MTFOODA/PharmaSuite/actions/runs/50981206960)
+**passed**, including format, analysis, Flutter tests, six Edge tests, release Web
+and SQL artifact sync (GitHub connector unavailable; public REST read works). Final packaging
+matches that source milestone, including a defensive mounted check if Auth
+navigation disposes the switch dialog. 22 focused account/SDK tests and clean
+analysis pass after that review; hashes are in the account visual report. Signed-in hardware
+switching, biometric and Google consent acceptance remain pending. Follow-up
+documentation commit records final hashes/deployment/CI without more app changes.
 
 
 ## Compact dashboard, complete lists and shared 3D icons — 2026-12-22 (current)

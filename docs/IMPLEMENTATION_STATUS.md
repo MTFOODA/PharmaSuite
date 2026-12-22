@@ -18,8 +18,13 @@
 - Analysis clean; 173 Flutter tests pass / three opt-in live skips, plus six Edge
   handler tests. Web release/Android debug/Windows debug builds pass. Phone APK
   updated in place and app foregrounded; new native Windows process opened.
-- Existing Worker version `992a1477-0f64-4da8-a712-98035c11816e` published with vars
+- Final Worker version `2da7aacc-1a13-48b4-b34e-fe820bddc922` published with vars
   preserved; 15 HTTP/asset byte checks pass. No paid resource/DNS change.
+- Source milestone `b9d2478` pushed normally; [remote CI](https://github.com/MTFOODA/PharmaSuite/actions/runs/50981206960)
+  **passed**, including six Edge tests, release Web and SQL sync. Final review's
+  22 account/SDK tests and analysis pass; final
+  Web/Android/Windows artifacts match the source milestone. Native startup logs clear; signed-in hardware
+  persistence/switching and biometric acceptance remain manual checks.
   See [behavior/security](SHARED_DEVICE_ACCOUNTS.md) and
   [labelled widget captures](visual-verification/accounts-2026-12-22/README.md).
 

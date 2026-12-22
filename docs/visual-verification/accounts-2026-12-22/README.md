@@ -32,13 +32,20 @@ are recorded separately from visual and hardware acceptance in the handover.
 Web release, Android debug and Windows debug builds pass. Phone updated with
 install -r and foregrounded; native Windows reopened after graceful close of the
 old build. No private account sign-ins were automated. Existing Worker version
-`992a1477-0f64-4da8-a712-98035c11816e` published; 15 HTTP/asset checks pass.
+`2da7aacc-1a13-48b4-b34e-fe820bddc922` published; 15 HTTP/asset checks pass.
+Final artifacts correspond to source milestone `b9d2478`. Windows PID 17360 is
+responsive/titled PharmaSuite; phone PID 32699 foregrounded. Application-only
+startup error logs clear; no measured cold-start timing or signed-in hardware
+acceptance claimed. Final focused account/SDK suite: 22 passed; analysis clean.
+[Source CI passed](https://github.com/MTFOODA/PharmaSuite/actions/runs/50981206960):
+formatting, analysis, Flutter tests, six Edge tests, release Web and SQL sync.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| Web main.dart.js | `314712915047823fcf9eda24496e7550a918d28a2ee0cb5d444bf45e6f82f47a` |
-| Android debug APK | `49044eca32098ab4a2158bcc207ede658c7253c42d28aadb63657380f4a0c150` |
+| Web main.dart.js | `31674d0c18d6edf1bccb6aa59d10eb94769071bcfc0abc9c653be6aab5c45904` |
+| Android debug APK | `f9a44230eee2b0eb290612d57872c8a121dc308c0eac52421ad6b034bba871f2` |
 | Windows debug runner EXE | `7b950495154181a51c959c75d2c4c44c402125894a77ef8c1962eb109f820026` |
+| Windows Dart kernel_blob.bin | `46378a2a0af240d2b4750bbdc5ad9d92d518b7638c53634b3bb0da06b6c28606` |
 
 The Windows runner EXE is unchanged; updated Dart code/assets are adjacent in
 the debug build's data directory. Distribute the whole directory, not the EXE alone.
