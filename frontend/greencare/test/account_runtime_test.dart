@@ -16,6 +16,59 @@ import 'package:greencare/features/storefront/domain/storefront.dart';
 import 'package:greencare/features/storefront/presentation/storefront_page.dart';
 
 void main() {
+  testWidgets(
+    'an identity change recreates the active account page and sign-out removes it',
+    (tester) async {
+      final repository = _Accounts()..signedIn = true;
+      final client = (await tester.runAsync(
+        () async => SupabaseClient(
+          'https://fixture.supabase.co',
+          'fixture-publishable',
+          authOptions: const AuthClientOptions(autoRefreshToken: false),
+        ),
+      ))!;
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.runAsync(() async {
+          await repository.dispose();
+          await client.dispose();
+        });
+      });
+      await tester.pumpWidget(
+        AccountRuntimeApp(
+          client: client,
+          catalog: _Catalog(),
+          repository: repository,
+          vault: _Vault(),
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('account-page-fixture-id')),
+        findsOneWidget,
+      );
+      repository.identity = 'fixture-second';
+      repository.events.add(null);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('account-page-fixture-id')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('account-page-fixture-second')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Sign out'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AccountLoginPage), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('account-page-fixture-second')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
   test('refresh events cannot bypass a biometric lock; failed password keeps it locked', () async {
     final repository = _Accounts()..signedIn = true;
     final vault = _Vault()..enrolled = true;
@@ -276,13 +329,14 @@ class _Accounts implements AccountRepository {
       failPassword = false,
       signedOutBeforeGoogle = false;
   int signIns = 0;
+  String identity = 'fixture-id';
   @override
   bool get hasSession => signedIn;
   @override
   Stream<void> get sessionChanges => events.stream;
   @override
   Future<AccountInfo> load() async => AccountInfo(
-    userId: 'fixture-id',
+    userId: identity,
     username: 'fixture',
     active: true,
     passwordChangeRequired: needsChange,

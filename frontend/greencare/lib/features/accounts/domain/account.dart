@@ -67,3 +67,28 @@ abstract interface class BiometricSessionVault {
   Future<void> refresh();
   Future<void> clear();
 }
+
+/// أقل بيانات لازمة لاختيار زميل في نفس الصيدلية؛ لا تتضمن بريدًا أو رموز دخول.
+class StaffIdentity {
+  const StaffIdentity({
+    required this.userId,
+    required this.username,
+    required this.role,
+  });
+  final String userId, username, role;
+  factory StaffIdentity.fromJson(Map<String, dynamic> data) => StaffIdentity(
+    userId: data['user_id'] as String,
+    username: data['username'] as String,
+    role: data['role'] as String,
+  );
+}
+
+/// التبديل ينشئ جلسة Auth حقيقية للموظف المختار بعد إثبات كلمة مروره.
+abstract interface class StaffSwitchRepository {
+  Future<List<StaffIdentity>> staffDirectory(String pharmacyId);
+  Future<void> switchStaff(
+    String pharmacyId,
+    StaffIdentity target,
+    String password,
+  );
+}

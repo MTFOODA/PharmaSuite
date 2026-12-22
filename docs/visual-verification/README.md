@@ -1,5 +1,10 @@
 # Visual and motion verification
 
+Latest account follow-up: [2026-12-22 session and staff-picker report](accounts-2026-12-22/README.md)
+contains four labelled fictional-account renders and theme/Google icon checks.
+Direct browser/native visual, biometric and Google consent acceptance remain
+pending; implementation tests do not establish that acceptance.
+
 Latest: [compact dashboard and complete records, 2026-12-21/22](compact-2026-12-21/README.md)
 documents two-column phone KPIs, three-row previews, searchable server-paged lists
 and the offline 3D icon system. Captures are labelled widget evidence; direct

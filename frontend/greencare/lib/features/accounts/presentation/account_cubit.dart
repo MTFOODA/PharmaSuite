@@ -24,7 +24,9 @@ class AccountState {
 class AccountCubit extends Cubit<AccountState> {
   AccountCubit(this.repository, this.vault) : super(const AccountState()) {
     _subscription = repository.sessionChanges.listen((_) {
-      if (!_authenticating && state.phase != AccountPhase.locked) {
+      if (!_authenticating &&
+          !_restoring &&
+          state.phase != AccountPhase.locked) {
         unawaited(load());
         if (state.biometricEnabled) {
           unawaited(vault.refresh().catchError((Object _) {}));
@@ -37,12 +39,27 @@ class AccountCubit extends Cubit<AccountState> {
   late final StreamSubscription<void> _subscription;
   int _generation = 0;
   bool _authenticating = false;
-  Future<void> load() async {
+  bool _restoring = false;
+  Future<void> load({bool restore = false}) async {
     if (isClosed) return;
+    if (restore) _restoring = true;
     final generation = ++_generation;
     try {
       final enabled = await vault.enabled();
       final available = await vault.supported();
+      // استرجاع الجلسة لا يتجاوز قفل البصمة الذي اختاره المستخدم قبل إغلاق التطبيق.
+      if (restore && enabled) {
+        if (!isClosed && generation == _generation) {
+          emit(
+            AccountState(
+              phase: AccountPhase.locked,
+              biometricEnabled: true,
+              biometricAvailable: available,
+            ),
+          );
+        }
+        return;
+      }
       if (!repository.hasSession) {
         if (!isClosed && generation == _generation) {
           emit(
@@ -70,11 +87,14 @@ class AccountCubit extends Cubit<AccountState> {
       if (!isClosed && generation == _generation) {
         emit(const AccountState(phase: AccountPhase.denied, error: true));
       }
+    } finally {
+      if (restore) _restoring = false;
     }
   }
 
   Future<bool> _run(Future<void> Function() action) async {
     if (isClosed || state.busy) return false;
+    ++_generation;
     final previous = state;
     _authenticating = true;
     emit(
@@ -92,6 +112,10 @@ class AccountCubit extends Cubit<AccountState> {
       return true;
     } on Exception {
       if (!isClosed) {
+        if (!repository.hasSession && previous.phase != AccountPhase.locked) {
+          await load();
+          return false;
+        }
         emit(
           AccountState(
             phase: previous.phase,
@@ -108,8 +132,30 @@ class AccountCubit extends Cubit<AccountState> {
     }
   }
 
-  Future<bool> signIn(String username, String password) =>
-      _run(() => repository.signIn(username, password));
+  Future<bool> signIn(String username, String password) => _run(() async {
+    await repository.signIn(username, password);
+    try {
+      await vault.refresh();
+    } on Exception {
+      await vault.clear();
+    }
+  });
+  Future<bool> switchStaff(
+    StaffSwitchRepository directory,
+    String pharmacyId,
+    StaffIdentity target,
+    String password,
+  ) => _run(() async {
+    await directory.switchStaff(pharmacyId, target, password);
+    // لا تنتقل بصمة المستخدم السابق إلى حساب زميله على الجهاز المشترك.
+    try {
+      await vault.clear();
+    } on Exception {
+      // عند فشل مسح الخزنة نغلق الجلسة الجديدة بدل ربطها بمفتاح موظف سابق.
+      await repository.signOut();
+      rethrow;
+    }
+  });
   Future<bool> google({bool link = false}) => _run(() async {
     if (!link && repository.hasSession) {
       await vault.clear();

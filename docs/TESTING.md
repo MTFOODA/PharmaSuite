@@ -1,5 +1,22 @@
 # Testing
 
+## Account/session follow-up — 2026-12-22
+
+Analysis clean; **173 tests pass / three opt-in live skips**. Added secure storage
+ordering/restart/delete, biometric restore lock, wrong/successful staff password,
+old identity disposal/stale response, real SDK repository switching/local logout,
+and bilingual/light-dark mobile picker checks. Four labelled widget renders are
+in `visual-verification/accounts-2026-12-22/`. Capture with
+`flutter test test/account_switch_test.dart --dart-define=PHARMA_CAPTURE_ACCOUNTS=true`.
+
+`node --test scripts/test_account_login.mjs` runs six actual Edge-handler tests
+with mocked network services (Node 22.18+ / local 24.20), no secrets or Docker.
+CI includes this step. Hosted `supabase/tests/staff_switch_development.sql`
+passed with fully rolled-back isolated memberships/pharmacies/audit, no Auth
+or password mutation. Three live public-key-only rejection checks and grants/
+RLS postflight pass. Migration count is 15. Full details/remaining signed-in
+hardware acceptance: [shared device accounts](SHARED_DEVICE_ACCOUNTS.md).
+
 ## Latest compact records / native checks — 2026-12-22
 
 Analysis clean; 159 default tests pass, three opt-in live skips. Focused compact

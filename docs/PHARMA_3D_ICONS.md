@@ -1,5 +1,10 @@
 # PharmaSuite shared dimensional icons
 
+2026-12-22 correction: every theme toggle uses `PharmaThemeIcon` (sun for light
+action, moon for dark action). Google provider buttons use `PharmaIcon.google`
+with Google's official unmodified mark, an explicit provider-brand exception.
+See [shared device account details](SHARED_DEVICE_ACCOUNTS.md).
+
 Implemented 2026-12-21/22, following the owner's mobile dashboard feedback.
 Use `PharmaIcon(Icons.…, size: …, semanticLabel: …)` in every new presentation
 widget, including dropdown and segmented-button indicators. Keep native

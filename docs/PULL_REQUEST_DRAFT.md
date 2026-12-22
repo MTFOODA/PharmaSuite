@@ -18,7 +18,7 @@ response retries in the active session; stale quotes recalculate and require
 explicit confirmation. Training revenue stays separate from genuine revenue.
 Real medicine dispensing and full customer checkout remain incomplete/gated.
 
-Fourteen additive migrations preserve the existing project and 43 RLS tables.
+Fifteen additive migrations preserve the existing project and 43 RLS tables.
 New endpoints are invoker wrappers over role/tenant-checked private functions.
 Synthetic inventory cannot be published, regardless of later verification flags.
 No schema reset, RLS weakening, paid infrastructure or DNS change.
@@ -38,7 +38,13 @@ previews open complete protected bilingual search/filter pages with server total
 and pagination. Shared PharmaIcon adopts pinned CC0 3dicons assets plus dimensional
 precision controls/high-contrast fallback across the existing presentation modules.
 
-Validation: clean analysis; 159 tests pass / three opt-in live skips; final Web
+Native sessions now persist in OS secure storage while Web keeps SDK browser
+storage. Same-pharmacy staff switching verifies the chosen password, checks both
+memberships, audits the actor/target and clears prior account UI/biometrics without
+signing out other devices. All theme controls switch sun/moon, and Google buttons
+use the official mark. Six actual Edge-handler mocked-network tests join CI.
+
+Validation: clean analysis; 173 tests pass / three opt-in live skips; final Web
 release, Android debug and Windows debug builds pass. Android updated in place
 and opened; responsive native Windows app opened with clear startup error logs.
 Hosted rollback tests cover 65-row search/paging/tenant isolation as well as FEFO,

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-22 — retained sessions, staff switch and provider/theme icons
+
+- Enable native secure session persistence alongside existing Web persistence;
+  retain server refresh/revocation, explicit local logout and biometric lock.
+- Add same-pharmacy searchable staff switch with selected password verification,
+  real Auth sessions, audit, prior-device logout and account-state disposal.
+  Preserve incorrect-password session, tenant isolation and initial-password gate.
+- Dynamic 3D sun/moon at all theme controls; official unmodified Google mark in
+  login/link actions, independent of generic staff/user imagery.
+- Fifteenth function-only migration and existing Edge update applied/tested;
+  hosted rollback fixtures removed, anonymous execution denied. No account reset.
+- Clean analysis; 173 Flutter tests and six mocked-network Edge tests pass.
+- Web release/Android debug/Windows debug builds pass. Phone updated without
+  clearing data and native Windows reopened; existing Worker published with 15
+  successful HTTP/asset byte checks. Manual signed-in hardware acceptance pending.
+
 ## 2026-12-22 — compact dashboard, full lists and dimensional icons
 
 - Two metric cards per phone/mobile-web row; compact spacing and readable values.

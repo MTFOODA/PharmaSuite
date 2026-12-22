@@ -6,6 +6,7 @@ import 'app/dependencies.dart';
 import 'app/greencare_app.dart';
 import 'features/demo/presentation/demo_preview_app.dart';
 import 'features/accounts/presentation/account_runtime_app.dart';
+import 'features/accounts/data/secure_session_storage.dart';
 import 'features/catalog/domain/global_catalog_repository.dart';
 
 /// تهيئة SDK بقيم عامة فقط؛ لا يستخدم التطبيق رموز التطوير القديمة.
@@ -18,7 +19,10 @@ Future<void> main() async {
       url: url,
       publishableKey: key,
       authOptions: FlutterAuthClientOptions(
-        persistSession: kIsWeb,
+        persistSession: true,
+        localStorage: kIsWeb
+            ? null
+            : SecureSessionStorage(host: Uri.parse(url).host),
         authFlowType: AuthFlowType.pkce,
       ),
     );

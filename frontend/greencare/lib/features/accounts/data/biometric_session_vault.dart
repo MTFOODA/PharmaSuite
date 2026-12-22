@@ -72,10 +72,11 @@ class AndroidBiometricSessionVault implements BiometricSessionVault {
     final raw = await _vault.read(key: _tokenKey);
     if (raw == null) throw const AuthException('session_missing');
     final saved = jsonDecode(raw) as Map;
-    final result = await client.auth.setSession(
-      saved['refresh_token'] as String,
-    );
-    if (result.user?.id != saved['user_id']) {
+    // SDK قد يجدد الجلسة المحفوظة أثناء القفل؛ لا نعيد استعمال رمز تجديد قديم بعد دورانه.
+    final user = client.auth.currentUser?.id == saved['user_id']
+        ? (await client.auth.getUser()).user
+        : (await client.auth.setSession(saved['refresh_token'] as String)).user;
+    if (user?.id != saved['user_id']) {
       await clear();
       await client.auth.signOut(scope: SignOutScope.local);
       throw const AuthException('session_mismatch');
@@ -88,6 +89,8 @@ class AndroidBiometricSessionVault implements BiometricSessionVault {
     if (_writing || !await enabled()) return;
     if (await _preference.read(key: _enabledKey) !=
         client.auth.currentUser?.id) {
+      // تغيير الهوية لا يرث بصمة الحساب السابق على نفس الجهاز.
+      await clear();
       return;
     }
     _writing = true;

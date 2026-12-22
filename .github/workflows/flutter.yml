@@ -31,6 +31,9 @@ jobs:
       - run: flutter analyze
       # اختبارات الاتصال الحي اختيارية؛ لا مفاتيح أو بيانات مستضافة في فحوص PR.
       - run: flutter test
+      - name: Verify account Edge logic without hosted credentials
+        working-directory: .
+        run: node --test scripts/test_account_login.mjs
       - run: flutter build web
       - name: Verify synchronized SQL artifact
         working-directory: .

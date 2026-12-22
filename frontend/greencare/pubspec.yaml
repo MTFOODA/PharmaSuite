@@ -33,6 +33,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/pharmasuite-emblem-3d-v2.png
+    - assets/brand/google-g.png
     - assets/backgrounds/pharma-light.png
     - assets/backgrounds/pharma-dark.png
     - assets/icons3d/

@@ -4,7 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/account.dart';
 
 /// Supabase Auth وحده يتحقق من الأسرار؛ لا توجد كلمة مرور افتراضية أو مفتاح خدمة في التطبيق.
-class SupabaseAccountRepository implements AccountRepository {
+class SupabaseAccountRepository
+    implements AccountRepository, StaffSwitchRepository {
   SupabaseAccountRepository(this.client);
   final SupabaseClient client;
   @override
@@ -28,6 +29,73 @@ class SupabaseAccountRepository implements AccountRepository {
     if (token is! String) throw const AuthException('invalid_credentials');
     // setSession يمر على خدمة Auth ويعتمد جلسة صالحة؛ لا نبني JWT أو نصطنع دوراً.
     await client.auth.setSession(token);
+  }
+
+  @override
+  Future<List<StaffIdentity>> staffDirectory(String pharmacyId) async {
+    final rows =
+        await client
+                .schema('greencare')
+                .rpc(
+                  'staff_switch_directory',
+                  params: {'p_pharmacy_id': pharmacyId},
+                )
+            as List;
+    return rows
+        .map(
+          (row) =>
+              StaffIdentity.fromJson(Map<String, dynamic>.from(row as Map)),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> switchStaff(
+    String pharmacyId,
+    StaffIdentity target,
+    String password,
+  ) async {
+    final previous = client.auth.currentSession;
+    if (previous == null) throw const AuthException('session_missing');
+    final result = await client.functions.invoke(
+      'account-login',
+      body: {
+        'username': target.username,
+        'password': password,
+        'pharmacy_id': pharmacyId,
+        'target_user_id': target.userId,
+      },
+    );
+    final data = result.data as Map?;
+    if (data?['refresh_token'] is! String ||
+        data?['access_token'] is! String ||
+        data?['user_id'] != target.userId) {
+      throw const AuthException('invalid_credentials');
+    }
+    // Auth يتحقق من الرمز قبل استبدال الجلسة؛ كلمة المرور الخاطئة لا تُخرج المستخدم الحالي.
+    final next = await client.auth.setSession(
+      data!['refresh_token'] as String,
+      accessToken: data['access_token'] as String,
+    );
+    if (next.user?.id != target.userId) {
+      await client.auth.signOut(scope: SignOutScope.local);
+      await client.auth.setSession(
+        previous.refreshToken!,
+        accessToken: previous.accessToken,
+      );
+      throw const AuthException('session_mismatch');
+    }
+    if (previous.user.id != target.userId) {
+      try {
+        // نفس مسار SDK للخروج المحلي، باستخدام رمز الجلسة القديمة فقط؛ الأجهزة الأخرى تبقى متصلة.
+        await client.auth.admin.signOut(
+          previous.accessToken,
+          scope: SignOutScope.local,
+        );
+      } on Exception {
+        // الجلسة القديمة حُذفت من الجهاز بالفعل؛ فشل الشبكة لا يلغي هوية الموظف الجديد.
+      }
+    }
   }
 
   String get _callback => kIsWeb

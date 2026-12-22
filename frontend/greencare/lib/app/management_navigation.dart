@@ -458,7 +458,7 @@ class ManagementTopBar extends StatelessWidget {
               IconButton(
                 tooltip: strings.switchTheme,
                 onPressed: preview.onToggleTheme,
-                icon: const PharmaIcon(Icons.dark_mode_outlined),
+                icon: const PharmaThemeIcon(),
               ),
               IconButton(
                 tooltip: strings.switchExperience,

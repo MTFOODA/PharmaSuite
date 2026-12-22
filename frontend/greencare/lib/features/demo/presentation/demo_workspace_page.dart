@@ -555,7 +555,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                         ?.onToggleLanguage(Localizations.localeOf(context)),
               ),
               ListTile(
-                leading: const PharmaIcon(Icons.dark_mode_outlined),
+                leading: const PharmaThemeIcon(),
                 title: Text(s.switchTheme),
                 onTap: PreviewControls.maybeOf(context)?.onToggleTheme,
               ),

@@ -1,5 +1,29 @@
 # Implementation status
 
+## Persistent sessions, staff switching and corrected icons — 2026-12-22 (latest)
+
+- Theme controls now show the upcoming sun/moon action; Google login/linking uses
+  the official colored G instead of the user icon. Brand emblem preserved.
+- Supabase sessions persist on native platforms in OS secure storage; Web keeps
+  existing SDK storage. Refresh/logout, server revocation and optional biometric
+  locking are preserved. No plaintext password or per-staff token cache.
+- Top-bar Switch user opens the active same-pharmacy team list and verifies the
+  selected employee's password. Wrong credentials preserve the current session;
+  success loads real permissions, clears old biometric enrollment and recreates
+  account pages/Cubits. Other devices remain signed in.
+- Fifteenth additive function-only migration applied; account-login deployed via
+  API. Hosted rollback authorization/audit test and three anonymous-denial live
+  checks pass; postflight has no new RLS/grant/fixture issue. Existing accounts,
+  passwords, demo inventory and database tables preserved.
+- Analysis clean; 173 Flutter tests pass / three opt-in live skips, plus six Edge
+  handler tests. Web release/Android debug/Windows debug builds pass. Phone APK
+  updated in place and app foregrounded; new native Windows process opened.
+- Existing Worker version `992a1477-0f64-4da8-a712-98035c11816e` published with vars
+  preserved; 15 HTTP/asset byte checks pass. No paid resource/DNS change.
+  See [behavior/security](SHARED_DEVICE_ACCOUNTS.md) and
+  [labelled widget captures](visual-verification/accounts-2026-12-22/README.md).
+
+
 ## Compact mobile dashboard and complete record lists — 2026-12-22 (latest)
 
 - Live dashboard: two metric cards per row on phone/mobile web, compact spacing,

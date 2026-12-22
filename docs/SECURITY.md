@@ -2,6 +2,14 @@
 
 This is a security design baseline, not a completed security audit.
 
+2026-12-22: native sessions use OS secure storage, Web retains SDK browser
+storage; explicit logout clears the local session and optional biometric lock
+survives restart. Staff switching requires the selected password and both active
+memberships; an Edge-derived actor/service-only authorizer audits the attempt.
+No passwords or multiple staff sessions are cached for bypass. New account
+identity recreates page state; stale loads cannot restore the previous account.
+See [implementation and acceptance boundaries](SHARED_DEVICE_ACCOUNTS.md).
+
 2026-12-20: real Supabase Auth now owns credentials. Application accounts contain
 usernames/roles, never password copies. Public signup is disabled when email
 confirmation is disabled. Service-only provisioning RPCs are called by

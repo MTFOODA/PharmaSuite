@@ -38,6 +38,7 @@ import '../../operations/presentation/workspace_records_page.dart';
 import '../../operations/presentation/pharmacy_settings_page.dart';
 import '../../operations/data/pharmacy_settings_repository.dart';
 import '../data/biometric_session_vault.dart';
+import 'staff_switch_dialog.dart';
 import '../data/supabase_account_repository.dart';
 import '../domain/account.dart';
 import 'account_cubit.dart';
@@ -104,6 +105,32 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
     userId: _account.state.account!.userId,
     pharmacyId: access.pharmacyId,
     accessToken: widget.client.auth.currentSession!.accessToken,
+  );
+
+  /// كل تغيير للهوية يعيد إنشاء الصفحة وCubit؛ لا تنتقل سلة أو بيانات مستخدم لزميله.
+  GoRoute _accountRoute({
+    required String path,
+    required Widget Function(BuildContext, GoRouterState) builder,
+  }) => GoRoute(
+    path: path,
+    builder: (context, route) =>
+        BlocSelector<AccountCubit, AccountState, String?>(
+          selector: (state) => state.account?.userId,
+          builder: (context, userId) => KeyedSubtree(
+            key: ValueKey('account-page-${userId ?? 'signed-out'}'),
+            child:
+                userId == null &&
+                    ![
+                      '/login',
+                      '/loading',
+                      '/denied',
+                      '/reference',
+                      '/auth/callback',
+                    ].contains(path)
+                ? const SizedBox.shrink()
+                : builder(context, route),
+          ),
+        ),
   );
 
   @override
@@ -185,22 +212,22 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
         return null;
       },
       routes: [
-        GoRoute(
+        _accountRoute(
           path: '/login',
           builder: (context, _) => AccountLoginPage(
             onLanguage: () => _toggleLanguage(context),
             onTheme: () => _toggleTheme(context),
           ),
         ),
-        GoRoute(
+        _accountRoute(
           path: '/loading',
           builder: (_, _) => const Scaffold(body: PharmaSkeletonPage()),
         ),
-        GoRoute(
+        _accountRoute(
           path: '/auth/callback',
           builder: (_, _) => const Scaffold(body: PharmaSkeletonPage()),
         ),
-        GoRoute(
+        _accountRoute(
           path: '/reference',
           builder: (_, _) => GlobalCatalogPage(
             repository: widget.catalog,
@@ -210,13 +237,17 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
         ),
         ShellRoute(
           builder: (context, route, child) => _RuntimeFrame(
+            access: _access(route),
+            staffRepository: _account.repository is StaffSwitchRepository
+                ? _account.repository as StaffSwitchRepository
+                : null,
             customerView: route.uri.path == '/shop',
             onLanguage: () => _toggleLanguage(context),
             onTheme: () => _toggleTheme(context),
             child: child,
           ),
           routes: [
-            GoRoute(
+            _accountRoute(
               path: '/shop',
               builder: (_, _) => StorefrontPage(
                 repository:
@@ -224,36 +255,53 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
                     SupabaseStorefrontRepository(widget.client),
               ),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/',
               builder: (_, _) => _AccountHome(client: widget.client),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/denied',
               builder: (context, _) => Scaffold(
                 body: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(
-                      accountText(
-                        context,
-                        'This account is inactive or has not been provisioned. Contact the administrator.',
-                        'الحساب غير مفعّل أو لم يتم تجهيزه. تواصل مع المسؤول.',
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          accountText(
+                            context,
+                            'This account is inactive or has not been provisioned. Contact the administrator.',
+                            'الحساب غير مفعّل أو لم يتم تجهيزه. تواصل مع المسؤول.',
+                          ),
+                        ),
+                        if (context.read<AccountCubit>().state.error)
+                          TextButton(
+                            onPressed: () =>
+                                context.read<AccountCubit>().load(),
+                            child: Text(
+                              accountText(
+                                context,
+                                'Retry connection',
+                                'إعادة الاتصال',
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/account',
               builder: (_, _) => AccountSecurityPage(client: widget.client),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/admin',
               builder: (_, _) => _AdminPage(client: widget.client),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/staff',
               builder: (_, state) => OperationsScaffold(
                 session: _session(_access(state)!),
@@ -264,7 +312,7 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
                 ),
               ),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/pharmacy',
               builder: (_, state) => _access(state)!.role == 'warehouse'
                   ? _PharmacyHome(
@@ -282,7 +330,7 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
               ManagementSection.reports,
               ManagementSection.alerts,
             ])
-              GoRoute(
+              _accountRoute(
                 path: '/${section.name}',
                 builder: (_, state) =>
                     [
@@ -300,21 +348,21 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
                         section: section,
                       ),
               ),
-            GoRoute(
+            _accountRoute(
               path: '/pos',
               builder: (_, state) => PharmacyPosPage(
                 session: _session(_access(state)!),
                 repository: SupabaseOperationsRepository(widget.client),
               ),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/settings',
               builder: (_, state) => PharmacySettingsPage(
                 session: _session(_access(state)!),
                 repository: SupabasePharmacySettingsRepository(widget.client),
               ),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/locations',
               builder: (_, state) => OperationsScaffold(
                 session: _session(_access(state)!),
@@ -325,14 +373,14 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
                 ),
               ),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/inventory',
               builder: (_, state) => InventoryPage(
                 session: _session(_access(state)!),
                 repository: SupabaseInventoryRepository(widget.client),
               ),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/catalog',
               builder: (_, state) => CatalogPage(
                 session: _session(_access(state)!),
@@ -340,14 +388,14 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
                 pricingRepository: PricingRepository(widget.client),
               ),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/suppliers',
               builder: (_, state) => SuppliersPage(
                 session: _session(_access(state)!),
                 repository: SupabaseSupplierRepository(widget.client),
               ),
             ),
-            GoRoute(
+            _accountRoute(
               path: '/shelves',
               builder: (_, state) => SmartShelvesPage(
                 session: _session(_access(state)!),
@@ -359,7 +407,7 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
         ),
       ],
     );
-    unawaited(_account.load());
+    unawaited(_account.load(restore: true));
   }
 
   @override
@@ -412,10 +460,14 @@ class _RuntimeFrame extends StatelessWidget {
     required this.onLanguage,
     required this.onTheme,
     this.customerView = false,
+    this.access,
+    this.staffRepository,
   });
   final Widget child;
   final VoidCallback onLanguage, onTheme;
   final bool customerView;
+  final PharmacyAccess? access;
+  final StaffSwitchRepository? staffRepository;
   @override
   Widget build(BuildContext context) => Column(
     children: [
@@ -457,8 +509,55 @@ class _RuntimeFrame extends StatelessWidget {
                       IconButton(
                         tooltip: accountText(context, 'Theme', 'المظهر'),
                         onPressed: onTheme,
-                        icon: const PharmaIcon(Icons.dark_mode_outlined),
+                        icon: const PharmaThemeIcon(),
                       ),
+                      if (access != null &&
+                          staffRepository != null &&
+                          !customerView)
+                        BlocBuilder<AccountCubit, AccountState>(
+                          builder: (context, state) =>
+                              state.phase != AccountPhase.ready ||
+                                  state.account?.passwordChangeRequired != false
+                              ? const SizedBox.shrink()
+                              : IconButton(
+                                  tooltip: accountText(
+                                    context,
+                                    'Switch user',
+                                    'تبديل المستخدم',
+                                  ),
+                                  icon: const PharmaIcon(
+                                    Icons.switch_account_outlined,
+                                  ),
+                                  onPressed: state.busy
+                                      ? null
+                                      : () async {
+                                          final cubit = context
+                                              .read<AccountCubit>();
+                                          final router = GoRouter.of(context);
+                                          final changed =
+                                              await showDialog<bool>(
+                                                context: context,
+                                                barrierDismissible: false,
+                                                builder: (_) =>
+                                                    StaffSwitchDialog(
+                                                      repository:
+                                                          staffRepository!,
+                                                      cubit: cubit,
+                                                      pharmacyId:
+                                                          access!.pharmacyId,
+                                                      currentUserId:
+                                                          state.account!.userId,
+                                                    ),
+                                              );
+                                          if (changed == true &&
+                                              context.mounted) {
+                                            router.go(
+                                              '/pharmacy?pharmacy=${access!.pharmacyId}',
+                                            );
+                                          }
+                                        },
+                                ),
+                        ),
                       IconButton(
                         tooltip: accountText(
                           context,
@@ -531,7 +630,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
               IconButton(
                 onPressed: widget.onTheme,
                 tooltip: AppLocalizations.of(context)!.switchTheme,
-                icon: const PharmaIcon(Icons.brightness_6_outlined),
+                icon: const PharmaThemeIcon(),
               ),
             ],
           ),
@@ -665,9 +764,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                               onPressed: state.busy
                                   ? null
                                   : () => cubit.google(),
-                              icon: const PharmaIcon(
-                                Icons.account_circle_outlined,
-                              ),
+                              icon: const PharmaIcon.google(size: 20),
                               label: Text(
                                 accountText(
                                   context,
@@ -1414,9 +1511,7 @@ class _AccountSecurityPageState extends State<AccountSecurityPage> {
                                 : () => context.read<AccountCubit>().google(
                                     link: true,
                                   ),
-                            icon: const PharmaIcon(
-                              Icons.account_circle_outlined,
-                            ),
+                            icon: const PharmaIcon.google(size: 20),
                             label: Text(
                               accountText(
                                 context,

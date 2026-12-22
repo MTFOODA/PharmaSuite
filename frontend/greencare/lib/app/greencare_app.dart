@@ -359,7 +359,7 @@ class _GreenCareAppState extends State<GreenCareApp> {
                   IconButton(
                     tooltip: strings.switchTheme,
                     onPressed: widget.onToggleTheme,
-                    icon: const PharmaIcon(Icons.dark_mode_outlined),
+                    icon: const PharmaThemeIcon(),
                   ),
                 if (widget.previewCustomer && widget.onSwitchExperience != null)
                   IconButton(

@@ -1,5 +1,54 @@
 # Agent handover
 
+## Persistent sessions and shared staff devices — 2026-12-22 (current)
+
+Continued from `a1cbc9e`; preserve unrelated `.metadata` edit. Owner requests
+dynamic theme icon, correct Google mark, persistent sign-in and quick staff
+switching on shared devices. All implemented in the existing account runtime.
+
+Native main uses SecureSessionStorage/OS secure store, Web retains SDK browser
+storage. SDK persistence/refresh enabled; ordered save/delete; passwords never
+persisted. AccountCubit restore honors biometric lock; vault unlock handles an
+already refreshed current session. Successful switches clear prior enrollment.
+Account generation invalidation and identity-keyed route subtrees prevent old
+loads/pages/Cubits from restoring prior employee state. Initial-password/role
+gates remain active. First upgrade may need login once because older native
+versions kept ordinary sessions only in memory.
+
+Top-bar Switch user -> same-pharmacy searchable directory -> selected password.
+SupabaseAccountRepository calls account-login with tenant/target; Edge derives
+actor via Auth /user, checks service-only authorization, verifies password with
+Auth, matches target, rechecks membership and audits. Wrong password leaves old
+session untouched. Success installs new session and revokes only the prior local
+device session; no all-device logout, passwordless impersonation or staff token
+collection. See docs/SHARED_DEVICE_ACCOUNTS.md for precise limits and user steps.
+
+Migration `20261222051131_staff_switch_directory.sql` **already applied** after
+preflight/dry-run; do not recreate/reapply. Four functions only, invoker wrappers,
+safe private bodies, service-only authorizer. Combined artifact synchronized to
+15 migrations. account-login deployed with --use-api, no Docker. Hosted rollback
+test passed with isolated pharmacies/memberships; no Auth mutation/password test
+of real users. Postflight: zero fixtures/missing RLS/exposed definer bodies/anon
+switch grants; authenticated cannot call authorizer. Live unauthenticated Edge
+and RPC denial pass. Security advisors show only the three known unrelated
+public-function/Auth warnings; no paid or unrelated setting changed.
+
+PharmaThemeIcon adopted at all theme toggles (3D sun/moon, reduced motion).
+PharmaIcon.google uses official unchanged G on white in both provider actions;
+source/hash in docs/SHARED_DEVICE_ACCOUNTS.md. No new Flutter dependency.
+Analysis clean; 173 Flutter tests pass / three live skips; six Node Edge tests
+pass. New CI step runs Edge tests without secrets. Four fictional bilingual/theme
+picker renders saved. Web release/Android debug/Windows debug builds pass.
+Existing Windows process closed gracefully for rebuild, then new process 7148
+opened. Phone install -r succeeded, PID 23218 foregrounded (start intent delivered
+to top activity; not a measured cold start). No data clearing or sign-in/password
+test on real accounts. Worker version `992a1477-0f64-4da8-a712-98035c11816e`
+published with --keep-vars; 15 deployed HTTP/asset byte checks pass. No purchases
+or DNS changes. Normal branch push and remote CI results pending this checkpoint.
+Signed-in hardware
+switching, biometric and Google consent acceptance remain pending.
+
+
 ## Compact dashboard, complete lists and shared 3D icons — 2026-12-22 (current)
 
 Continued from `d830bcb` and preserved all work, including the unrelated pre-existing

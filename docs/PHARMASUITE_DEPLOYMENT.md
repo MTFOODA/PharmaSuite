@@ -1,5 +1,11 @@
 # PharmaSuite development deployment
 
+2026-12-22: native secure session persistence and same-pharmacy staff switching
+are implemented. See [user steps, authorization and test boundaries](SHARED_DEVICE_ACCOUNTS.md).
+Migration 15 and the existing account-login Edge update are applied; no Auth
+schema setting/password reset is needed. Native upgrade may require one login
+because previous ordinary native sessions were memory-only.
+
 Repository: https://github.com/MTFOODA/PharmaSuite, branch
 `development/supabase-runtime`. Preserve history and open a PR for main;
 do not force-push or merge past repository protections.

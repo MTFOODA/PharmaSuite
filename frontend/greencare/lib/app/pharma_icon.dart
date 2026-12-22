@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'pharma_motion_tokens.dart';
+
 /// بوابة الأيقونات الوحيدة: أصول 3dicons CC0 محلية، ورموز تحكم مبثوقة تحافظ على معنى الإجراء.
 class PharmaIcon extends StatelessWidget {
   const PharmaIcon(
@@ -9,7 +11,13 @@ class PharmaIcon extends StatelessWidget {
     this.semanticLabel,
     this.textDirection,
     super.key,
-  });
+  }) : _google = false;
+  const PharmaIcon.google({this.size, this.semanticLabel, super.key})
+    : icon = null,
+      color = null,
+      textDirection = null,
+      _google = true;
+  final bool _google;
   final IconData? icon;
   final double? size;
   final Color? color;
@@ -65,6 +73,8 @@ class PharmaIcon extends StatelessWidget {
       Icons.history: 'clock',
       Icons.dark_mode_outlined: 'moon',
       Icons.brightness_6_outlined: 'sun',
+      Icons.light_mode_outlined: 'sun',
+      Icons.switch_account_outlined: 'boy',
       Icons.language: 'explorer',
       Icons.edit_outlined: 'pencil',
       Icons.delete_outline: 'trash-can',
@@ -86,7 +96,21 @@ class PharmaIcon extends StatelessWidget {
     final highContrast = MediaQuery.maybeOf(context)?.highContrast ?? false;
     final asset = assetFor(icon);
     Widget content;
-    if (asset != null && !highContrast) {
+    if (_google) {
+      content = ColoredBox(
+        color: Colors.white,
+        child: Padding(
+          padding: EdgeInsets.all(extent * .1),
+          child: Image.asset(
+            'assets/brand/google-g.png',
+            width: extent,
+            height: extent,
+            filterQuality: FilterQuality.high,
+            excludeFromSemantics: true,
+          ),
+        ),
+      );
+    } else if (asset != null && !highContrast) {
       content = Image.asset(
         'assets/icons3d/$asset.png',
         width: extent,
@@ -146,6 +170,24 @@ class PharmaIcon extends StatelessWidget {
       image: semanticLabel != null,
       child: ExcludeSemantics(
         child: SizedBox(width: extent, height: extent, child: content),
+      ),
+    );
+  }
+}
+
+/// الأيقونة تعرض الإجراء القادم: الشمس في الوضع الداكن والقمر في الوضع الفاتح.
+class PharmaThemeIcon extends StatelessWidget {
+  const PharmaThemeIcon({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AnimatedSwitcher(
+      duration: GreenCareMotion.duration(context, GreenCareMotion.quick),
+      switchInCurve: GreenCareMotion.curve,
+      switchOutCurve: GreenCareMotion.curve,
+      child: PharmaIcon(
+        dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+        key: ValueKey(dark),
       ),
     );
   }

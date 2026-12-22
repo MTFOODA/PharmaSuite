@@ -13,6 +13,11 @@ dashboard/reports, stock alerts, immutable receipts, FEFO cash POS, owner settin
 and stock transfers. Real medicine dispensing and full customer checkout remain
 gated/incomplete; this is a development application.
 
+Sign-in now persists across app restarts using native secure storage and existing
+Web session storage. Staff sharing devices can use the workspace **Switch user**
+button, select a teammate and verify that teammate's password. See
+[session behavior and user steps](docs/SHARED_DEVICE_ACCOUNTS.md).
+
 Repository: https://github.com/MTFOODA/PharmaSuite. The existing Cloudflare Worker
 is `pharmasuite`; deployment and Google setup are documented in
 [the deployment guide](docs/PHARMASUITE_DEPLOYMENT.md). The new 3D emblem and
