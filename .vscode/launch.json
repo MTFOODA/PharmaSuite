@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "PharmaSuite — Supabase (Debug)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/frontend/greencare",
+      "program": "${workspaceFolder}/frontend/greencare/lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=config/runtime.public.json"]
+    },
+    {
+      "name": "PharmaSuite — Supabase (Profile)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "profile",
+      "cwd": "${workspaceFolder}/frontend/greencare",
+      "program": "${workspaceFolder}/frontend/greencare/lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=config/runtime.public.json"]
+    }
+  ]
+}

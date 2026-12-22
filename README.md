@@ -55,16 +55,18 @@ flutter analyze
 flutter test
 ```
 
-Supabase Flutter is initialized using public build-time configuration. On the
-owner's machine an ignored public-only file is available:
+`main.dart` loads the tracked public-only `config/runtime.public.json` asset on
+every platform. Ordinary Run from the main file needs no extra arguments:
 
 ```powershell
-flutter run --dart-define-from-file=config/runtime.public.json
+flutter run
 flutter test test/live_catalog_test.dart --dart-define-from-file=../../supabase/.temp/public-runtime.json
 ```
 
-Never pass database, service-role or secret keys to Flutter. Without public
-configuration, the app displays a configuration state. Legacy session token
+Complete build-time URL/publishable-key overrides are still supported. Native
+and Web launch configurations are available when opening either the repository
+root or `frontend/greencare` in VS Code; select the device normally. Never pass
+database, service-role or secret keys to Flutter. Legacy session token
 issuance is no longer registered or called by the runtime. The public catalog
 provides reference browsing only; pharmacy changes still require real identity
 and tenant authorization. See [source notices](docs/THIRD_PARTY_NOTICES.md).

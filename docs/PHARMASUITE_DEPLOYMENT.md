@@ -18,15 +18,18 @@ record the actual deployment ID and HTTP checks in the handover.
 `wrangler.jsonc` publishes the Flutter Web output as static assets with SPA
 fallback. `--keep-vars` preserves remote Worker variables. No DNS, custom domain,
 paid service or backend server is required. Only the public Supabase URL and
-publishable key are compiled from `frontend/greencare/config/runtime.public.json`.
+publishable key are bundled from `frontend/greencare/config/runtime.public.json`.
 This file is deliberately public; it contains no service-role key or user token.
+The shared main entry point loads it automatically on Android/iOS/Windows/Web.
+Plain `flutter run` and the main file's Run button work without extra arguments;
+a complete pair of compile-time overrides remains supported for explicit builds.
 
 Local release from `frontend/greencare`:
 
 ```text
 flutter pub get
 flutter gen-l10n
-flutter build web --release --dart-define-from-file=config/runtime.public.json
+flutter build web --release
 ```
 
 From the repository root:

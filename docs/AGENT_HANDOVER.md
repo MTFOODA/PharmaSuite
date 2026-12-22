@@ -1,5 +1,48 @@
 # Agent handover
 
+## Direct main startup / missing catalog configuration — 2026-12-22 (latest)
+
+Continued from `079b541`. Owner ran main directly and supplied the screenshot
+"The catalog connection is not configured for this build." Confirmed current
+Flutter run process lacked runtime defines, so prior main never initialized
+Supabase and selected GreenCareApp's unconfigured shell. No Flutter/Android crash
+in the app-specific log. MIUI vendor messages/skipped startup frames are separate;
+no renderer/security setting was weakened to hide them. IDE/native capture host
+and document sessions unavailable; use this actual process/log/screenshot evidence.
+
+PublicRuntimeConfig loads already tracked config/runtime.public.json from the
+Flutter asset bundle; default main always configures real Supabase/Auth. Explicit
+complete compile-time override pairs win; partial pairs/unknown fields/secret-key
+types are rejected without printing values. No privileged credential bundled.
+Explicit debug preview flag returns isolated DemoPreviewApp before SDK startup.
+Added root and frontend .vscode/launch.json (Debug/Profile, no pinned device).
+Gitignore exposes only these launch files. Preserve unrelated .metadata and new
+user-created devtools_options.yaml; do not stage/reset them or editor settings.
+
+Root/main smoke test updated from expecting the old failure page to actual account
+login, with mocked platform stores/links and no Auth network. Tests use runAsync
+for asset/platform initialization and clean SDK/platform overrides. Both ordinary
+and explicit-preview startup pass. Analysis clean; full suite 177 pass/three skips.
+Four config tests cover packaged default, overrides, partial pairs and nonpublic
+inputs. Existing Web verifier now validates the delivered public JSON asset rather
+than assuming the project URL must be a literal in the JavaScript bundle.
+
+Plain no-define Web release built; plain `flutter run --debug --no-resident -d
+windows -t lib/main.dart` succeeded (PID31072 responding/title PharmaSuite).
+After physical USB reconnect, identical Android run succeeded, updated APK without
+clearing data, PID16235; log explicitly shows Supabase init completed. Fresh error
+log clear. An app-opening transition capture contained account login/optional
+fingerprint rather than the missing-config page. Later capture occurred after
+the owner switched to another app, so no stable app-only visual acceptance is
+claimed. Private captures remain ignored in .temp; launcher/non-app pixels must
+not be committed. Do not keep capturing/interacting with unrelated foreground apps.
+iOS cannot be built/run on this Windows host; shared loader is platform-neutral.
+Existing Worker version `18057bc2-98f9-4f63-8ff4-9045877f09a7` published preserving
+vars. Initial immediate verification saw the old main.js during propagation;
+repeat verification passed all 16 HTTP/asset byte checks, including public config.
+Source push/CI results pending final milestone verification. No DB/schema/Auth,
+DNS or paid changes; only public connection metadata is included in the asset.
+
 ## Transparent Google icon tile — 2026-12-22 (latest)
 
 Continued from `ac66762`, preserving the unrelated .metadata edit. Owner requested

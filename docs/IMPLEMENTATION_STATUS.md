@@ -1,5 +1,26 @@
 # Implementation status
 
+## Plain main.dart startup across platforms — 2026-12-22 (latest)
+
+- Owner screenshot confirmed the missing-runtime-config screen after direct Run.
+  Actual IDE run process had no dart defines; native log had no Dart exception.
+  Shared main now loads the existing public JSON as an asset by default instead
+  of selecting an unconfigured catalog shell. No-argument startup uses real Auth.
+- Complete explicit override pairs still work; malformed/partial/private-key
+  configurations are rejected. No credential, Auth/RLS or database change.
+- Added device-neutral Debug/Profile launch files for both workspace roots;
+  narrowed .gitignore exceptions to those files. Preserve existing .metadata,
+  devtools_options.yaml and ignored editor settings.
+- Analysis clean; 177 tests pass / three opt-in live skips. Actual default main
+  smoke test expects account login; explicit preview-mode test also passes.
+- Web release built without defines; Windows and physical Android ran main
+  without defines and logged successful Supabase initialization. Phone updated
+  without data clearing. Native error log clear. iOS build/runtime needs macOS.
+  Existing Worker published as `18057bc2-98f9-4f63-8ff4-9045877f09a7`; 16 HTTP/
+  asset checks pass, including the public config. First immediate post-deploy
+  request returned the old bundle during propagation; repeat matched all files.
+  Source push and remote CI are being recorded for this milestone.
+
 ## Google icon transparency follow-up — 2026-12-22
 
 - Removed the extra white ColoredBox/padding from shared PharmaIcon.google.

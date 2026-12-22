@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 // فحص HTTP ومطابقة ملفات البناء؛ لا يُعد مقارنة بصرية أو اختبارًا لموافقة Google.
 const base = 'https://pharmasuite.mtfooda.workers.dev';
 const files = ['index.html', 'main.dart.js', 'manifest.json', 'flutter_bootstrap.js',
+  'assets/config/runtime.public.json',
   'assets/assets/brand/pharmasuite-emblem-3d-v2.png', 'icons/Icon-192.png',
   'assets/assets/backgrounds/pharma-light.png', 'assets/assets/backgrounds/pharma-dark.png',
   'assets/assets/icons3d/cube.png', 'assets/assets/icons3d/bag.png',
@@ -19,8 +20,13 @@ for (const file of files) {
   assert.equal(hash(remote), hash(local), `${file} differs from verified release`);
   if (file === 'index.html') assert.match(remote.toString(), /<title>PharmaSuite<\/title>/);
   if (file === 'manifest.json') assert.equal(JSON.parse(remote).name, 'PharmaSuite');
+  if (file === 'assets/config/runtime.public.json') {
+    const config = JSON.parse(remote);
+    assert.deepEqual(Object.keys(config).sort(), ['SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_URL']);
+    assert.equal(config.SUPABASE_URL, 'https://ughstqmynlougwlwsbgm.supabase.co');
+    assert.match(config.SUPABASE_PUBLISHABLE_KEY, /^sb_publishable_[A-Za-z0-9_-]+$/);
+  }
   if (file === 'main.dart.js') {
-    assert.ok(remote.includes(Buffer.from('https://ughstqmynlougwlwsbgm.supabase.co')));
     assert.equal(/sb_secret_[A-Za-z0-9_-]+/.test(remote.toString()), false,
       'Privileged key prefix in browser bundle');
     for (const rpc of ['pharmacy_workspace','workspace_records','staff_switch_directory','confirm_pos_sale','transfer_stock','demo_scenario']) {

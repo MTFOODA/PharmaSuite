@@ -59,7 +59,9 @@ venv/
 
 # Editors and OS
 .idea/
-.vscode/
+.vscode/*
+!/.vscode/launch.json
+!/frontend/greencare/.vscode/launch.json
 *.iml
 .DS_Store
 Thumbs.db

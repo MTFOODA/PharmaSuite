@@ -1,5 +1,18 @@
 # Testing
 
+## Direct main / no-argument startup — 2026-12-22
+
+Analysis clean; **177 tests pass / three opt-in live skips**. Four new config
+checks load the real public asset without defines, preserve complete overrides,
+and reject partial/nonpublic configuration. Actual main smoke now expects account
+login, not the former missing-config page; its explicit preview-flag variant also
+passes. Platform stores/links are mocked, SDK disposed, no Auth calls to live users.
+
+Web release built without defines; plain Flutter run on Windows and physical
+Android succeeded from lib/main.dart without runtime arguments and logged
+Supabase initialization. Android install preserves data. iOS needs macOS;
+browser interactive acceptance is separate from the build.
+
 ## Account/session follow-up — 2026-12-22
 
 Analysis clean; **173 tests pass / three opt-in live skips**. Added secure storage

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-22 — direct Run configuration on every platform
+
+- Fix main's missing-config catalog screen when Run is launched without defines:
+  load the existing public config as a bundled asset and initialize real accounts.
+- Preserve complete explicit overrides and isolated preview flag; reject malformed
+  or nonpublic config. Add device-neutral launch files for both workspace roots.
+- Update actual main smoke/regression tests: 177 pass/three live skips, analysis
+  clean, preview branch passes. Web build and real Windows/Android plain runs
+  succeed without extra args; phone updated without data loss. iOS needs macOS.
+
 ## 2026-12-22 — transparent Google action icon
 
 - Remove the white tile around the existing transparent Google G in the shared
