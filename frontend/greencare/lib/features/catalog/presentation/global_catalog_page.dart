@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -94,7 +96,7 @@ class _GlobalCatalogViewState extends State<_GlobalCatalogView> {
                 onSubmitted: (_) => _search(),
                 decoration: InputDecoration(
                   labelText: s.searchProducts,
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const PharmaIcon(Icons.search),
                 ),
               ),
               TextField(
@@ -105,6 +107,7 @@ class _GlobalCatalogViewState extends State<_GlobalCatalogView> {
                 decoration: InputDecoration(labelText: s.barcode),
               ),
               DropdownButtonFormField<String>(
+                icon: const PharmaIcon(Icons.keyboard_arrow_down),
                 isExpanded: true,
                 decoration: InputDecoration(labelText: s.productKind),
                 items: [
@@ -123,7 +126,7 @@ class _GlobalCatalogViewState extends State<_GlobalCatalogView> {
               const SizedBox(height: 12),
               PharmaGlassButton.icon(
                 onPressed: _search,
-                icon: const Icon(Icons.search),
+                icon: const PharmaIcon(Icons.search),
                 label: Text(s.searchCatalog),
               ),
               if (state.isLoading) const LinearProgressIndicator(),
@@ -279,6 +282,7 @@ class _ConfigureDialogState extends State<_ConfigureDialog> {
                       },
                     ),
                     DropdownButtonFormField<String>(
+                      icon: const PharmaIcon(Icons.keyboard_arrow_down),
                       isExpanded: true,
                       decoration: InputDecoration(labelText: s.category),
                       items: [

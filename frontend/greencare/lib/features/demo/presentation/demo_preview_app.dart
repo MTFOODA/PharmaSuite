@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -161,7 +163,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
                           _workspace = DemoWorkspaceCubit();
                           _role = _PreviewRole.management;
                         }),
-                        icon: const Icon(Icons.local_pharmacy_outlined),
+                        icon: const PharmaIcon(Icons.local_pharmacy_outlined),
                         label: Text(strings.demoManagement),
                       ),
                       const SizedBox(height: 12),
@@ -169,7 +171,7 @@ class _DemoPreviewAppState extends State<DemoPreviewApp> {
                         onPressed: () => setState(() {
                           _role = _PreviewRole.customer;
                         }),
-                        icon: const Icon(Icons.search),
+                        icon: const PharmaIcon(Icons.search),
                         label: Text(strings.demoCustomer),
                       ),
                       const SizedBox(height: 12),

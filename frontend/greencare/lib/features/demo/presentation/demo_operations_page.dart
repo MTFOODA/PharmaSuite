@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -108,7 +110,7 @@ class _DemoPosPageState extends State<DemoPosPage> {
                         children: [
                           TextField(
                             decoration: InputDecoration(
-                              prefixIcon: const Icon(Icons.search),
+                              prefixIcon: const PharmaIcon(Icons.search),
                               labelText: strings.posSearch,
                             ),
                             onChanged: (value) => setState(
@@ -182,7 +184,7 @@ class _DemoPosPageState extends State<DemoPosPage> {
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                 ),
-                                                child: Icon(
+                                                child: PharmaIcon(
                                                   Icons.medication_outlined,
                                                   size: 44,
                                                   color: Theme.of(context)
@@ -285,7 +287,7 @@ class _DemoPosPageState extends State<DemoPosPage> {
                                                 tooltip: strings.posRemove,
                                                 onPressed: () => widget.basket
                                                     .decrease(entry.key),
-                                                icon: const Icon(
+                                                icon: const PharmaIcon(
                                                   Icons.remove_circle_outline,
                                                 ),
                                               ),
@@ -300,7 +302,7 @@ class _DemoPosPageState extends State<DemoPosPage> {
                                                     ? () => widget.basket
                                                           .increase(entry.key)
                                                     : null,
-                                                icon: const Icon(
+                                                icon: const PharmaIcon(
                                                   Icons.add_circle_outline,
                                                 ),
                                               ),
@@ -392,6 +394,7 @@ class _DemoOrdersPageState extends State<DemoOrdersPage> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<_OrderStatus>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _status,
                   decoration: InputDecoration(labelText: strings.ordersStatus),
                   items: [
@@ -419,7 +422,9 @@ class _DemoOrdersPageState extends State<DemoOrdersPage> {
                             PharmaGlassCard(
                               child: ListTile(
                                 leading: const CircleAvatar(
-                                  child: Icon(Icons.shopping_bag_outlined),
+                                  child: PharmaIcon(
+                                    Icons.shopping_bag_outlined,
+                                  ),
                                 ),
                                 title: Text(
                                   order.name,

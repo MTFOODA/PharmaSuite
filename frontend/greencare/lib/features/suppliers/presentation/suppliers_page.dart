@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -126,7 +128,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                                 context,
                                                 state,
                                               ),
-                                              icon: const Icon(
+                                              icon: const PharmaIcon(
                                                 Icons.add_shopping_cart,
                                               ),
                                             ),
@@ -165,9 +167,10 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                                                   _createSupplier(
                                                                     context,
                                                                   ),
-                                                              icon: const Icon(
-                                                                Icons.add,
-                                                              ),
+                                                              icon:
+                                                                  const PharmaIcon(
+                                                                    Icons.add,
+                                                                  ),
                                                               label: Text(
                                                                 strings
                                                                     .addSupplier,
@@ -184,15 +187,14 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                                             () =>
                                                                 _query = value,
                                                           ),
-                                                      decoration:
-                                                          InputDecoration(
-                                                            prefixIcon:
-                                                                const Icon(
-                                                                  Icons.search,
-                                                                ),
-                                                            hintText: strings
-                                                                .searchSuppliers,
-                                                          ),
+                                                      decoration: InputDecoration(
+                                                        prefixIcon:
+                                                            const PharmaIcon(
+                                                              Icons.search,
+                                                            ),
+                                                        hintText: strings
+                                                            .searchSuppliers,
+                                                      ),
                                                     ),
                                                     if (state.isLoading)
                                                       const Padding(
@@ -436,7 +438,10 @@ class _SupplierCard extends StatelessWidget {
           children: [
             CircleAvatar(
               backgroundColor: colors.primaryContainer,
-              child: Icon(Icons.local_shipping_outlined, color: colors.primary),
+              child: PharmaIcon(
+                Icons.local_shipping_outlined,
+                color: colors.primary,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -502,7 +507,7 @@ class _PurchaseCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.receipt_long_outlined),
+                const PharmaIcon(Icons.receipt_long_outlined),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text('$invoiceLabel ${purchase.invoiceNumber}'),
@@ -535,7 +540,7 @@ class _EmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Icon(icon, size: 32),
+          PharmaIcon(icon, size: 32),
           const SizedBox(height: 10),
           Text(message, textAlign: TextAlign.center),
           ?action,
@@ -708,6 +713,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
                     child: Text(strings.purchaseOptionsUnavailable),
                   ),
                 DropdownButtonFormField<String>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _supplierId,
                   decoration: InputDecoration(labelText: strings.supplierTitle),
                   items: widget.suppliers
@@ -735,6 +741,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
                   validator: (value) => _validDate(value, strings),
                 ),
                 DropdownButtonFormField<String>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _locationId,
                   decoration: InputDecoration(labelText: strings.stockLocation),
                   items: widget.locations
@@ -759,7 +766,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
                         ? null
                         : () =>
                               setState(() => _lines.add(_PurchaseLineInput())),
-                    icon: const Icon(Icons.add),
+                    icon: const PharmaIcon(Icons.add),
                     label: Text(strings.addPurchaseLine),
                   ),
                 ),
@@ -830,11 +837,12 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
                         _lines.removeAt(index).dispose();
                       });
                     },
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const PharmaIcon(Icons.delete_outline),
                   ),
               ],
             ),
             DropdownButtonFormField<String>(
+              icon: const PharmaIcon(Icons.keyboard_arrow_down),
               initialValue: line.productId,
               decoration: InputDecoration(labelText: strings.product),
               items: widget.products

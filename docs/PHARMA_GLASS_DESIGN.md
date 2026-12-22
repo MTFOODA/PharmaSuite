@@ -1,5 +1,11 @@
 # PharmaSuite pharmaceutical glass design system
 
+2026-12-21/22: dashboard metrics now stay two per row on phones/mobile web;
+three-row previews navigate to complete searchable, filtered server-paged lists.
+All application-owned icons share `PharmaIcon`: local licensed 3dicons artwork
+and dimensional precision controls. See [icon system](PHARMA_3D_ICONS.md) and
+[compact-screen evidence](visual-verification/compact-2026-12-21/README.md).
+
 2026-12-21: the real account runtime now uses connected dashboard/chart, POS,
 orders/receipts, alerts/reports and owner settings through the same shared system.
 See [operational verification](visual-verification/operations-2026-12-21/README.md)

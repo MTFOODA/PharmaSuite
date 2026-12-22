@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs';
 const base = 'https://pharmasuite.mtfooda.workers.dev';
 const files = ['index.html', 'main.dart.js', 'manifest.json', 'flutter_bootstrap.js',
   'assets/assets/brand/pharmasuite-emblem-3d-v2.png', 'icons/Icon-192.png',
-  'assets/assets/backgrounds/pharma-light.png', 'assets/assets/backgrounds/pharma-dark.png'];
+  'assets/assets/backgrounds/pharma-light.png', 'assets/assets/backgrounds/pharma-dark.png',
+  'assets/assets/icons3d/cube.png', 'assets/assets/icons3d/bag.png',
+  'assets/assets/icons3d/provenance.json'];
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 for (const file of files) {
   const response = await fetch(`${base}/${file}`, { cache: 'no-store' });
@@ -20,7 +22,7 @@ for (const file of files) {
     assert.ok(remote.includes(Buffer.from('https://ughstqmynlougwlwsbgm.supabase.co')));
     assert.equal(/sb_secret_[A-Za-z0-9_-]+/.test(remote.toString()), false,
       'Privileged key prefix in browser bundle');
-    for (const rpc of ['pharmacy_workspace','confirm_pos_sale','transfer_stock','demo_scenario']) {
+    for (const rpc of ['pharmacy_workspace','workspace_records','confirm_pos_sale','transfer_stock','demo_scenario']) {
       assert.ok(remote.includes(Buffer.from(rpc)), `Missing operational integration: ${rpc}`);
     }
   }

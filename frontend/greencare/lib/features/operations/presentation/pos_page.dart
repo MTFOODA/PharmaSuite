@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -97,7 +99,7 @@ class _PosViewState extends State<_PosView> {
             controller: _query,
             enabled: !disabled,
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const PharmaIcon(Icons.search),
               labelText: t('Search product or SKU', 'ابحث بالاسم أو SKU'),
             ),
             onChanged: (value) {
@@ -156,7 +158,7 @@ class _PosViewState extends State<_PosView> {
                         children: [
                           Row(
                             children: [
-                              Icon(
+                              PharmaIcon(
                                 Icons.medication_outlined,
                                 size: 32,
                                 color: Theme.of(context).colorScheme.primary,
@@ -259,7 +261,7 @@ class _PosViewState extends State<_PosView> {
                                     line.product,
                                     line.quantity - 1,
                                   ),
-                            icon: const Icon(Icons.remove_circle_outline),
+                            icon: const PharmaIcon(Icons.remove_circle_outline),
                           ),
                           Text('${line.quantity}'),
                           IconButton(
@@ -272,7 +274,7 @@ class _PosViewState extends State<_PosView> {
                                     line.product,
                                     line.quantity + 1,
                                   ),
-                            icon: const Icon(Icons.add_circle_outline),
+                            icon: const PharmaIcon(Icons.add_circle_outline),
                           ),
                           Text(line.product.price.display),
                         ],

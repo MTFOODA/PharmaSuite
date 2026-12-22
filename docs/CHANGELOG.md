@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-22 — compact dashboard, full lists and dimensional icons
+
+- Two metric cards per phone/mobile-web row; compact spacing and readable values.
+  Alert/order previews capped at three, with complete See more destinations.
+- Protected server-paged bilingual record search, contextual filters and totals;
+  shared immutable receipt cards, debounced input and stale-response protection.
+- Shared PharmaIcon across application-owned UI: 31 offline CC0 3dicons assets,
+  dimensional precision controls and accessible high-contrast fallback. Preserved
+  brand emblem, permissions, existing business logic and user edits.
+- Fourteenth additive migration applied; 65-order/65-alert rollback integration
+  test and security postflight pass. No scenario reseed or account reset.
+- Final regression: clean analysis, 159 tests pass/three live skips; 23 focused
+  layout/interaction checks and 16 labelled widget renders. Web/Android/Windows
+  builds pass; phone updated/opened and responsive native Windows app opened.
+- Existing Worker published, 12 HTTP/asset byte checks pass; no DNS/purchases.
+  Hardware visual/animation acceptance and direct Figma parity remain pending.
+
 ## 2026-12-21 — native Android/Windows verification
 
 - Built, installed/updated and opened Android on the actual connected phone;

@@ -4,9 +4,34 @@ import '../../pricing/domain/egp_price.dart';
 import '../domain/pharmacy_operations.dart';
 
 /// لا تكتب الواجهة أرصدة أو طلبات مباشرة؛ RPC يشتق الهوية ويتحقق من السعر والمخزون.
-class SupabaseOperationsRepository implements PharmacyOperationsRepository {
+class SupabaseOperationsRepository
+    implements PharmacyOperationsRepository, WorkspaceRecordsRepository {
   SupabaseOperationsRepository(this.client);
   final SupabaseClient client;
+  @override
+  Future<WorkspaceRecordPage> records(
+    String pharmacyId,
+    String kind, {
+    required String query,
+    required String filter,
+    required int offset,
+  }) async {
+    final data = await client
+        .schema('greencare')
+        .rpc(
+          'workspace_records',
+          params: {
+            'p_pharmacy_id': pharmacyId,
+            'p_kind': kind,
+            'p_query': query,
+            'p_filter': filter,
+            'p_limit': 30,
+            'p_offset': offset,
+          },
+        );
+    return WorkspaceRecordPage.fromJson(Map<String, dynamic>.from(data as Map));
+  }
+
   @override
   Future<WorkspaceSnapshot> workspace(String pharmacyId, int days) async =>
       WorkspaceSnapshot(

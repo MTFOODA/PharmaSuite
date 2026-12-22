@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -195,7 +197,7 @@ class DemoProducts extends StatelessWidget {
                                     .primaryContainer,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: Icon(switch (product) {
+                              child: PharmaIcon(switch (product) {
                                 DemoProduct.care => Icons.spa_outlined,
                                 DemoProduct.wellness =>
                                   Icons.medical_services_outlined,
@@ -262,7 +264,7 @@ class DemoCartView extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               onPressed: onBrowse,
-              icon: const Icon(Icons.arrow_back),
+              icon: const PharmaIcon(Icons.arrow_back),
               label: Text(s.demoContinueShopping),
             ),
           ),
@@ -298,7 +300,7 @@ class DemoCartView extends StatelessWidget {
                               IconButton(
                                 tooltip: s.posRemove,
                                 onPressed: () => cubit.change(entry.key, -1),
-                                icon: const Icon(Icons.remove),
+                                icon: const PharmaIcon(Icons.remove),
                               ),
                               Text('${entry.value}'),
                               IconButton(
@@ -306,7 +308,7 @@ class DemoCartView extends StatelessWidget {
                                 onPressed: entry.value < 9
                                     ? () => cubit.change(entry.key, 1)
                                     : null,
-                                icon: const Icon(Icons.add),
+                                icon: const PharmaIcon(Icons.add),
                               ),
                             ],
                           ),
@@ -386,6 +388,7 @@ class _DemoCheckoutDialogState extends State<_DemoCheckoutDialog> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                icon: const PharmaIcon(Icons.keyboard_arrow_down),
                 initialValue: _method,
                 decoration: InputDecoration(labelText: s.demoPaymentMethod),
                 items: [
@@ -451,7 +454,7 @@ class _DemoCustomerOrdersViewState extends State<DemoCustomerOrdersView> {
             PharmaGlassCard(
               child: ListTile(
                 leading: const CircleAvatar(
-                  child: Icon(Icons.shopping_bag_outlined),
+                  child: PharmaIcon(Icons.shopping_bag_outlined),
                 ),
                 title: Text('${s.demoOrderNumber} ${order.number}'),
                 subtitle: Text(_money(order.totalMinor)),

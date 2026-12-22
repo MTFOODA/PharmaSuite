@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -116,11 +118,11 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
               destinations: [
                 for (final item in primary)
                   NavigationDestination(
-                    icon: Icon(item.icon),
+                    icon: PharmaIcon(item.icon),
                     label: item.label,
                   ),
                 NavigationDestination(
-                  icon: const Icon(Icons.menu),
+                  icon: const PharmaIcon(Icons.menu),
                   label: s.more,
                 ),
               ],
@@ -137,7 +139,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                         children: [
                           for (final item in destinations)
                             ListTile(
-                              leading: Icon(item.icon),
+                              leading: PharmaIcon(item.icon),
                               title: Text(item.label),
                               onTap: () {
                                 Navigator.pop(context);
@@ -201,7 +203,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                               dense: true,
                               minLeadingWidth: 20,
                               horizontalTitleGap: 12,
-                              leading: Icon(item.icon, size: 20),
+                              leading: PharmaIcon(item.icon, size: 20),
                               selected: item.section == _section,
                               title: Text(
                                 item.label,
@@ -284,13 +286,13 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
             controller: _query,
             decoration: InputDecoration(
               labelText: s.searchProducts,
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const PharmaIcon(Icons.search),
               suffixIcon: IconButton(
                 tooltip: s.searchCatalog,
                 onPressed: catalog == null
                     ? null
                     : () => catalog.search(query: _query.text),
-                icon: const Icon(Icons.arrow_forward),
+                icon: const PharmaIcon(Icons.arrow_forward),
               ),
             ),
             onSubmitted: (value) => catalog?.search(query: value),
@@ -386,7 +388,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                                         .primaryContainer,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: Icon(
+                                  child: PharmaIcon(
                                     Icons.category_outlined,
                                     color: Theme.of(context)
                                         .colorScheme
@@ -480,7 +482,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                                 .primaryContainer,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
+                          child: const PharmaIcon(
                             Icons.inventory_2_outlined,
                             size: 40,
                           ),
@@ -540,7 +542,7 @@ class _DemoCustomerPageState extends State<DemoCustomerPage> {
                                   ? s.favoriteRemove
                                   : s.favoriteAdd,
                               onPressed: () => _toggleFavorite(product),
-                              icon: Icon(
+                              icon: PharmaIcon(
                                 _favorites.containsKey(product.id)
                                     ? Icons.favorite
                                     : Icons.favorite_border,

@@ -1,5 +1,55 @@
 # Agent handover
 
+## Compact dashboard, complete lists and shared 3D icons — 2026-12-22 (current)
+
+Continued from `d830bcb` and preserved all work, including the unrelated pre-existing
+`.metadata` edit. Owner asks two phone/mobile-web KPI cards per row, three preview
+alerts/orders, full searchable/filterable See more destinations and 3D icons.
+
+Implemented in real authenticated operations routes. Dashboard uses two columns
+below 1000px content width, compact padding/labels and scale-down amounts; previews
+take three. `/orders` and `/alerts` now use WorkspaceRecordsPage/RecordsCubit and
+SupabaseOperationsRepository's protected `workspace_records`, with server total,
+30-row pages, bilingual receipt/product/SKU search and contextual filters. Stale
+responses are discarded. Receipt rendering reuses existing immutable snapshots.
+
+Migration `20261221173659_searchable_workspace_lists.sql` **already applied** after
+inspection/dry-run: do not recreate/reapply it. Private role-checked body plus
+invoker wrapper, safe search_path, no anonymous execution. Combined artifact has
+14 migrations. Rollback test created 65 isolated orders/alerts then rolled back;
+full total, 30/30/5 paging, Arabic/status/demo filters, invalid arguments and
+cross-tenant denial passed. Read-only postflight confirms zero fixture products,
+missing RLS, exposed definer bodies and anonymous list-function grants.
+Security advisors report only the previously recorded unrelated public function
+grants (two warnings) and disabled paid leaked-password protection; no new
+greencare security warning. Those objects/settings were not modified.
+
+PharmaIcon replaces all direct application-owned Icon calls; local 3dicons v1
+CC0 artwork is pinned with license/hash provenance, 31 PNGs/2,379,940 bytes.
+Supported concepts use rendered assets, precision controls use extruded glyphs;
+high contrast keeps original glyphs. No runtime 3D package/network dependency.
+Use this component for future pages; see docs/PHARMA_3D_ICONS.md.
+
+Final analysis clean, full suite **159 pass/three opt-in live skips**; focused
+capture suite 23 pass, including all phone/tablet/desktop bilingual/theme metrics
+and bilingual See more/search/filter behavior. Sixteen labelled PNGs saved.
+Web release, Android debug and Windows debug builds pass with existing public
+configuration. Phone reconnected: install -r succeeded and app cold start ~2.64s,
+PID 16547, fresh app-only error log empty. Windows PID 51948 responding with title
+PharmaSuite/nonzero window handle, no startup errors; both apps left open.
+No data cleared or account/password used/reset. iOS still requires macOS.
+
+Worker `pharmasuite` deployed preserving vars, version
+`3ff598c6-df14-4ada-a653-58a01d999a8e`; 12 HTTP/asset checks pass, including new
+3D asset bytes and list RPC in the public bundle. No DNS/purchases. Existing
+source milestone d830bcb CI run 50858363725 passed; this milestone's remote
+CI is to be checked after normal development-branch push. Prior PR creation
+403 remains documented; no protections bypassed or automatic main merge.
+Visual evidence folder: docs/visual-verification/compact-2026-12-21; PNGs are
+labelled widget-test fixtures, not live acceptance. No Figma/browser or hardware
+animation parity claim. Do not upload unrelated full-device overlay captures.
+
+
 ## Physical Android and native Windows build/launch — 2026-12-21 (latest)
 
 Owner requested install/open Android and build/open Windows. Both are complete

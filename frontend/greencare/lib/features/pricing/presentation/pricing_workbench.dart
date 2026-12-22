@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -61,7 +63,7 @@ class _PricingView extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.sell_outlined),
+                        const PharmaIcon(Icons.sell_outlined),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
@@ -74,7 +76,7 @@ class _PricingView extends StatelessWidget {
                           onPressed: state.saving
                               ? null
                               : () => Navigator.pop(context),
-                          icon: const Icon(Icons.close),
+                          icon: const PharmaIcon(Icons.close),
                         ),
                       ],
                     ),
@@ -173,7 +175,9 @@ class _PricingView extends StatelessWidget {
                                                   data.canChangePrice
                                               ? () => _regular(context, data)
                                               : null,
-                                          icon: const Icon(Icons.edit_outlined),
+                                          icon: const PharmaIcon(
+                                            Icons.edit_outlined,
+                                          ),
                                           label: Text(s.updateRegularPrice),
                                         ),
                                         if (data.rule == 'fixed_price' &&
@@ -205,7 +209,7 @@ class _PricingView extends StatelessWidget {
                                 onPressed: !state.saving && data.canCreateOffer
                                     ? () => _offer(context, data)
                                     : null,
-                                icon: const Icon(Icons.add),
+                                icon: const PharmaIcon(Icons.add),
                                 label: Text(s.createOffer),
                               ),
                             ),
@@ -292,7 +296,7 @@ class _PricingView extends StatelessWidget {
                             for (final event in data.history)
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
-                                leading: const Icon(Icons.history),
+                                leading: const PharmaIcon(Icons.history),
                                 title: Text(
                                   '${event.action == 'regular_price'
                                       ? s.regularSellingPrice
@@ -509,6 +513,7 @@ class _ScheduledOfferDialogState extends State<_ScheduledOfferDialog> {
                   '${s.regularSellingPrice}: ${widget.data.regular.display}',
                 ),
                 DropdownButtonFormField<String>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _mode,
                   items: [
                     DropdownMenuItem(

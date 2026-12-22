@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -169,7 +171,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                                       state.saving || state.locationId == null
                                       ? null
                                       : () => _edit(context),
-                                  icon: const Icon(Icons.add),
+                                  icon: const PharmaIcon(Icons.add),
                                   label: Text(s.addStorageUnit),
                                 ),
                               ],
@@ -189,7 +191,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                               children: [
                                 for (final location in state.locations)
                                   ChoiceChip(
-                                    avatar: Icon(
+                                    avatar: PharmaIcon(
                                       location.locationType == 'warehouse'
                                           ? Icons.warehouse_outlined
                                           : Icons.local_pharmacy_outlined,
@@ -210,7 +212,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                               onChanged: cubit.search,
                               decoration: InputDecoration(
                                 labelText: s.findProductLocation,
-                                prefixIcon: const Icon(Icons.search),
+                                prefixIcon: const PharmaIcon(Icons.search),
                                 suffixIcon: state.query.isEmpty
                                     ? null
                                     : IconButton(
@@ -219,7 +221,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                                           _search.clear();
                                           cubit.search('');
                                         },
-                                        icon: const Icon(Icons.close),
+                                        icon: const PharmaIcon(Icons.close),
                                       ),
                               ),
                             ),
@@ -229,7 +231,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                               for (final node in matches)
                                 PharmaGlassCard(
                                   child: ListTile(
-                                    leading: Icon(_icon(node.kind)),
+                                    leading: PharmaIcon(_icon(node.kind)),
                                     title: Text(node.label(arabic)),
                                     subtitle: Text(
                                       cubit
@@ -237,7 +239,9 @@ class _ShelvesViewState extends State<_ShelvesView> {
                                           .map((n) => n.code)
                                           .join(' / '),
                                     ),
-                                    trailing: const Icon(Icons.my_location),
+                                    trailing: const PharmaIcon(
+                                      Icons.my_location,
+                                    ),
                                     onTap: () {
                                       final product = cubit
                                           .contents(node)
@@ -305,7 +309,10 @@ class _ShelvesViewState extends State<_ShelvesView> {
                                     for (final node in cubit.path(selected))
                                       TextButton.icon(
                                         onPressed: () => cubit.select(node.id),
-                                        icon: Icon(_icon(node.kind), size: 16),
+                                        icon: PharmaIcon(
+                                          _icon(node.kind),
+                                          size: 16,
+                                        ),
                                         label: Text(node.label(arabic)),
                                       ),
                                   ],
@@ -401,7 +408,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
-            leading: Icon(_icon(node.kind)),
+            leading: PharmaIcon(_icon(node.kind)),
             title: Text(node.label(arabic)),
             subtitle: Text(
               node.classification.isEmpty
@@ -414,7 +421,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
               icon: AnimatedRotation(
                 turns: open ? .5 : 0,
                 duration: GreenCareMotion.duration(context),
-                child: const Icon(Icons.expand_more),
+                child: const PharmaIcon(Icons.expand_more),
               ),
             ),
             onTap: () => cubit.select(node.id),
@@ -441,7 +448,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.shelves, size: 18),
+                                  const PharmaIcon(Icons.shelves, size: 18),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
@@ -455,7 +462,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                                     tooltip: s.editStorageUnit,
                                     onPressed: () =>
                                         _edit(context, existing: shelf),
-                                    icon: const Icon(
+                                    icon: const PharmaIcon(
                                       Icons.edit_outlined,
                                       size: 18,
                                     ),
@@ -504,7 +511,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.inventory_2_outlined, size: 22),
+                  const PharmaIcon(Icons.inventory_2_outlined, size: 22),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -518,7 +525,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                       ],
                     ),
                   ),
-                  Icon(
+                  PharmaIcon(
                     selected
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
@@ -605,7 +612,7 @@ class _ShelvesViewState extends State<_ShelvesView> {
                 ),
                 TextButton.icon(
                   onPressed: () => _edit(context, existing: node),
-                  icon: const Icon(Icons.edit_outlined),
+                  icon: const PharmaIcon(Icons.edit_outlined),
                   label: Text(s.editStorageUnit),
                 ),
               ],
@@ -738,6 +745,7 @@ class _StorageDialogState extends State<_StorageDialog> {
               children: [
                 if (!editing)
                   DropdownButtonFormField<StorageKind>(
+                    icon: const PharmaIcon(Icons.keyboard_arrow_down),
                     initialValue: _kind,
                     items: [
                       for (final kind in StorageKind.values)
@@ -757,6 +765,7 @@ class _StorageDialogState extends State<_StorageDialog> {
                   ),
                 if (!editing && _kind != StorageKind.cabinet)
                   DropdownButtonFormField<String>(
+                    icon: const PharmaIcon(Icons.keyboard_arrow_down),
                     key: ValueKey(_kind),
                     initialValue: _parent,
                     decoration: InputDecoration(labelText: s.parentStorageUnit),

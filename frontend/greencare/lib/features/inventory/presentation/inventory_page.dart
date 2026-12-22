@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'dart:async';
@@ -152,7 +154,7 @@ class _InventoryViewState extends State<_InventoryView> {
                                           '/catalog',
                                           extra: widget.session,
                                         ),
-                                        icon: const Icon(Icons.add),
+                                        icon: const PharmaIcon(Icons.add),
                                         label: Text(
                                           strings.inventoryAddProduct,
                                         ),
@@ -186,6 +188,9 @@ class _InventoryViewState extends State<_InventoryView> {
                               ),
                               const SizedBox(height: 12),
                               DropdownButtonFormField<String>(
+                                icon: const PharmaIcon(
+                                  Icons.keyboard_arrow_down,
+                                ),
                                 key: ValueKey(
                                   '$_locationType:${selectedLocationId ?? ''}',
                                 ),
@@ -234,13 +239,13 @@ class _InventoryViewState extends State<_InventoryView> {
                                 onSubmitted: (_) => _submitSearch(),
                                 textInputAction: TextInputAction.search,
                                 decoration: InputDecoration(
-                                  prefixIcon: const Icon(Icons.search),
+                                  prefixIcon: const PharmaIcon(Icons.search),
                                   hintText: strings.searchInventory,
                                   suffixIcon: _query.isEmpty
                                       ? null
                                       : IconButton(
                                           tooltip: strings.clearSearch,
-                                          icon: const Icon(Icons.clear),
+                                          icon: const PharmaIcon(Icons.clear),
                                           onPressed: () {
                                             _searchController.clear();
                                             setState(() => _query = '');
@@ -337,7 +342,7 @@ class _InventoryViewState extends State<_InventoryView> {
                                                 strokeWidth: 2,
                                               ),
                                             )
-                                          : const Icon(Icons.expand_more),
+                                          : const PharmaIcon(Icons.expand_more),
                                       label: Text(strings.loadMore),
                                     ),
                                   ),
@@ -400,7 +405,7 @@ class _InventoryBanner extends StatelessWidget {
           builder: (context, constraints) {
             final heading = Row(
               children: [
-                Icon(
+                PharmaIcon(
                   Icons.inventory_2_outlined,
                   size: 36,
                   color: colors.primary,
@@ -482,7 +487,10 @@ class _InventoryCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   backgroundColor: colors.primaryContainer,
-                  child: Icon(Icons.medication_outlined, color: colors.primary),
+                  child: PharmaIcon(
+                    Icons.medication_outlined,
+                    color: colors.primary,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -518,29 +526,32 @@ class _InventoryCard extends StatelessWidget {
               children: [
                 if (item.lotNumber != null)
                   Chip(
-                    avatar: const Icon(Icons.qr_code_2, size: 18),
+                    avatar: const PharmaIcon(Icons.qr_code_2, size: 18),
                     label: Text('${strings.batchNumber}: ${item.lotNumber}'),
                   ),
                 Chip(
-                  avatar: const Icon(Icons.inventory_outlined, size: 18),
+                  avatar: const PharmaIcon(Icons.inventory_outlined, size: 18),
                   label: Text(
                     '${strings.quantityOnHand}: ${item.quantityOnHand}',
                   ),
                 ),
                 Chip(
-                  avatar: const Icon(Icons.lock_outline, size: 18),
+                  avatar: const PharmaIcon(Icons.lock_outline, size: 18),
                   label: Text(
                     '${strings.quantityReserved}: ${item.quantityReserved}',
                   ),
                 ),
                 Chip(
-                  avatar: const Icon(Icons.check_circle_outline, size: 18),
+                  avatar: const PharmaIcon(
+                    Icons.check_circle_outline,
+                    size: 18,
+                  ),
                   label: Text(
                     '${strings.availableQuantity}: ${item.availableQuantity}',
                   ),
                 ),
                 Chip(
-                  avatar: const Icon(
+                  avatar: const PharmaIcon(
                     Icons.notifications_active_outlined,
                     size: 18,
                   ),
@@ -560,7 +571,7 @@ class _InventoryCard extends StatelessWidget {
                 if (onTransfer != null)
                   TextButton.icon(
                     onPressed: onTransfer,
-                    icon: const Icon(Icons.swap_horiz),
+                    icon: const PharmaIcon(Icons.swap_horiz),
                     label: Text(useArabic ? 'نقل المخزون' : 'Transfer stock'),
                   ),
               ],
@@ -589,7 +600,7 @@ class _InventoryEmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Icon(icon, size: 32),
+          PharmaIcon(icon, size: 32),
           const SizedBox(height: 10),
           Text(message, textAlign: TextAlign.center),
           ?action,

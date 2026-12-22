@@ -1,5 +1,10 @@
 # Visual and motion verification
 
+Latest: [compact dashboard and complete records, 2026-12-21/22](compact-2026-12-21/README.md)
+documents two-column phone KPIs, three-row previews, searchable server-paged lists
+and the offline 3D icon system. Captures are labelled widget evidence; direct
+browser/Figma and hardware animation acceptance remain pending.
+
 Latest connected runtime evidence: [2026-12-21 operational screens](operations-2026-12-21/README.md)
 contains 24 bilingual/theme/viewport dashboard/POS renders plus interaction checks.
 

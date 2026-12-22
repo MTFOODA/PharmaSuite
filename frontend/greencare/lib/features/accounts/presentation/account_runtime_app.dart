@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'dart:async';
@@ -32,6 +34,7 @@ import '../../storefront/presentation/storefront_page.dart';
 import '../../operations/data/supabase_operations_repository.dart';
 import '../../operations/presentation/pharmacy_workspace_page.dart';
 import '../../operations/presentation/pos_page.dart';
+import '../../operations/presentation/workspace_records_page.dart';
 import '../../operations/presentation/pharmacy_settings_page.dart';
 import '../../operations/data/pharmacy_settings_repository.dart';
 import '../data/biometric_session_vault.dart';
@@ -281,11 +284,21 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
             ])
               GoRoute(
                 path: '/${section.name}',
-                builder: (_, state) => PharmacyWorkspacePage(
-                  session: _session(_access(state)!),
-                  repository: SupabaseOperationsRepository(widget.client),
-                  section: section,
-                ),
+                builder: (_, state) =>
+                    [
+                      ManagementSection.orders,
+                      ManagementSection.alerts,
+                    ].contains(section)
+                    ? WorkspaceRecordsPage(
+                        session: _session(_access(state)!),
+                        repository: SupabaseOperationsRepository(widget.client),
+                        kind: section.name,
+                      )
+                    : PharmacyWorkspacePage(
+                        session: _session(_access(state)!),
+                        repository: SupabaseOperationsRepository(widget.client),
+                        section: section,
+                      ),
               ),
             GoRoute(
               path: '/pos',
@@ -420,7 +433,7 @@ class _RuntimeFrame extends StatelessWidget {
                 children: [
                   TextButton.icon(
                     onPressed: () => context.go('/'),
-                    icon: Icon(
+                    icon: PharmaIcon(
                       customerView ? Icons.arrow_back : Icons.home_outlined,
                     ),
                     label: Text(
@@ -439,12 +452,12 @@ class _RuntimeFrame extends StatelessWidget {
                       IconButton(
                         tooltip: accountText(context, 'Language', 'اللغة'),
                         onPressed: onLanguage,
-                        icon: const Icon(Icons.language),
+                        icon: const PharmaIcon(Icons.language),
                       ),
                       IconButton(
                         tooltip: accountText(context, 'Theme', 'المظهر'),
                         onPressed: onTheme,
-                        icon: const Icon(Icons.dark_mode_outlined),
+                        icon: const PharmaIcon(Icons.dark_mode_outlined),
                       ),
                       IconButton(
                         tooltip: accountText(
@@ -453,7 +466,7 @@ class _RuntimeFrame extends StatelessWidget {
                           'أمان الحساب',
                         ),
                         onPressed: () => context.go('/account'),
-                        icon: const Icon(Icons.manage_accounts_outlined),
+                        icon: const PharmaIcon(Icons.manage_accounts_outlined),
                       ),
                       BlocBuilder<AccountCubit, AccountState>(
                         builder: (context, state) => IconButton(
@@ -465,7 +478,7 @@ class _RuntimeFrame extends StatelessWidget {
                           onPressed: state.busy
                               ? null
                               : context.read<AccountCubit>().signOut,
-                          icon: const Icon(Icons.logout),
+                          icon: const PharmaIcon(Icons.logout),
                         ),
                       ),
                     ],
@@ -518,7 +531,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
               IconButton(
                 onPressed: widget.onTheme,
                 tooltip: AppLocalizations.of(context)!.switchTheme,
-                icon: const Icon(Icons.brightness_6_outlined),
+                icon: const PharmaIcon(Icons.brightness_6_outlined),
               ),
             ],
           ),
@@ -571,7 +584,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                             if (state.biometricEnabled) ...[
                               OutlinedButton.icon(
                                 onPressed: state.busy ? null : cubit.unlock,
-                                icon: const Icon(Icons.fingerprint),
+                                icon: const PharmaIcon(Icons.fingerprint),
                                 label: Text(
                                   accountText(
                                     context,
@@ -593,7 +606,9 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                                   'Username',
                                   'اسم المستخدم',
                                 ),
-                                prefixIcon: const Icon(Icons.person_outline),
+                                prefixIcon: const PharmaIcon(
+                                  Icons.person_outline,
+                                ),
                               ),
                               validator: (value) => (value ?? '').trim().isEmpty
                                   ? accountText(context, 'Required', 'مطلوب')
@@ -616,7 +631,9 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                                   'Password',
                                   'كلمة المرور',
                                 ),
-                                prefixIcon: const Icon(Icons.lock_outline),
+                                prefixIcon: const PharmaIcon(
+                                  Icons.lock_outline,
+                                ),
                                 suffixIcon: IconButton(
                                   tooltip: accountText(
                                     context,
@@ -625,7 +642,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                                   ),
                                   onPressed: () =>
                                       setState(() => _visible = !_visible),
-                                  icon: Icon(
+                                  icon: PharmaIcon(
                                     _visible
                                         ? Icons.visibility_off
                                         : Icons.visibility,
@@ -648,7 +665,9 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                               onPressed: state.busy
                                   ? null
                                   : () => cubit.google(),
-                              icon: const Icon(Icons.account_circle_outlined),
+                              icon: const PharmaIcon(
+                                Icons.account_circle_outlined,
+                              ),
                               label: Text(
                                 accountText(
                                   context,
@@ -723,7 +742,7 @@ class _AccountHome extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 child: Row(
                   children: [
-                    Icon(
+                    PharmaIcon(
                       Icons.storefront_outlined,
                       color: Theme.of(context).colorScheme.primary,
                       size: 32,
@@ -757,7 +776,7 @@ class _AccountHome extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Icon(Icons.arrow_forward),
+                    const PharmaIcon(Icons.arrow_forward),
                   ],
                 ),
               ),
@@ -766,7 +785,9 @@ class _AccountHome extends StatelessWidget {
             if (account.isPlatformAdmin)
               PharmaGlassCard(
                 child: ListTile(
-                  leading: const Icon(Icons.admin_panel_settings_outlined),
+                  leading: const PharmaIcon(
+                    Icons.admin_panel_settings_outlined,
+                  ),
                   title: Text(
                     accountText(
                       context,
@@ -781,17 +802,17 @@ class _AccountHome extends StatelessWidget {
                       'إنشاء صيدلية وحساب مستقل لصاحبها.',
                     ),
                   ),
-                  trailing: const Icon(Icons.arrow_forward),
+                  trailing: const PharmaIcon(Icons.arrow_forward),
                   onTap: () => context.go('/admin'),
                 ),
               ),
             for (final membership in account.memberships)
               PharmaGlassCard(
                 child: ListTile(
-                  leading: const Icon(Icons.local_pharmacy_outlined),
+                  leading: const PharmaIcon(Icons.local_pharmacy_outlined),
                   title: Text(membership.name),
                   subtitle: Text(_role(context, membership.role)),
-                  trailing: const Icon(Icons.arrow_forward),
+                  trailing: const PharmaIcon(Icons.arrow_forward),
                   onTap: () =>
                       context.go('/pharmacy?pharmacy=${membership.pharmacyId}'),
                 ),
@@ -855,7 +876,7 @@ class _AdminPageState extends State<_AdminPage> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: PharmaGlassButton.icon(
-            icon: const Icon(Icons.add_business),
+            icon: const PharmaIcon(Icons.add_business),
             label: Text(
               accountText(
                 context,
@@ -896,7 +917,7 @@ class _AdminPageState extends State<_AdminPage> {
                 for (final pharmacy in snapshot.data!)
                   PharmaGlassCard(
                     child: ListTile(
-                      leading: const Icon(Icons.local_pharmacy_outlined),
+                      leading: const PharmaIcon(Icons.local_pharmacy_outlined),
                       title: Text(pharmacy['name'] as String),
                       subtitle: Text(
                         accountText(
@@ -968,7 +989,7 @@ class _StaffPageState extends State<_StaffPage> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: PharmaGlassButton.icon(
-            icon: const Icon(Icons.person_add_alt),
+            icon: const PharmaIcon(Icons.person_add_alt),
             label: Text(
               accountText(context, 'Add staff account', 'إضافة حساب موظف'),
             ),
@@ -996,7 +1017,7 @@ class _StaffPageState extends State<_StaffPage> {
                 for (final user in snapshot.data!)
                   PharmaGlassCard(
                     child: ListTile(
-                      leading: const Icon(Icons.badge_outlined),
+                      leading: const PharmaIcon(Icons.badge_outlined),
                       title: Text(user['username'] as String? ?? '—'),
                       subtitle: Text(
                         '${_role(context, user['role'] as String)} · ${user['email'] ?? ''}',
@@ -1121,6 +1142,7 @@ class _ProvisionDialogState extends State<_ProvisionDialog> {
                     const SizedBox(height: 12),
                     if (!owner)
                       DropdownButtonFormField<String>(
+                        icon: const PharmaIcon(Icons.keyboard_arrow_down),
                         initialValue: _roleValue,
                         items: [
                           for (final role in [
@@ -1249,7 +1271,7 @@ class _AccountSecurityPageState extends State<AccountSecurityPage> {
                       backgroundColor: Theme.of(context)
                           .colorScheme
                           .primaryContainer,
-                      child: Icon(
+                      child: PharmaIcon(
                         Icons.shield_outlined,
                         color: Theme.of(context).colorScheme.primary,
                       ),
@@ -1392,7 +1414,9 @@ class _AccountSecurityPageState extends State<AccountSecurityPage> {
                                 : () => context.read<AccountCubit>().google(
                                     link: true,
                                   ),
-                            icon: const Icon(Icons.account_circle_outlined),
+                            icon: const PharmaIcon(
+                              Icons.account_circle_outlined,
+                            ),
                             label: Text(
                               accountText(
                                 context,
@@ -1571,9 +1595,9 @@ class _PharmacyHomeState extends State<_PharmacyHome> {
         ])
           PharmaGlassCard(
             child: ListTile(
-              leading: Icon(route.$4),
+              leading: PharmaIcon(route.$4),
               title: Text(accountText(context, route.$2, route.$3)),
-              trailing: const Icon(Icons.arrow_forward),
+              trailing: const PharmaIcon(Icons.arrow_forward),
               onTap: () => context.go(
                 '${route.$1}?pharmacy=${widget.access.pharmacyId}',
               ),
@@ -1591,7 +1615,7 @@ class _PharmacyHomeState extends State<_PharmacyHome> {
               );
               if (saved == true && mounted) setState(_load);
             },
-            icon: const Icon(Icons.add_location_alt_outlined),
+            icon: const PharmaIcon(Icons.add_location_alt_outlined),
             label: Text(
               accountText(
                 context,
@@ -1641,6 +1665,7 @@ class _LocationDialogState extends State<_LocationDialog> {
             _field(context, _name, 'Location name', 'اسم الموقع'),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              icon: const PharmaIcon(Icons.keyboard_arrow_down),
               initialValue: _type,
               items: [
                 DropdownMenuItem(

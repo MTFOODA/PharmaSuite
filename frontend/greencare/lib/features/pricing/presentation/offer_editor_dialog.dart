@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -61,6 +63,7 @@ class _OfferEditorDialogState extends State<OfferEditorDialog> {
                 const SizedBox(height: 16),
                 Text('${s.sellingPrice}: ${widget.regular.display}'),
                 DropdownButtonFormField<String>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _mode,
                   items: [
                     DropdownMenuItem(

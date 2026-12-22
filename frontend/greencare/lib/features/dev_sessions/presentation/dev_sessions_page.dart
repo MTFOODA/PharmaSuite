@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -96,10 +98,10 @@ class _SessionCard extends StatelessWidget {
     final strings = AppLocalizations.of(context)!;
     return PharmaGlassCard(
       child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+        leading: const CircleAvatar(child: PharmaIcon(Icons.person_outline)),
         title: Text(roleName),
         subtitle: Text('${strings.continueAs} $roleName'),
-        trailing: const Icon(Icons.arrow_forward),
+        trailing: const PharmaIcon(Icons.arrow_forward),
         onTap: () => context.go(
           session.role == 'warehouse_employee' ? '/inventory' : '/suppliers',
           extra: session,
@@ -134,7 +136,7 @@ class _LoadFailure extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.cloud_off_outlined, size: 40),
+        const PharmaIcon(Icons.cloud_off_outlined, size: 40),
         const SizedBox(height: 12),
         Text(message, textAlign: TextAlign.center),
         const SizedBox(height: 16),

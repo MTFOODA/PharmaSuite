@@ -62,6 +62,30 @@ class WorkspaceSnapshot {
           .toList(growable: false);
 }
 
+class WorkspaceRecordPage {
+  const WorkspaceRecordPage({required this.items, required this.total});
+  final List<Map<String, dynamic>> items;
+  final int total;
+  factory WorkspaceRecordPage.fromJson(Map<String, dynamic> data) =>
+      WorkspaceRecordPage(
+        items: (data['items'] as List)
+            .map((row) => Map<String, dynamic>.from(row as Map))
+            .toList(growable: false),
+        total: (data['total'] as num).toInt(),
+      );
+}
+
+/// صفحات البحث مستقلة عن لقطة الداشبورد؛ لا يوجد حد خفي 50/100 لسجلات المستخدم.
+abstract interface class WorkspaceRecordsRepository {
+  Future<WorkspaceRecordPage> records(
+    String pharmacyId,
+    String kind, {
+    required String query,
+    required String filter,
+    required int offset,
+  });
+}
+
 class OperationFailure implements Exception {
   const OperationFailure(this.code);
   final String code;

@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -181,7 +183,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
       TextField(
         decoration: InputDecoration(
           labelText: s.searchPositions,
-          prefixIcon: const Icon(Icons.search),
+          prefixIcon: const PharmaIcon(Icons.search),
         ),
         onChanged: (value) =>
             setState(() => _query = value.trim().toLowerCase()),
@@ -189,6 +191,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
       if (!shelves) ...[
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
+          icon: const PharmaIcon(Icons.keyboard_arrow_down),
           initialValue: _alert,
           decoration: InputDecoration(labelText: s.alertType),
           items: [
@@ -274,7 +277,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                     margin: EdgeInsets.zero,
                     child: ListTile(
                       leading: CircleAvatar(
-                        child: Icon(
+                        child: PharmaIcon(
                           shelves ? Icons.grid_view : Icons.warning_amber,
                         ),
                       ),
@@ -318,6 +321,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
             Text(s.demoReportNotice),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              icon: const PharmaIcon(Icons.keyboard_arrow_down),
               initialValue: _period,
               decoration: InputDecoration(labelText: s.demoPeriod),
               items: [
@@ -415,7 +419,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const CircleAvatar(
-                    child: Icon(Icons.person_outline),
+                    child: PharmaIcon(Icons.person_outline),
                   ),
                   title: Text(name),
                   subtitle: Text(s.demoExampleOnly),
@@ -464,7 +468,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
                     ).showSnackBar(SnackBar(content: Text(s.demoStaffAdded)));
                   }
                 },
-                icon: const Icon(Icons.person_add_outlined),
+                icon: const PharmaIcon(Icons.person_add_outlined),
                 label: Text(s.demoStaffAdd),
               ),
             ],
@@ -544,14 +548,14 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
               ),
               Text(s.demoSettingsNotice),
               ListTile(
-                leading: const Icon(Icons.language),
+                leading: const PharmaIcon(Icons.language),
                 title: Text(s.switchLanguage),
                 onTap: () =>
                     PreviewControls.maybeOf(context)
                         ?.onToggleLanguage(Localizations.localeOf(context)),
               ),
               ListTile(
-                leading: const Icon(Icons.dark_mode_outlined),
+                leading: const PharmaIcon(Icons.dark_mode_outlined),
                 title: Text(s.switchTheme),
                 onTap: PreviewControls.maybeOf(context)?.onToggleTheme,
               ),
@@ -618,7 +622,7 @@ class _DemoWorkspacePageState extends State<DemoWorkspacePage> {
           ),
           const SizedBox(height: 24),
           Center(
-            child: Icon(
+            child: PharmaIcon(
               icon,
               size: 36,
               color: Theme.of(context).colorScheme.primary,

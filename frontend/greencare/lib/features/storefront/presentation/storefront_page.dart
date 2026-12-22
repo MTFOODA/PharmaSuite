@@ -1,3 +1,4 @@
+import 'package:greencare/app/pharma_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -81,17 +82,24 @@ class _ShopViewState extends State<_ShopView> {
                                 child: PharmaSuiteBrand(size: 48),
                               ),
                               SegmentedButton<bool>(
+                                selectedIcon: const PharmaIcon(
+                                  Icons.check_circle_outline,
+                                ),
                                 segments: [
                                   ButtonSegment(
                                     value: false,
-                                    icon: const Icon(Icons.storefront_outlined),
+                                    icon: const PharmaIcon(
+                                      Icons.storefront_outlined,
+                                    ),
                                     label: Text(
                                       _text(context, 'Shop', 'المتجر'),
                                     ),
                                   ),
                                   ButtonSegment(
                                     value: true,
-                                    icon: const Icon(Icons.favorite_border),
+                                    icon: const PharmaIcon(
+                                      Icons.favorite_border,
+                                    ),
                                     label: Text(
                                       _text(context, 'Favorites', 'المفضلة'),
                                     ),
@@ -150,6 +158,9 @@ class _ShopViewState extends State<_ShopView> {
                                 SizedBox(
                                   width: 320,
                                   child: DropdownButtonFormField<String>(
+                                    icon: const PharmaIcon(
+                                      Icons.keyboard_arrow_down,
+                                    ),
                                     key: ValueKey(state.pharmacyId),
                                     initialValue: state.pharmacyId,
                                     isExpanded: true,
@@ -184,7 +195,9 @@ class _ShopViewState extends State<_ShopView> {
                                     controller: _search,
                                     onChanged: cubit.search,
                                     decoration: InputDecoration(
-                                      prefixIcon: const Icon(Icons.search),
+                                      prefixIcon: const PharmaIcon(
+                                        Icons.search,
+                                      ),
                                       hintText: _text(
                                         context,
                                         'Search in Arabic or English',
@@ -330,7 +343,11 @@ class _ShopMessage extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 48),
     child: Column(
       children: [
-        Icon(icon, size: 46, color: Theme.of(context).colorScheme.primary),
+        PharmaIcon(
+          icon,
+          size: 46,
+          color: Theme.of(context).colorScheme.primary,
+        ),
         const SizedBox(height: 16),
         Text(
           title,
@@ -359,7 +376,7 @@ class _ShopProductCard extends StatelessWidget {
       ? product.arabicName ?? product.name
       : product.name;
   Widget picture(BuildContext context) => product.imageUrl == null
-      ? Icon(
+      ? PharmaIcon(
           Icons.medication_outlined,
           size: 64,
           color: Theme.of(context).colorScheme.primary,
@@ -368,7 +385,7 @@ class _ShopProductCard extends StatelessWidget {
           product.imageUrl!,
           fit: BoxFit.contain,
           filterQuality: FilterQuality.high,
-          errorBuilder: (_, _, _) => Icon(
+          errorBuilder: (_, _, _) => PharmaIcon(
             Icons.medication_outlined,
             size: 64,
             color: Theme.of(context).colorScheme.primary,
@@ -436,7 +453,7 @@ class _ShopProductCard extends StatelessWidget {
                 saved ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
               ),
               onPressed: onFavorite,
-              icon: Icon(
+              icon: PharmaIcon(
                 saved ? Icons.favorite : Icons.favorite_border,
                 color: saved ? Theme.of(context).colorScheme.primary : null,
               ),

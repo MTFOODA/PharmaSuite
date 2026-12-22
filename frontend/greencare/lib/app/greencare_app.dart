@@ -1,3 +1,4 @@
+import 'package:greencare/app/pharma_icon.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -358,13 +359,13 @@ class _GreenCareAppState extends State<GreenCareApp> {
                   IconButton(
                     tooltip: strings.switchTheme,
                     onPressed: widget.onToggleTheme,
-                    icon: const Icon(Icons.dark_mode_outlined),
+                    icon: const PharmaIcon(Icons.dark_mode_outlined),
                   ),
                 if (widget.previewCustomer && widget.onSwitchExperience != null)
                   IconButton(
                     tooltip: strings.switchExperience,
                     onPressed: widget.onSwitchExperience,
-                    icon: const Icon(Icons.swap_horiz),
+                    icon: const PharmaIcon(Icons.swap_horiz),
                   ),
                 Semantics(
                   label: strings.demoExit,
@@ -374,7 +375,7 @@ class _GreenCareAppState extends State<GreenCareApp> {
                     onTap: widget.onExitPreview,
                     child: const Padding(
                       padding: EdgeInsets.all(16),
-                      child: Icon(Icons.exit_to_app),
+                      child: PharmaIcon(Icons.exit_to_app),
                     ),
                   ),
                 ),
@@ -454,7 +455,7 @@ class _AuthenticationDeferredPage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.local_pharmacy_outlined, size: 48),
+                const PharmaIcon(Icons.local_pharmacy_outlined, size: 48),
                 const SizedBox(height: 20),
                 Text(
                   strings.appTitle,

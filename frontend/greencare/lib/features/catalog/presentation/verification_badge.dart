@@ -1,3 +1,4 @@
+import 'package:greencare/app/pharma_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -30,7 +31,7 @@ class VerificationBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16),
+            PharmaIcon(icon, size: 16),
             const SizedBox(width: 6),
             Flexible(child: Text(label)),
           ],

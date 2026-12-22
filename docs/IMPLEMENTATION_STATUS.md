@@ -1,5 +1,37 @@
 # Implementation status
 
+## Compact mobile dashboard and complete record lists — 2026-12-22 (latest)
+
+- Live dashboard: two metric cards per row on phone/mobile web, compact spacing,
+  readable amounts; four columns retained for wide content. Alert/order previews
+  capped at three, with See more navigation to complete authenticated pages.
+- New server-paged bilingual order/alert search, filters, totals and load-more;
+  shared receipt cards preserve immutable price history. Cubit ignores stale
+  requests. Existing accounts, permissions and training/commercial distinction kept.
+- Shared `PharmaIcon` adopted across application-owned UI, with 31 offline CC0
+  3dicons assets (2.38MB), dimensional precision controls and high-contrast fallback.
+  Source/license/provenance: [icon design](PHARMA_3D_ICONS.md).
+- Additive list RPC migration applied; 14 migrations synchronized. Hosted
+  65-order/65-alert rollback test passes, including final page and tenant denial.
+  Postflight: no missing RLS, exposed definer bodies, anonymous list grants or
+  leftover fixture products. No scenario/Auth reset.
+- Analysis clean; final full suite **159 passed / three opt-in live skips**;
+  focused capture suite 23 passed. Web release, Android debug and Windows debug
+  builds pass. Phone updated with install -r and opened; responsive native Windows
+  window opened. App startup error logs clear; accounts/data preserved.
+- Existing Worker published as `3ff598c6-df14-4ada-a653-58a01d999a8e`;
+  12 HTTP/asset byte checks pass. No DNS, infrastructure or paid changes.
+  [Layout evidence and acceptance limits](visual-verification/compact-2026-12-21/README.md).
+
+| Current task | Status | Acceptance boundary |
+| --- | --- | --- |
+| Phone/mobile-web two-column metrics | Implemented/tested | Native startup verified; manual authenticated visual acceptance pending |
+| Three-item alerts/orders with See more | Implemented/tested | Complete tenant-scoped server search/filter/paging verified |
+| Shared 3D icons for existing/future UI | Implemented/tested | CC0 assets plus dimensional precision glyphs; high-contrast exception |
+| Platform builds and existing Worker | Built/published | Web/Android/Windows pass; iOS needs macOS |
+| All-screen direct visual/motion parity | Pending | Capture hosts unavailable; widget images are not paired live comparisons |
+
+
 ## Native installation and launch — 2026-12-21 (latest)
 
 - Android debug APK built, updated in place on the physical Android17/ARM64
@@ -227,7 +259,7 @@ callback ownership; its final Android debug rebuild passes. Google initiation
 returns the expected provider/callback, but consent remains unverified. Thirteen
 hosted account checks were rerun successfully after deployment.
 
-Current task checklist:
+2026-12-20 checkpoint checklist (historical):
 
 | Task | Status | Evidence / remaining acceptance |
 | --- | --- | --- |

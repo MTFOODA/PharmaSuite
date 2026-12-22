@@ -1,6 +1,24 @@
 # Testing
 
-## Current development runtime verification
+## Latest compact records / native checks — 2026-12-22
+
+Analysis clean; 159 default tests pass, three opt-in live skips. Focused compact
+suite has 23 passing cases (320/390/768/1440 metrics across both languages/themes,
+three-row previews, bilingual See more/search/filter, paging and stale responses,
+asset coverage and high contrast). Capture command:
+`flutter test test/compact_workspace_test.dart --dart-define=PHARMA_CAPTURE_COMPACT=true`.
+
+Hosted `supabase/tests/workspace_lists_development.sql` passes with rollback-only
+65-order/65-alert fixtures, full totals/pages, bilingual filters and tenant denial.
+Postflight finds zero residual fixtures/missing RLS/anonymous list grants. All
+14 migrations are synchronized by `scripts/sync_database_migration.ps1 -Verify`.
+Web release/Android debug/Windows debug builds pass; physical Android install -r
+and startup plus responsive native Windows launch pass without clearing data.
+12 deployed HTTP/asset byte checks pass. See [report](visual-verification/compact-2026-12-21/README.md)
+for precise hashes and visual limitations. iOS requires macOS. Older counts and
+Windows setup blockers below are historical, not current results.
+
+## Initial catalog development runtime verification (historical)
 
 - `flutter analyze`: clean. Formatter checks must use tracked Dart files,
   excluding generated localization files (`git ls-files '*.dart'`).

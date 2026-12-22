@@ -1,3 +1,4 @@
+import 'package:greencare/app/pharma_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import '../../dev_sessions/domain/dev_session.dart';
 import '../../pricing/domain/egp_price.dart';
 import '../domain/pharmacy_operations.dart';
 import 'operations_cubit.dart';
+import 'workspace_record_cards.dart';
 
 String operationText(BuildContext context, String en, String ar) =>
     Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
@@ -86,10 +88,11 @@ class PharmacyWorkspacePage extends StatelessWidget {
                     if (section == ManagementSection.dashboard)
                       PharmaGlassButton.icon(
                         onPressed: () => context.go('/pos', extra: session),
-                        icon: const Icon(Icons.add),
+                        icon: const PharmaIcon(Icons.add),
                         label: Text(t('New sale', 'عملية بيع جديدة')),
                       ),
                     DropdownButton<int>(
+                      icon: const PharmaIcon(Icons.keyboard_arrow_down),
                       value: state.days,
                       items: [
                         for (final day in [7, 30, 90])
@@ -169,6 +172,7 @@ class PharmacyWorkspacePage extends StatelessWidget {
                   const SizedBox(height: 16),
                   LayoutBuilder(
                     builder: (context, c) => Wrap(
+                      key: const ValueKey('workspace-metrics'),
                       spacing: 12,
                       runSpacing: 12,
                       children: [
@@ -197,32 +201,48 @@ class PharmacyWorkspacePage extends StatelessWidget {
                           SizedBox(
                             width: c.maxWidth >= 1000
                                 ? (c.maxWidth - 36) / 4
-                                : c.maxWidth >= 550
-                                ? (c.maxWidth - 12) / 2
-                                : c.maxWidth,
+                                : (c.maxWidth - 12) / 2,
                             child: PharmaEntrance(
                               index: item.$3.codePoint % 4,
                               child: PharmaGlassCard(
+                                margin: EdgeInsets.zero,
                                 child: Padding(
-                                  padding: const EdgeInsets.all(20),
+                                  padding: EdgeInsets.all(
+                                    c.maxWidth < 550 ? 14 : 20,
+                                  ),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Icon(
+                                      PharmaIcon(
                                         item.$3,
+                                        size: 32,
                                         color: Theme.of(context)
                                             .colorScheme
                                             .primary,
                                       ),
                                       const SizedBox(height: 12),
-                                      Text(item.$1),
+                                      ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          minHeight: 38,
+                                        ),
+                                        child: Text(
+                                          item.$1,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
                                       const SizedBox(height: 8),
-                                      Text(
-                                        item.$2,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .headlineSmall,
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment:
+                                            AlignmentDirectional.centerStart,
+                                        child: Text(
+                                          item.$2,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headlineSmall,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -271,9 +291,20 @@ class PharmacyWorkspacePage extends StatelessWidget {
                 ],
                 if (section == ManagementSection.dashboard ||
                     section == ManagementSection.alerts) ...[
-                  Text(
-                    t('Stock alerts', 'تنبيهات المخزون'),
-                    style: Theme.of(context).textTheme.titleLarge,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        t('Stock alerts', 'تنبيهات المخزون'),
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      TextButton(
+                        key: const ValueKey('see-all-alerts'),
+                        onPressed: () => context.go('/alerts', extra: session),
+                        child: Text(t('See more', 'عرض المزيد')),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   if (alerts.isEmpty)
@@ -281,31 +312,29 @@ class PharmacyWorkspacePage extends StatelessWidget {
                       context,
                       t('No stock alerts.', 'لا توجد تنبيهات مخزون.'),
                     ),
-                  for (final alert in alerts.take(
-                    section == ManagementSection.dashboard ? 5 : 100,
-                  ))
-                    PharmaGlassCard(
-                      child: ListTile(
-                        leading: Icon(
-                          Icons.warning_amber_rounded,
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                        title: Text(_name(context, alert)),
-                        subtitle: Text(
-                          '${t('Available', 'المتاح')}: ${alert['available']} · ${t('Minimum', 'الحد الأدنى')}: ${alert['minimum_stock']}\n${t('Expiry', 'الصلاحية')}: ${alert['expires_on'] ?? '—'}',
-                        ),
-                        trailing: alert['demo_scenario'] != null
-                            ? const Chip(label: Text('DEMO'))
-                            : null,
-                      ),
-                    ),
+                  for (final alert in alerts.take(3))
+                    WorkspaceAlertCard(alert: alert),
                   const SizedBox(height: 20),
                 ],
                 if (section == ManagementSection.dashboard ||
                     section == ManagementSection.orders) ...[
-                  Text(
-                    t('Recent orders and receipts', 'آخر الطلبات والإيصالات'),
-                    style: Theme.of(context).textTheme.titleLarge,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        t(
+                          'Recent orders and receipts',
+                          'آخر الطلبات والإيصالات',
+                        ),
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      TextButton(
+                        key: const ValueKey('see-all-orders'),
+                        onPressed: () => context.go('/orders', extra: session),
+                        child: Text(t('See more', 'عرض المزيد')),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   if (orders.isEmpty)
@@ -313,30 +342,10 @@ class PharmacyWorkspacePage extends StatelessWidget {
                       context,
                       t('No orders recorded.', 'لم تُسجل طلبات.'),
                     ),
-                  for (final order in orders.take(
-                    section == ManagementSection.dashboard ? 5 : 50,
-                  ))
-                    PharmaGlassCard(
-                      child: ListTile(
-                        leading: const Icon(Icons.receipt_long_outlined),
-                        title: Text(
-                          '${t('Receipt', 'إيصال')} #${order['receipt_number'] ?? '—'} · ${order['is_demo'] == true ? 'DEMO' : t('Commercial', 'تجاري')}',
-                        ),
-                        subtitle: Text(
-                          '${order['created_at']} · ${order['status']}',
-                        ),
-                        trailing: Text(
-                          EgpAmount.parse(order['total'].toString()).display,
-                        ),
-                        onTap: order['receipt'] == null
-                            ? null
-                            : () => showReceipt(
-                                context,
-                                Map<String, dynamic>.from(
-                                  order['receipt'] as Map,
-                                ),
-                              ),
-                      ),
+                  for (final order in orders.take(3))
+                    WorkspaceOrderCard(
+                      order: order,
+                      onReceipt: (receipt) => showReceipt(context, receipt),
                     ),
                 ],
               ],
@@ -461,6 +470,7 @@ class _SalesOverviewCardState extends State<SalesOverviewCard> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 SegmentedButton<bool>(
+                  selectedIcon: const PharmaIcon(Icons.check_circle_outline),
                   segments: [
                     ButtonSegment(
                       value: false,

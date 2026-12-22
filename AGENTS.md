@@ -1,5 +1,10 @@
 # GreenCare agent instructions
 
+Use the centralized `PharmaIcon` for all new application-owned interface icons;
+read `docs/PHARMA_3D_ICONS.md`. Preserve the brand emblem, meaningful control
+shapes and the high-contrast accessibility fallback. Mobile dashboard previews
+are capped at three; complete records belong in the protected searchable pages.
+
 The owner's 2026-12-21 scenario request is now applied: Hussam El-Dine and
 El-Shaab each have tagged development inventory. The new `elshaab` owner was
 explicitly approved with a real mailbox and retains its initial-password gate.

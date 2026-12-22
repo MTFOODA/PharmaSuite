@@ -1,5 +1,14 @@
 # Approved design audit
 
+## Compact records / 3D icon follow-up — 2026-12-22
+
+Owner's latest mobile screenshot prompted two-column KPIs and three-row alert/
+order previews. Complete searchable/filterable protected pages and shared offline
+dimensional icons are implemented. The attached pharmaceutical Light/Dark glass
+references supersede older palette descriptions below. [Current captures/checklist](visual-verification/compact-2026-12-21/README.md)
+are labelled widget evidence; all direct visual/motion parity statuses remain
+Partial/Pending. No new interactive Figma observation is claimed.
+
 ## Latest-design / motion request — 2026-12-19
 
 The latest actual interactive site is the primary acceptance source. Browser

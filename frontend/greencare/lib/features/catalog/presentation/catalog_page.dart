@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -217,7 +219,7 @@ class _CatalogViewState extends State<_CatalogView> {
                                 title: strings.categories,
                                 action: FilledButton.tonalIcon(
                                   onPressed: () => _createCategory(context),
-                                  icon: const Icon(Icons.add),
+                                  icon: const PharmaIcon(Icons.add),
                                   label: Text(strings.addCategory),
                                 ),
                               ),
@@ -265,7 +267,7 @@ class _CatalogViewState extends State<_CatalogView> {
                                 action: PharmaGlassButton.icon(
                                   onPressed: () =>
                                       _createProduct(context, categories),
-                                  icon: const Icon(Icons.add),
+                                  icon: const PharmaIcon(Icons.add),
                                   label: Text(strings.addCustomProduct),
                                 ),
                               ),
@@ -275,7 +277,7 @@ class _CatalogViewState extends State<_CatalogView> {
                                 onChanged: (value) =>
                                     setState(() => _query = value),
                                 decoration: InputDecoration(
-                                  prefixIcon: const Icon(Icons.search),
+                                  prefixIcon: const PharmaIcon(Icons.search),
                                   hintText: strings.searchProducts,
                                   border: const OutlineInputBorder(),
                                 ),
@@ -427,7 +429,11 @@ class _CatalogBanner extends StatelessWidget {
         padding: const EdgeInsets.all(22),
         child: Row(
           children: [
-            Icon(Icons.inventory_2_outlined, size: 36, color: colors.primary),
+            PharmaIcon(
+              Icons.inventory_2_outlined,
+              size: 36,
+              color: colors.primary,
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -531,7 +537,10 @@ class _ProductCard extends StatelessWidget {
           children: [
             CircleAvatar(
               backgroundColor: colors.primaryContainer,
-              child: Icon(Icons.medication_outlined, color: colors.primary),
+              child: PharmaIcon(
+                Icons.medication_outlined,
+                color: colors.primary,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -616,7 +625,7 @@ class _CatalogEmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Icon(icon, size: 32),
+          PharmaIcon(icon, size: 32),
           const SizedBox(height: 10),
           Text(message, textAlign: TextAlign.center),
           ?action,
@@ -772,6 +781,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 _field(_descriptionEnglish, strings.descriptionEnglish),
                 _field(_descriptionArabic, strings.descriptionArabic),
                 DropdownButtonFormField<String>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _productKind,
                   decoration: InputDecoration(labelText: strings.productKind),
                   items: [
@@ -789,6 +799,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _categoryId,
                   decoration: InputDecoration(labelText: strings.category),
                   items: [

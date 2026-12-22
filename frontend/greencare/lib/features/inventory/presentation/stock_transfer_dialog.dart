@@ -1,3 +1,4 @@
+import 'package:greencare/app/pharma_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/pharma_design.dart';
@@ -77,6 +78,7 @@ class _StockTransferDialogState extends State<StockTransferDialog> {
                           .where((e) => e.id != widget.item.storagePositionId)
                           .toList();
                       return DropdownButtonFormField<String>(
+                        icon: const PharmaIcon(Icons.keyboard_arrow_down),
                         isExpanded: true,
                         decoration: InputDecoration(
                           labelText: ar ? 'الموضع المستهدف' : 'Destination',

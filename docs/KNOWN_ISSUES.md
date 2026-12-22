@@ -1,5 +1,12 @@
 # Known issues and blockers
 
+2026-12-22: native Windows and Android builds/install/startup now pass. The live
+workspace includes dashboard, FEFO cash POS, immutable receipts, reports and
+transfers; full customer checkout and complete order processing remain partial.
+Dashboard previews are capped at three; complete order/alert search and paging
+are live protected RPCs, not the prior snapshot-limited lists. Direct live visual/
+motion acceptance, Google consent and hardware biometrics remain pending.
+
 Latest PharmaSuite account runtime (2026-12-20) supersedes older auth deferral:
 provisioned accounts/roles, initial-password gate and basic inventory/purchasing/
 storage repositories are live. Google-console callback/consent and Android

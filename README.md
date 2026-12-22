@@ -22,6 +22,12 @@ The approved pharmaceutical Light/Dark glass identity uses a
 [shared design system](docs/PHARMA_GLASS_DESIGN.md). See the
 [before/after gallery and verification limits](docs/visual-verification/glass-2026-12-20/README.md).
 
+The live dashboard keeps two metric cards per row on phones/mobile web and
+three-row alert/order previews. See more opens protected server-paged lists with
+bilingual search and filters. Interface icons share an offline
+[3D icon system](docs/PHARMA_3D_ICONS.md); latest [layout evidence](docs/visual-verification/compact-2026-12-21/README.md)
+is explicitly distinguished from live visual acceptance.
+
 ## Project guidance
 
 - [Project requirements](docs/PROJECT_REQUIREMENTS.md)

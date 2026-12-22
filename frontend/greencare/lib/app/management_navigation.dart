@@ -1,3 +1,4 @@
+import 'package:greencare/app/pharma_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -189,7 +190,9 @@ class ManagementNavigation extends StatelessWidget {
                               ? strings.expandSidebar
                               : strings.collapseSidebar,
                           onPressed: () => navigation.value = !collapsed,
-                          icon: Icon(collapsed ? Icons.menu_open : Icons.menu),
+                          icon: PharmaIcon(
+                            collapsed ? Icons.menu_open : Icons.menu,
+                          ),
                         ),
                       ),
                     if (!collapsed)
@@ -260,7 +263,7 @@ class ManagementNavigation extends StatelessWidget {
                                     horizontalTitleGap: 12,
                                     leading: Tooltip(
                                       message: item.label,
-                                      child: Icon(item.icon, size: 20),
+                                      child: PharmaIcon(item.icon, size: 20),
                                     ),
                                     title: collapsed
                                         ? null
@@ -289,7 +292,7 @@ class ManagementNavigation extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: OutlinedButton.icon(
                           onPressed: preview.onSwitchExperience,
-                          icon: const Icon(Icons.swap_horiz),
+                          icon: const PharmaIcon(Icons.swap_horiz),
                           label: Text(strings.switchExperience),
                         ),
                       ),
@@ -303,7 +306,7 @@ class ManagementNavigation extends StatelessWidget {
                               : strings.workspace,
                           child: CircleAvatar(
                             backgroundColor: colors.primaryContainer,
-                            child: Icon(
+                            child: PharmaIcon(
                               Icons.person_outline,
                               color: colors.primary,
                             ),
@@ -314,7 +317,7 @@ class ManagementNavigation extends StatelessWidget {
                       ListTile(
                         leading: CircleAvatar(
                           backgroundColor: colors.primaryContainer,
-                          child: Icon(
+                          child: PharmaIcon(
                             Icons.person_outline,
                             color: colors.primary,
                           ),
@@ -344,7 +347,10 @@ class ManagementNavigation extends StatelessWidget {
             .clamp(0, items.length - 1),
         destinations: [
           for (final item in items)
-            NavigationDestination(icon: Icon(item.icon), label: item.label),
+            NavigationDestination(
+              icon: PharmaIcon(item.icon),
+              label: item.label,
+            ),
         ],
         onDestinationSelected: (index) => navigate(items[index]),
       );
@@ -366,9 +372,9 @@ class ManagementNavigation extends StatelessWidget {
           : primary.indexWhere((item) => item.section == section),
       destinations: [
         for (final item in primary)
-          NavigationDestination(icon: Icon(item.icon), label: item.label),
+          NavigationDestination(icon: PharmaIcon(item.icon), label: item.label),
         NavigationDestination(
-          icon: const Icon(Icons.menu),
+          icon: const PharmaIcon(Icons.menu),
           label: strings.more,
         ),
       ],
@@ -391,7 +397,7 @@ class ManagementNavigation extends StatelessWidget {
                   ),
                   for (final item in items)
                     ListTile(
-                      leading: Icon(item.icon),
+                      leading: PharmaIcon(item.icon),
                       title: Text(item.label),
                       onTap: () {
                         Navigator.pop(sheetContext);
@@ -452,12 +458,12 @@ class ManagementTopBar extends StatelessWidget {
               IconButton(
                 tooltip: strings.switchTheme,
                 onPressed: preview.onToggleTheme,
-                icon: const Icon(Icons.dark_mode_outlined),
+                icon: const PharmaIcon(Icons.dark_mode_outlined),
               ),
               IconButton(
                 tooltip: strings.switchExperience,
                 onPressed: preview.onSwitchExperience,
-                icon: const Icon(Icons.swap_horiz),
+                icon: const PharmaIcon(Icons.swap_horiz),
               ),
             ],
           ],

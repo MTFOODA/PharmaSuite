@@ -1,3 +1,4 @@
+import 'package:greencare/app/pharma_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -252,7 +253,7 @@ class _SettingsFormState extends State<_SettingsForm> {
               const SizedBox(height: 20),
               OutlinedButton.icon(
                 onPressed: () => context.go('/account'),
-                icon: const Icon(Icons.security),
+                icon: const PharmaIcon(Icons.security),
                 label: Text(
                   t('Account security and Google', 'أمان الحساب وربط Google'),
                 ),
@@ -265,7 +266,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                         .findAncestorWidgetOfExactType<PharmacySettingsPage>()!
                         .session,
                   ),
-                  icon: const Icon(Icons.warehouse_outlined),
+                  icon: const PharmaIcon(Icons.warehouse_outlined),
                   label: Text(
                     t(
                       'Stock locations and warehouses',

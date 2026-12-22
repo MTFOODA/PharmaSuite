@@ -1,3 +1,5 @@
+import 'package:greencare/app/pharma_icon.dart';
+
 import '../../../app/pharma_design.dart';
 
 import 'package:flutter/material.dart';
@@ -113,7 +115,7 @@ class _DemoDashboardPageState extends State<DemoDashboardPage> {
                                       '/pos',
                                       extra: widget.session,
                                     ),
-                                    icon: const Icon(Icons.add),
+                                    icon: const PharmaIcon(Icons.add),
                                     label: Text(strings.newSale),
                                   ),
                               ],
@@ -184,7 +186,7 @@ class _DemoDashboardPageState extends State<DemoDashboardPage> {
                                   ),
                                   if (constraints.maxWidth >= 600) ...[
                                     const SizedBox(width: 24),
-                                    Icon(
+                                    PharmaIcon(
                                       Icons.medical_services_outlined,
                                       size: 96,
                                       color: colors.primary.withValues(
@@ -352,7 +354,7 @@ class _MetricCard extends StatelessWidget {
                       color: colors.primaryContainer,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(icon, size: 19, color: colors.primary),
+                    child: PharmaIcon(icon, size: 19, color: colors.primary),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -414,7 +416,7 @@ class _DashboardPanel extends StatelessWidget {
               Text(subtitle!, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 30),
             Center(
-              child: Icon(
+              child: PharmaIcon(
                 icon,
                 size: 32,
                 color: Theme.of(context).colorScheme.outline,
