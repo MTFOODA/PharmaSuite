@@ -212,31 +212,33 @@ void main() {
       addTearDown(cubit.close);
       addTearDown(accounts.events.close);
       await cubit.load();
-      await tester.pumpWidget(
-        BlocProvider.value(
-          value: cubit,
-          child: MaterialApp(
-            theme: GreenCareTheme.create(Brightness.light),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const AccountLoginPage(),
+      for (final brightness in [Brightness.light, Brightness.dark]) {
+        await tester.pumpWidget(
+          BlocProvider.value(
+            value: cubit,
+            child: MaterialApp(
+              theme: GreenCareTheme.create(brightness),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const AccountLoginPage(),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final googleButton = find.ancestor(
-        of: find.text('Continue with Google'),
-        matching: find.byType(OutlinedButton),
-      );
-      expect(googleButton, findsOneWidget);
-      final images = tester.widgetList<Image>(
-        find.descendant(of: googleButton, matching: find.byType(Image)),
-      );
-      expect(
-        (images.single.image as AssetImage).assetName,
-        'assets/brand/google-g.png',
-      );
-      expect(tester.takeException(), isNull);
+        );
+        await tester.pumpAndSettle();
+        final googleButton = find.ancestor(
+          of: find.text('Continue with Google'),
+          matching: find.byType(OutlinedButton),
+        );
+        expect(googleButton, findsOneWidget);
+        final images = tester.widgetList<Image>(
+          find.descendant(of: googleButton, matching: find.byType(Image)),
+        );
+        expect(
+          (images.single.image as AssetImage).assetName,
+          'assets/brand/google-g.png',
+        );
+        expect(tester.takeException(), isNull);
+      }
     },
   );
   for (final ar in [false, true]) {

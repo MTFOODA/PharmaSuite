@@ -1,5 +1,14 @@
 # Implementation status
 
+## Google icon transparency follow-up — 2026-12-22
+
+- Removed the extra white ColoredBox/padding from shared PharmaIcon.google.
+  Both sign-in and linking now show the existing transparent original G directly
+  on their button surface in light/dark modes; artwork and Auth behavior unchanged.
+- Analysis clean; existing Google-button widget check passes in both themes.
+  Release delivery is in progress. Prior full-suite/CI counts below are historical
+  checks for the preceding account milestone, not new checks for this small edit.
+
 ## Persistent sessions, staff switching and corrected icons — 2026-12-22 (latest)
 
 - Theme controls now show the upcoming sun/moon action; Google login/linking uses

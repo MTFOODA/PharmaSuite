@@ -1,5 +1,21 @@
 # Agent handover
 
+## Transparent Google icon tile — 2026-12-22 (latest)
+
+Continued from `ac66762`, preserving the unrelated .metadata edit. Owner requested
+removing Google's visible white tile in both themes (or replacing artwork).
+Selected the smaller change: shared PharmaIcon.google now renders the already
+transparent official PNG directly with BoxFit.contain; removed white ColoredBox
+and extra padding. Both login/link buttons use it. No new artwork, database,
+OAuth/session, package or permissions change. Google presentation follows this
+explicit owner request; no new provider-brand approval is claimed.
+
+Analysis clean; the existing Google-button check now exercises light and dark
+and passes. No full local suite repeated for this small reversible visual edit.
+Web/native builds, deployment/install, normal dev-branch push and source CI must
+be recorded below when complete. Direct live visual acceptance remains pending
+because capture hosts are unavailable; do not infer it from widget checks.
+
 ## Persistent sessions and shared staff devices — 2026-12-22 (current)
 
 Continued from `a1cbc9e`; preserve unrelated `.metadata` edit. Owner requests

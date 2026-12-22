@@ -97,18 +97,14 @@ class PharmaIcon extends StatelessWidget {
     final asset = assetFor(icon);
     Widget content;
     if (_google) {
-      content = ColoredBox(
-        color: Colors.white,
-        child: Padding(
-          padding: EdgeInsets.all(extent * .1),
-          child: Image.asset(
-            'assets/brand/google-g.png',
-            width: extent,
-            height: extent,
-            filterQuality: FilterQuality.high,
-            excludeFromSemantics: true,
-          ),
-        ),
+      // الصورة الأصلية شفافة؛ نترك سطح الزر الزجاجي ظاهرًا دون مربع لوني حول العلامة.
+      content = Image.asset(
+        'assets/brand/google-g.png',
+        width: extent,
+        height: extent,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        excludeFromSemantics: true,
       );
     } else if (asset != null && !highContrast) {
       content = Image.asset(

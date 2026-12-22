@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 — transparent Google action icon
+
+- Remove the white tile around the existing transparent Google G in the shared
+  icon component, covering login/link actions in both themes. Preserve original
+  artwork and existing labelled button behavior. Analysis and the existing
+  light/dark Google-button widget check pass.
+
 ## 2026-12-22 — retained sessions, staff switch and provider/theme icons
 
 - Enable native secure session persistence alongside existing Web persistence;

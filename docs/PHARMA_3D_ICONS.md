@@ -3,6 +3,8 @@
 2026-12-22 correction: every theme toggle uses `PharmaThemeIcon` (sun for light
 action, moon for dark action). Google provider buttons use `PharmaIcon.google`
 with Google's official unmodified mark, an explicit provider-brand exception.
+Owner follow-up removes the white wrapper around that transparent PNG in both
+themes. Retain the original G artwork; no replacement 3D provider logo is needed.
 See [shared device account details](SHARED_DEVICE_ACCOUNTS.md).
 
 Implemented 2026-12-21/22, following the owner's mobile dashboard feedback.

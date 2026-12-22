@@ -70,7 +70,10 @@ previous biometric enrollment; each user can enroll again on their own account.
 Every theme toggle now uses `PharmaThemeIcon`: sun in dark mode (switch to light),
 moon in light mode, from local 3D assets with reduced-motion-aware switching.
 Google sign-in/link actions use `PharmaIcon.google`, the official unmodified
-colored G on white, rather than the generic user image. This provider mark is
+colored G with its original transparent pixels, rather than the generic user
+image. Owner follow-up removed the extra white icon tile in both themes; the
+existing labelled button boundary remains. No new provider-brand approval is
+claimed for that requested glass presentation. This provider mark is
 an intentional brand exception to the dimensional icon system.
 
 Source: [Google branding guidelines](https://developers.google.com/identity/branding-guidelines),
