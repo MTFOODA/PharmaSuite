@@ -16,6 +16,8 @@ complete compile-time override pairs win; partial pairs/unknown fields/secret-ke
 types are rejected without printing values. No privileged credential bundled.
 Explicit debug preview flag returns isolated DemoPreviewApp before SDK startup.
 Added root and frontend .vscode/launch.json (Debug/Profile, no pinned device).
+Follow-up adds main-file CodeLens templates and web-port 8080 to match existing
+localhost CORS; no hosted origin/auth expansion or test-wide launch template.
 Gitignore exposes only these launch files. Preserve unrelated .metadata and new
 user-created devtools_options.yaml; do not stage/reset them or editor settings.
 
@@ -36,12 +38,22 @@ fingerprint rather than the missing-config page. Later capture occurred after
 the owner switched to another app, so no stable app-only visual acceptance is
 claimed. Private captures remain ignored in .temp; launcher/non-app pixels must
 not be committed. Do not keep capturing/interacting with unrelated foreground apps.
-iOS cannot be built/run on this Windows host; shared loader is platform-neutral.
+Plain resident Edge run (web-port8080 only, no defines) also connected to the
+debug service, started main and logged Supabase init completed; detached our
+debugger afterward. This verifies Web initialization, not full Google consent or
+authenticated workflows. iOS cannot be built/run on this Windows host.
 Existing Worker version `18057bc2-98f9-4f63-8ff4-9045877f09a7` published preserving
 vars. Initial immediate verification saw the old main.js during propagation;
 repeat verification passed all 16 HTTP/asset byte checks, including public config.
-Source push/CI results pending final milestone verification. No DB/schema/Auth,
+Source milestone `2e5316a` pushed normally. [Remote CI](https://github.com/MTFOODA/PharmaSuite/actions/runs/51104230195)
+**passed**, including formatting, analysis, Flutter/Edge tests, release Web and
+SQL sync. Follow-up main-file templates/port8080 validate as JSON and keep the
+selected platform; no further compiled app changes. No DB/schema/Auth,
 DNS or paid changes; only public connection metadata is included in the asset.
+Verified artifact SHA-256: Web main.js
+`fa4395f64a75a03e113a7c6aaac810101c507c3e4df23a6b6ede27f5f8f81c2f`;
+Android debug APK `e4a4f19a55cda61525dd650d003c22296cc70864d445b9d5777801cf2e3fb6be`;
+Windows Dart kernel `a4ca73fe98f47792bef5992a4ec5455e5ad17999e587100dc8120e9cdae6af4e`.
 
 ## Transparent Google icon tile — 2026-12-22 (latest)
 

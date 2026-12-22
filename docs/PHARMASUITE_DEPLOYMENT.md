@@ -23,6 +23,12 @@ This file is deliberately public; it contains no service-role key or user token.
 The shared main entry point loads it automatically on Android/iOS/Windows/Web.
 Plain `flutter run` and the main file's Run button work without extra arguments;
 a complete pair of compile-time overrides remains supported for explicit builds.
+The editor launch files apply to the main-file Run links and use Web port 8080,
+matching the existing local development CORS origin without changing hosted
+permissions. They retain the selected device for Android/Windows/Web. If running
+Web manually from a terminal, use `flutter run -d edge --web-port=8080` for the
+existing authenticated Edge Function origin. Google local callback/consent still
+needs its separately documented provider setup; initialization does not verify it.
 
 Local release from `frontend/greencare`:
 

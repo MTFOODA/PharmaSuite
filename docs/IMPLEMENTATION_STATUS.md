@@ -16,10 +16,14 @@
 - Web release built without defines; Windows and physical Android ran main
   without defines and logged successful Supabase initialization. Phone updated
   without data clearing. Native error log clear. iOS build/runtime needs macOS.
+- Edge Web also initialized Supabase from plain main; editor main-file templates
+  use port8080 matching existing local CORS without changing hosted permissions.
   Existing Worker published as `18057bc2-98f9-4f63-8ff4-9045877f09a7`; 16 HTTP/
   asset checks pass, including the public config. First immediate post-deploy
   request returned the old bundle during propagation; repeat matched all files.
-  Source push and remote CI are being recorded for this milestone.
+  Source `2e5316a` pushed normally; [remote CI](https://github.com/MTFOODA/PharmaSuite/actions/runs/51104230195)
+  **passed**, including tests, release Web and SQL sync. Main-only editor
+  templates/port8080 validated; installed/published app code unchanged afterward.
 
 ## Google icon transparency follow-up — 2026-12-22
 
