@@ -6,6 +6,9 @@
   icon component, covering login/link actions in both themes. Preserve original
   artwork and existing labelled button behavior. Analysis and the existing
   light/dark Google-button widget check pass.
+- Web/Android/Windows builds pass; existing Worker published and 15 delivery
+  checks pass. Windows reopened; phone disconnected, new APK not installed.
+  Source CI is running separately; no fresh full-suite success claimed yet.
 
 ## 2026-12-22 — retained sessions, staff switch and provider/theme icons
 

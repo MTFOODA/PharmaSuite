@@ -6,7 +6,11 @@
   Both sign-in and linking now show the existing transparent original G directly
   on their button surface in light/dark modes; artwork and Auth behavior unchanged.
 - Analysis clean; existing Google-button widget check passes in both themes.
-  Release delivery is in progress. Prior full-suite/CI counts below are historical
+  Web release/Android debug/Windows debug builds pass; Worker version
+  `f611654d-fb40-41a5-a88b-53cfedc66543` published, 15 HTTP/asset checks pass.
+  Windows reopened/responding; Android APK ready but phone disconnected, so this
+  APK has not been installed. Source `0e7adf3` pushed; [CI](https://github.com/MTFOODA/PharmaSuite/actions/runs/50982788723)
+  is still running. Prior full-suite/CI counts below are historical
   checks for the preceding account milestone, not new checks for this small edit.
 
 ## Persistent sessions, staff switching and corrected icons — 2026-12-22 (latest)

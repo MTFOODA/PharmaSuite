@@ -72,8 +72,7 @@ moon in light mode, from local 3D assets with reduced-motion-aware switching.
 Google sign-in/link actions use `PharmaIcon.google`, the official unmodified
 colored G with its original transparent pixels, rather than the generic user
 image. Owner follow-up removed the extra white icon tile in both themes; the
-existing labelled button boundary remains. No new provider-brand approval is
-claimed for that requested glass presentation. This provider mark is
+existing labelled button boundary remains. This provider mark is
 an intentional brand exception to the dimensional icon system.
 
 Source: [Google branding guidelines](https://developers.google.com/identity/branding-guidelines),

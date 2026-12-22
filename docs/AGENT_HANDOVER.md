@@ -8,12 +8,21 @@ Selected the smaller change: shared PharmaIcon.google now renders the already
 transparent official PNG directly with BoxFit.contain; removed white ColoredBox
 and extra padding. Both login/link buttons use it. No new artwork, database,
 OAuth/session, package or permissions change. Google presentation follows this
-explicit owner request; no new provider-brand approval is claimed.
+explicit owner request.
 
 Analysis clean; the existing Google-button check now exercises light and dark
 and passes. No full local suite repeated for this small reversible visual edit.
-Web/native builds, deployment/install, normal dev-branch push and source CI must
-be recorded below when complete. Direct live visual acceptance remains pending
+Web release, Android debug and Windows debug builds pass. Worker version
+`f611654d-fb40-41a5-a88b-53cfedc66543` published with vars preserved; 15 HTTP/asset
+byte checks pass. Windows PID 33320 is open/responding/titled PharmaSuite with
+clear startup error log. Android APK ready; ADB has no connected device on two
+checks, so the phone still has the prior APK. Do not claim installation.
+Source milestone `0e7adf3` pushed normally to development/supabase-runtime;
+[CI](https://github.com/MTFOODA/PharmaSuite/actions/runs/50982788723) is in progress,
+not yet accepted. Follow-up docs record actual delivery without more app changes.
+Web main.dart.js SHA-256: `40f5be75f715093dd50305b992b383b93615a832a7000ff83b719bb1392dec0c`.
+APK SHA-256: `ed6d8234be295cdce93c922f61c4b35d0d138d216a48023f68ec8cd8eb0795b2`.
+Direct live visual acceptance remains pending
 because capture hosts are unavailable; do not infer it from widget checks.
 
 ## Persistent sessions and shared staff devices — 2026-12-22 (current)
