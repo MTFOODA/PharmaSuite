@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
@@ -7,107 +5,94 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/account.dart';
 
-/// خزنة Android ببصمة قوية؛ تحفظ رمز التجديد فقط وتعيد التحقق من الخادم عند الاستعادة.
+/// قفل محلي لجلسة محفوظة: كل فتح يحتاج بصمة جديدة، ولا نخزن رمز تجديد ثانياً.
+/// خلط مخزن Android العادي والبيومتري في نفس المساحة كان يبدل خوارزمية المفاتيح.
 class AndroidBiometricSessionVault implements BiometricSessionVault {
-  AndroidBiometricSessionVault(this.client);
+  AndroidBiometricSessionVault(
+    this.client, {
+    LocalAuthentication? authentication,
+    FlutterSecureStorage? storage,
+  }) : _local = authentication ?? LocalAuthentication(),
+       _preference =
+           storage ??
+           const FlutterSecureStorage(
+             aOptions: AndroidOptions(
+               resetOnError: false,
+               migrateWithBackup: true,
+             ),
+           );
   final SupabaseClient client;
-  final _local = LocalAuthentication();
-  static const _preference = FlutterSecureStorage();
-  static const _vault = FlutterSecureStorage(
-    aOptions: AndroidOptions.biometric(
-      enforceBiometrics: true,
-      biometricType: AndroidBiometricType.strongBiometricOnly,
-      biometricPromptTitle: 'PharmaSuite',
-    ),
-  );
+  final LocalAuthentication _local;
+  final FlutterSecureStorage _preference;
   static const _enabledKey = 'pharmasuite.biometric.user';
-  static const _tokenKey = 'pharmasuite.biometric.session';
-  bool _writing = false;
+  static const _legacyTokenKey = 'pharmasuite.biometric.session';
+  bool get _android =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
   @override
   Future<bool> supported() async =>
-      !kIsWeb &&
-      defaultTargetPlatform == TargetPlatform.android &&
+      _android &&
       await _local.canCheckBiometrics &&
       (await _local.getAvailableBiometrics()).isNotEmpty;
   @override
   Future<bool> enabled() async =>
-      !kIsWeb &&
-      defaultTargetPlatform == TargetPlatform.android &&
-      await _preference.read(key: _enabledKey) != null;
+      _android && await _preference.read(key: _enabledKey) != null;
+
+  Future<void> _authenticate() async {
+    // لا نعتبر فتح مخزن مشفر سابقاً إثبات حضور؛ نطلب تحقق النظام في كل محاولة.
+    if (!await _local.authenticate(
+      localizedReason: 'Unlock your PharmaSuite session / افتح جلستك بالبصمة',
+      biometricOnly: true,
+    )) {
+      throw const AuthException('biometrics_cancelled');
+    }
+  }
+
   @override
   Future<void> enroll() async {
     if (!await supported() || client.auth.currentSession == null) {
       throw const AuthException('biometrics_unavailable');
     }
-    if (!await _local.authenticate(
-      localizedReason: 'PharmaSuite',
-      biometricOnly: true,
-    )) {
-      throw const AuthException('biometrics_cancelled');
+    final id = client.auth.currentUser!.id;
+    await _authenticate();
+    if (client.auth.currentUser?.id != id) {
+      throw const AuthException('session_mismatch');
     }
-    await _save();
-    await _preference.write(
-      key: _enabledKey,
-      value: client.auth.currentUser!.id,
-    );
-  }
-
-  Future<void> _save() async {
-    final session = client.auth.currentSession;
-    if (session?.refreshToken == null) {
-      throw const AuthException('session_missing');
-    }
-    await _vault.write(
-      key: _tokenKey,
-      value: jsonEncode({
-        'user_id': session!.user.id,
-        'refresh_token': session.refreshToken,
-      }),
-    );
+    await _preference.write(key: _enabledKey, value: id);
+    await _preference.delete(key: _legacyTokenKey);
   }
 
   @override
   Future<void> unlock() async {
-    if (!await enabled()) throw const AuthException('biometrics_unavailable');
-    final raw = await _vault.read(key: _tokenKey);
-    if (raw == null) throw const AuthException('session_missing');
-    final saved = jsonDecode(raw) as Map;
-    // SDK قد يجدد الجلسة المحفوظة أثناء القفل؛ لا نعيد استعمال رمز تجديد قديم بعد دورانه.
-    final user = client.auth.currentUser?.id == saved['user_id']
-        ? (await client.auth.getUser()).user
-        : (await client.auth.setSession(saved['refresh_token'] as String)).user;
-    if (user?.id != saved['user_id']) {
-      await clear();
-      await client.auth.signOut(scope: SignOutScope.local);
+    if (!_android) throw const AuthException('biometrics_unavailable');
+    final id = await _preference.read(key: _enabledKey);
+    if (id == null) throw const AuthException('biometrics_unavailable');
+    await _authenticate();
+    // الجلسة الأصلية يجددها SDK؛ إلغاء البصمة لا يقرأ هوية الخادم ولا يفتح المسارات.
+    if (client.auth.currentUser?.id != id) {
+      throw const AuthException('session_missing');
+    }
+    final user = (await client.auth.getUser().timeout(
+      const Duration(seconds: 20),
+    )).user;
+    if (user?.id != id || client.auth.currentUser?.id != id) {
       throw const AuthException('session_mismatch');
     }
-    await _save();
+    await _preference.delete(key: _legacyTokenKey);
   }
 
   @override
   Future<void> refresh() async {
-    if (_writing || !await enabled()) return;
-    if (await _preference.read(key: _enabledKey) !=
-        client.auth.currentUser?.id) {
-      // تغيير الهوية لا يرث بصمة الحساب السابق على نفس الجهاز.
-      await clear();
-      return;
-    }
-    _writing = true;
-    try {
-      await _save();
-    } finally {
-      _writing = false;
-    }
+    if (!_android) return;
+    final id = await _preference.read(key: _enabledKey);
+    if (id != null && client.auth.currentUser?.id != id) await clear();
+    // تجديد الشبكة لا يشغّل البصمة ولا يعيد تخزين نسخة قديمة من رمز التجديد.
   }
 
   @override
   Future<void> clear() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
-    try {
-      await _vault.delete(key: _tokenKey);
-    } finally {
-      await _preference.delete(key: _enabledKey);
-    }
+    if (!_android) return;
+    await _preference.delete(key: _enabledKey);
+    await _preference.delete(key: _legacyTokenKey);
   }
 }

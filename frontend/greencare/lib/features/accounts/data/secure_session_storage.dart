@@ -5,7 +5,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SecureSessionStorage extends LocalStorage {
   SecureSessionStorage({required String host, FlutterSecureStorage? storage})
     : _key = 'pharmasuite.auth.$host.session',
-      _storage = storage ?? const FlutterSecureStorage();
+      _storage =
+          storage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(
+              resetOnError: false,
+              migrateWithBackup: true,
+            ),
+          );
   final String _key;
   final FlutterSecureStorage _storage;
   Future<void> _pending = Future.value();

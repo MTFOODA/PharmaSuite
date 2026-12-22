@@ -1,5 +1,66 @@
 # Agent handover
 
+## Session recovery, explicit biometrics and desktop OAuth — 2026-12-22 (latest)
+
+Owner subsequently confirmed: biometric prompt appears, mobile account stays
+saved, and Windows is fixed. New follow-up direction: keep a personal session
+open across restarts (no automatic biometric lock); after explicit logout offer
+password, linked Google, or an independently enrolled biometric/passkey sign-in.
+The current local unlock cannot authenticate a revoked session. Investigating
+the existing SDK's documented Supabase passkey support for this new requirement;
+do not retain/replay a revoked refresh token or disguise lock as sign-out.
+
+Continued from `3c989f9`; preserved the owner's .metadata and devtools_options.yaml.
+The previous implementation mixed default Android secure storage and biometric
+storage in the same namespace with different cipher settings. Removed the duplicate
+biometric refresh-token vault; the SDK session remains in OS secure storage, and
+local_auth explicitly requests fresh biometric-only verification on every unlock.
+Cancellation does not query Auth or open protected routes. Enrollment belongs to
+one user; password fallback is explicit. Startup/background still lock enrolled
+sessions; ordinary loads, refresh events and Google cannot bypass that lock.
+The UI now distinguishes a saved locked session from a signed-out account.
+
+Native login/switch success awaits durable session persistence; OAuth/refresh
+events persist before notifying account consumers. Both native storage callers
+now share compatible options (backup migration, no automatic reset on error).
+No Auth lifetime, RLS, password, Google secret or database setting was changed.
+Account restoration has bounded waits and a retry state instead of endless loading.
+Starting Google no longer silently signs out an existing locked account.
+
+Windows now registers only io.pharmasuite.app under HKCU and forwards activation
+to the existing app_links engine that owns the PKCE verifier. Real harmless-link
+probe retained the original process. Read-only Dart debugger inspection showed
+AccountPhase.ready before AND after graceful Windows close/reopen, without login
+or printing identity/tokens. The reopened app remains visible and responding.
+This verifies Windows session recovery, not Google account chooser/consent success.
+
+Runtime header fills the width; workspace/back and actions share one horizontal
+row. Compact labels/ellipsis retain full tooltips; RTL follows Directionality.
+Language uses the recognizable translation glyph, removing the unrelated explorer
+asset mapping. Existing Google transparency, theme controls and business flows stay.
+
+Checks: clean analysis; full Flutter suite 189 pass / three opt-in live skips;
+six Edge-handler tests pass. Regression coverage includes fresh/cancelled biometric
+calls, wrong identity, durable-login ordering/restart/logout, timeout/retry, lock
+fallback and horizontal customer headers at 320/390/1440 in both languages/themes.
+Android debug, Windows debug and Web release builds passed. APK updated in place
+on the attached phone and opened; current-process log showed initialization and
+zero unhandled Flutter/Android errors. Physical prompt/cancel/relaunch acceptance
+is awaiting the owner's test; do not equate mocks with hardware verification.
+
+Cloudflare Worker published as `9a1c01b3-26c6-4c24-9d0d-c5e60fc2e522`;
+all 16 HTTP/asset checks match the local build. Android APK SHA256:
+56139997cf46c5f034c7ddff8c4987a57de7e9ae09232c8ccd4ffc238ed99cd5;
+Web main.dart.js: b434fd98db8127c3726407a84593e7d4ba014f5ecd2d67411cf3f83e333171fa;
+Windows kernel: d98e653800c3ab46716052f4e939c1e9be61b5b7ee8a0c4c11215b0e94517e7a.
+No new app source changes after these builds (final additions were tests/docs).
+Visual/hardware acceptance and Google chooser completion remain separate;
+iOS still needs macOS. Prior turn's last test command was blocked by automatic
+approval review usage quota; resumed successfully, no bypass was used.
+Next: inspect owner feedback on actual biometric prompt and mobile reopen; if
+Google still stalls, record whether before account selection or after callback.
+Do not reset existing accounts, clear app data or expose native session contents.
+
 ## Direct main startup / missing catalog configuration — 2026-12-22 (latest)
 
 Continued from `079b541`. Owner ran main directly and supplied the screenshot

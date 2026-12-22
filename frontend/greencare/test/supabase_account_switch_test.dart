@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,47 @@ Map<String, dynamic> _session(String id) => {
 };
 
 void main() {
+  test('sign-in waits for durable storage; restart restores it and logout removes it', () async {
+    final storage = _SessionStore()..barrier = Completer<void>();
+    final client = SupabaseClient(
+      'https://fixture.supabase.co',
+      'fixture-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+      httpClient: MockClient(
+        (request) async => http.Response(
+          jsonEncode(
+            request.url.path.endsWith('/logout') ? {} : _session('personal'),
+          ),
+          200,
+          headers: {'content-type': 'application/json'},
+        ),
+      ),
+    );
+    addTearDown(client.dispose);
+    final repository = SupabaseAccountRepository(
+      client,
+      sessionStorage: storage,
+    );
+    var completed = false;
+    final signingIn = repository
+        .signIn('fixture', 'test-only')
+        .then((_) => completed = true);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(completed, false);
+    storage.barrier!.complete();
+    await signingIn;
+    expect(completed, true);
+    final restored = SupabaseClient(
+      'https://fixture.supabase.co',
+      'fixture-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+    );
+    addTearDown(restored.dispose);
+    await restored.auth.setInitialSession((await storage.accessToken())!);
+    expect(restored.auth.currentUser!.id, 'personal');
+    await repository.signOut();
+    expect(await storage.hasAccessToken(), false);
+  });
   const target = StaffIdentity(
     userId: 'second',
     username: 'fixture_staff',
@@ -104,5 +146,26 @@ void main() {
         }
       },
     );
+  }
+}
+
+class _SessionStore extends LocalStorage {
+  String? value;
+  Completer<void>? barrier;
+  @override
+  Future<void> initialize() async {}
+  @override
+  Future<bool> hasAccessToken() async => value != null;
+  @override
+  Future<String?> accessToken() async => value;
+  @override
+  Future<void> persistSession(String persistSessionString) async {
+    await barrier?.future;
+    value = persistSessionString;
+  }
+
+  @override
+  Future<void> removePersistedSession() async {
+    value = null;
   }
 }

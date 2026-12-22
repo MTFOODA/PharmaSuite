@@ -1,5 +1,26 @@
 # Implementation status
 
+## Session/biometric and desktop follow-up — 2026-12-22 (latest)
+
+- Replaced conflicting Android biometric-token storage with fresh local_auth
+  checks around the existing securely persisted SDK session. Cancellation keeps
+  routes locked; saved-session UI, explicit password fallback and logout are clear.
+- Native sign-in/staff switching awaits storage completion. Compatible secure
+  storage options prevent algorithm alternation; no automatic data-reset option.
+  Restoration timeouts offer retry; Google initiation preserves existing sessions.
+- Windows custom callback registered per user and routed to the existing engine.
+  Harmless-link forwarding passes. Actual Windows account state was ready before
+  and after close/reopen without another login; app remains open and responding.
+- Customer/workspace header stays horizontal/full width; language uses translation
+  glyph. 320/390/1440 Arabic/English tests exercise both light/dark themes.
+- Analysis clean; 189 Flutter tests pass / three opt-in live skips; six Edge tests
+  pass. Web release, Android debug, Windows debug build; phone updated in place,
+  opened with no unhandled startup errors. Hardware biometrics/mobile relaunch,
+  Google consent and visual acceptance await owner confirmation; iOS needs macOS.
+- Worker `9a1c01b3-26c6-4c24-9d0d-c5e60fc2e522` published; 16 hosted byte/HTTP checks
+  pass. No database/Auth configuration change or account reset. Preserve user
+  .metadata/devtools_options.yaml. Git/CI delivery recorded in handover below.
+
 ## Plain main.dart startup across platforms — 2026-12-22 (latest)
 
 - Owner screenshot confirmed the missing-runtime-config screen after direct Run.

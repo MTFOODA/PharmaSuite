@@ -86,7 +86,7 @@ void main() {
     expect(cubit.state.account, isNull);
   });
   test(
-    'Google sign-in removes the old in-memory session before opening OAuth',
+    'Google cannot discard a saved session or bypass a biometric lock',
     () async {
       final repository = _Accounts()..signedIn = true;
       final vault = _Vault()..enrolled = true;
@@ -95,9 +95,34 @@ void main() {
       addTearDown(cubit.close);
       await cubit.load();
       cubit.lock();
-      await cubit.google();
-      expect(repository.signedOutBeforeGoogle, isTrue);
-      expect(cubit.state.phase, AccountPhase.signedOut);
+      expect(await cubit.google(), false);
+      expect(repository.hasSession, true);
+      expect(vault.enrolled, true);
+      expect(cubit.state.phase, AccountPhase.locked);
+      await cubit.load();
+      expect(cubit.state.phase, AccountPhase.locked);
+    },
+  );
+  test(
+    'unresponsive workspace returns a retry state without losing the session',
+    () async {
+      final repository = _Accounts()
+        ..signedIn = true
+        ..blockedLoad = Completer<AccountInfo>();
+      final cubit = AccountCubit(
+        repository,
+        _Vault(),
+        loadTimeout: const Duration(milliseconds: 10),
+      );
+      addTearDown(repository.dispose);
+      addTearDown(cubit.close);
+      await cubit.load(restore: true);
+      expect(cubit.state.phase, AccountPhase.denied);
+      expect(cubit.state.error, true);
+      expect(repository.hasSession, true);
+      repository.blockedLoad = null;
+      await cubit.load(restore: true);
+      expect(cubit.state.phase, AccountPhase.ready);
     },
   );
   test('old-password failure cannot activate management; success clears biometric cache', () async {
@@ -182,6 +207,45 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+    'saved biometric session shows a lock, cancellation keeps it locked and password is an explicit fallback',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final repository = _Accounts()..signedIn = true;
+      final vault = _Vault()
+        ..enrolled = true
+        ..failUnlock = true;
+      final cubit = AccountCubit(repository, vault);
+      addTearDown(repository.dispose);
+      addTearDown(cubit.close);
+      await cubit.load(restore: true);
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: cubit,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const AccountLoginPage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Session locked'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNothing);
+      expect(find.text('Continue with Google'), findsNothing);
+      await tester.tap(find.text('Unlock with fingerprint'));
+      await tester.pumpAndSettle();
+      expect(cubit.state.phase, AccountPhase.locked);
+      expect(repository.hasSession, true);
+      await tester.tap(find.text('Use password instead'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextFormField), findsNWidgets(2));
+      expect(find.text('Continue with Google'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets('a direct admin route cannot escape mandatory password change', (
     tester,
   ) async {
@@ -264,50 +328,83 @@ void main() {
     expect(find.text('Hello fixture'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-  testWidgets(
-    'admin can visit the customer shop and return without changing identity',
-    (tester) async {
-      final repository = _Accounts()
-        ..signedIn = true
-        ..admin = true;
-      final client = (await tester.runAsync(
-        () async => SupabaseClient(
-          'https://fixture.supabase.co',
-          'fixture-publishable',
-          authOptions: const AuthClientOptions(autoRefreshToken: false),
-        ),
-      ))!;
-      addTearDown(() async {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.runAsync(() async {
-          await repository.dispose();
-          await client.dispose();
-        });
-      });
-      await tester.pumpWidget(
-        AccountRuntimeApp(
-          client: client,
-          catalog: _Catalog(),
-          repository: repository,
-          vault: _Vault(),
-          locale: const Locale('en'),
-          storefront: _Shop(),
-        ),
+  for (final width in [320.0, 390.0, 1440.0]) {
+    for (final language in ['ar', 'en']) {
+      testWidgets(
+        'customer header stays horizontal at $width in $language and preserves admin identity',
+        (tester) async {
+          await tester.binding.setSurfaceSize(Size(width, 900));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          final repository = _Accounts()
+            ..signedIn = true
+            ..admin = true;
+          final client = (await tester.runAsync(
+            () async => SupabaseClient(
+              'https://fixture.supabase.co',
+              'fixture-publishable',
+              authOptions: const AuthClientOptions(autoRefreshToken: false),
+            ),
+          ))!;
+          addTearDown(() async {
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.runAsync(() async {
+              await repository.dispose();
+              await client.dispose();
+            });
+          });
+          await tester.pumpWidget(
+            AccountRuntimeApp(
+              client: client,
+              catalog: _Catalog(),
+              repository: repository,
+              vault: _Vault(),
+              locale: Locale(language),
+              storefront: _Shop(),
+            ),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.text(language == 'ar' ? 'العرض كعميل' : 'View as customer'),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(StorefrontPage), findsOneWidget);
+          expect(find.text('Platform administration'), findsNothing);
+          expect(repository.admin, isTrue);
+          expect(repository.hasSession, isTrue);
+          final back = find.byTooltip(
+            language == 'ar' ? 'رجوع لمساحة العمل' : 'Back to workspace',
+          );
+          final translate = find.byTooltip(
+            language == 'ar' ? 'Switch to English' : 'Switch to Arabic',
+          );
+          expect(
+            tester.getCenter(back).dy,
+            closeTo(tester.getCenter(translate).dy, 1),
+          );
+          expect(tester.takeException(), isNull);
+          await tester.tap(
+            find.byTooltip(language == 'ar' ? 'المظهر' : 'Theme'),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            tester.getCenter(back).dy,
+            closeTo(tester.getCenter(translate).dy, 1),
+          );
+          expect(tester.takeException(), isNull);
+          await tester.tap(back);
+          await tester.pumpAndSettle();
+          expect(
+            find.text(
+              language == 'ar' ? 'إدارة المنصة' : 'Platform administration',
+            ),
+            findsOneWidget,
+          );
+          expect(repository.signIns, 0);
+          expect(tester.takeException(), isNull);
+        },
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('View as customer'));
-      await tester.pumpAndSettle();
-      expect(find.byType(StorefrontPage), findsOneWidget);
-      expect(find.text('Platform administration'), findsNothing);
-      expect(repository.admin, isTrue);
-      expect(repository.hasSession, isTrue);
-      await tester.tap(find.text('Back to workspace'));
-      await tester.pumpAndSettle();
-      expect(find.text('Platform administration'), findsOneWidget);
-      expect(repository.signIns, 0);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    }
+  }
 }
 
 class _Shop implements StorefrontRepository {
@@ -322,6 +419,7 @@ class _Shop implements StorefrontRepository {
 }
 
 class _Accounts implements AccountRepository {
+  Completer<AccountInfo>? blockedLoad;
   final events = StreamController<void>.broadcast();
   bool signedIn = false,
       needsChange = false,
@@ -335,14 +433,16 @@ class _Accounts implements AccountRepository {
   @override
   Stream<void> get sessionChanges => events.stream;
   @override
-  Future<AccountInfo> load() async => AccountInfo(
-    userId: identity,
-    username: 'fixture',
-    active: true,
-    passwordChangeRequired: needsChange,
-    isPlatformAdmin: admin,
-    memberships: const [],
-  );
+  Future<AccountInfo> load() async => blockedLoad != null
+      ? blockedLoad!.future
+      : AccountInfo(
+          userId: identity,
+          username: 'fixture',
+          active: true,
+          passwordChangeRequired: needsChange,
+          isPlatformAdmin: admin,
+          memberships: const [],
+        );
   @override
   Future<void> signIn(String username, String password) async {
     signIns++;
@@ -380,7 +480,7 @@ class _Accounts implements AccountRepository {
 }
 
 class _Vault implements BiometricSessionVault {
-  bool enrolled = false, failClear = false;
+  bool enrolled = false, failClear = false, failUnlock = false;
   @override
   Future<bool> enabled() async => enrolled;
   @override
@@ -391,7 +491,10 @@ class _Vault implements BiometricSessionVault {
   }
 
   @override
-  Future<void> unlock() async {}
+  Future<void> unlock() async {
+    if (failUnlock) throw const FormatException('Fixture cancelled');
+  }
+
   @override
   Future<void> refresh() async {}
   @override

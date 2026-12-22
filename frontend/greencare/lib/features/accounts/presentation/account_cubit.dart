@@ -22,33 +22,51 @@ class AccountState {
 }
 
 class AccountCubit extends Cubit<AccountState> {
-  AccountCubit(this.repository, this.vault) : super(const AccountState()) {
-    _subscription = repository.sessionChanges.listen((_) {
-      if (!_authenticating &&
-          !_restoring &&
-          state.phase != AccountPhase.locked) {
-        unawaited(load());
-        if (state.biometricEnabled) {
-          unawaited(vault.refresh().catchError((Object _) {}));
+  AccountCubit(
+    this.repository,
+    this.vault, {
+    this.loadTimeout = const Duration(seconds: 20),
+  }) : super(const AccountState()) {
+    _subscription = repository.sessionChanges.listen(
+      (_) {
+        if (!_authenticating &&
+            !_restoring &&
+            state.phase != AccountPhase.locked) {
+          unawaited(load());
+          if (state.biometricEnabled) {
+            unawaited(vault.refresh().catchError((Object _) {}));
+          }
         }
-      }
-    });
+      },
+      onError: (Object _, StackTrace _) {
+        if (!isClosed && state.phase != AccountPhase.locked) {
+          ++_generation;
+          emit(const AccountState(phase: AccountPhase.denied, error: true));
+        }
+      },
+    );
   }
   final AccountRepository repository;
   final BiometricSessionVault vault;
+  final Duration loadTimeout;
   late final StreamSubscription<void> _subscription;
   int _generation = 0;
   bool _authenticating = false;
   bool _restoring = false;
+  bool _requiresUnlock = false;
   Future<void> load({bool restore = false}) async {
     if (isClosed) return;
     if (restore) _restoring = true;
     final generation = ++_generation;
     try {
-      final enabled = await vault.enabled();
-      final available = await vault.supported();
+      final enabled = await vault.enabled().timeout(loadTimeout);
+      if (restore && enabled) _requiresUnlock = true;
+      final available = await vault.supported().timeout(
+        loadTimeout,
+        onTimeout: () => false,
+      );
       // استرجاع الجلسة لا يتجاوز قفل البصمة الذي اختاره المستخدم قبل إغلاق التطبيق.
-      if (restore && enabled) {
+      if (_requiresUnlock && enabled) {
         if (!isClosed && generation == _generation) {
           emit(
             AccountState(
@@ -72,7 +90,7 @@ class AccountCubit extends Cubit<AccountState> {
         }
         return;
       }
-      final account = await repository.load();
+      final account = await repository.load().timeout(loadTimeout);
       if (!isClosed && generation == _generation) {
         emit(
           AccountState(
@@ -85,14 +103,23 @@ class AccountCubit extends Cubit<AccountState> {
       }
     } on Exception {
       if (!isClosed && generation == _generation) {
-        emit(const AccountState(phase: AccountPhase.denied, error: true));
+        emit(
+          AccountState(
+            phase: _requiresUnlock ? AccountPhase.locked : AccountPhase.denied,
+            biometricEnabled: _requiresUnlock,
+            error: true,
+          ),
+        );
       }
     } finally {
       if (restore) _restoring = false;
     }
   }
 
-  Future<bool> _run(Future<void> Function() action) async {
+  Future<bool> _run(
+    Future<void> Function() action, {
+    bool unlockSession = false,
+  }) async {
     if (isClosed || state.busy) return false;
     ++_generation;
     final previous = state;
@@ -108,6 +135,7 @@ class AccountCubit extends Cubit<AccountState> {
     );
     try {
       await action();
+      if (unlockSession) _requiresUnlock = false;
       await load();
       return true;
     } on Exception {
@@ -139,7 +167,7 @@ class AccountCubit extends Cubit<AccountState> {
     } on Exception {
       await vault.clear();
     }
-  });
+  }, unlockSession: true);
   Future<bool> switchStaff(
     StaffSwitchRepository directory,
     String pharmacyId,
@@ -158,12 +186,12 @@ class AccountCubit extends Cubit<AccountState> {
   });
   Future<bool> google({bool link = false}) => _run(() async {
     if (!link && repository.hasSession) {
-      await vault.clear();
-      await repository.signOut();
+      // اختيار Google أو إلغاء المتصفح لا يمسح جلسة محفوظة ولا يتجاوز قفل البصمة.
+      throw const FormatException('explicit_sign_out_required');
     }
     await repository.google(link: link);
   });
-  Future<bool> unlock() => _run(vault.unlock);
+  Future<bool> unlock() => _run(vault.unlock, unlockSession: true);
   Future<bool> changePassword(String oldPassword, String newPassword) =>
       _run(() async {
         await repository.changePassword(oldPassword, newPassword);
@@ -178,12 +206,14 @@ class AccountCubit extends Cubit<AccountState> {
       // إبطال جلسة الخادم يستمر حتى عند تعطل مفتاح خزنة الجهاز.
     }
     await repository.signOut();
+    _requiresUnlock = false;
   });
   void lock() {
     if (state.phase == AccountPhase.ready &&
         state.biometricEnabled &&
         !state.busy) {
       ++_generation;
+      _requiresUnlock = true;
       emit(
         AccountState(
           phase: AccountPhase.locked,

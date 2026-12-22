@@ -1,5 +1,10 @@
 # PharmaSuite shared dimensional icons
 
+2026-12-22 language correction: the runtime language action uses the recognizable
+translation glyph through PharmaIcon and a destination-language tooltip. Removed
+the explorer image mapping from Icons.language; unmatched controls retain their
+meaningful dimensional glyph instead of an unrelated decorative object.
+
 2026-12-22 correction: every theme toggle uses `PharmaThemeIcon` (sun for light
 action, moon for dark action). Google provider buttons use `PharmaIcon.google`
 with Google's official unmodified mark, an explicit provider-brand exception.

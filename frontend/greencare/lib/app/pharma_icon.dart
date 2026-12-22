@@ -75,7 +75,6 @@ class PharmaIcon extends StatelessWidget {
       Icons.brightness_6_outlined: 'sun',
       Icons.light_mode_outlined: 'sun',
       Icons.switch_account_outlined: 'boy',
-      Icons.language: 'explorer',
       Icons.edit_outlined: 'pencil',
       Icons.delete_outline: 'trash-can',
       Icons.help_outline: 'notebook',

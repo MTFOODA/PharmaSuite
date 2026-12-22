@@ -44,7 +44,13 @@ memberships, audits the actor/target and clears prior account UI/biometrics with
 signing out other devices. All theme controls switch sun/moon, and Google buttons
 use the official mark. Six actual Edge-handler mocked-network tests join CI.
 
-Validation: clean analysis; 173 tests pass / three opt-in live skips; final Web
+Follow-up fixes durable native login writes, removes mixed Android storage
+algorithms, and requests fresh biometrics for every unlock. Saved-session lock
+cannot be bypassed by refresh/Google. Windows custom callback activation reuses
+the PKCE engine; actual authenticated close/reopen restores the session. Compact
+headers stay horizontal and the language action uses a recognizable glyph.
+
+Validation: clean analysis; 189 tests pass / three opt-in live skips; final Web
 release, Android debug and Windows debug builds pass. Android updated in place
 and opened; responsive native Windows app opened with clear startup error logs.
 Hosted rollback tests cover 65-row search/paging/tenant isolation as well as FEFO,

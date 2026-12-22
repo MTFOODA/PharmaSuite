@@ -77,15 +77,19 @@ integration settings are separate from a successful manual deployment.
   out and using Google. If the OAuth consent screen is still in Testing, add the
   intended Gmail accounts as Google test users. Consent must be completed by the
   account holder. No Gmail password or client secret is needed in Flutter.
-- Android fingerprint unlock is optional and uses a biometric-gated refresh
-  token vault, not a saved account password. It still needs testing on an
-  installed Android device with an enrolled strong biometric. It is not a
-  browser fingerprint login feature.
-  Devices below the secure-storage plugin's enforced-biometric support level or
-  without a compatible strong biometric can reject enrollment; use password
-  login there. Android activity themes use AppCompat as required by local_auth.
+- Android biometric unlock is optional: every unlock explicitly calls local_auth
+  with biometricOnly, then validates the current session with Auth. The one SDK
+  session stays in OS secure storage; no password or second biometric refresh
+  token is stored. Cancelling leaves the UI locked. It is not browser fingerprint
+  login. Devices without enrolled/supported biometrics use password login.
+  Physical prompt/cancel/relaunch verification remains with the device owner.
+  Android activity themes use AppCompat as required by local_auth.
 
 Supabase/app_links handles native callbacks;
+Windows registers io.pharmasuite.app under the current user's Software/Classes
+and forwards callbacks to the already-running engine; no Administrator needed.
+Real harmless-link forwarding and Windows authenticated close/reopen pass.
+Google account selection/consent completion is a separate user-owned step.
 Flutter's competing native default deep-link handler is disabled following
 [Flutter's plugin deep-link guidance](https://docs.flutter.dev/ui/navigation/deep-linking).
 

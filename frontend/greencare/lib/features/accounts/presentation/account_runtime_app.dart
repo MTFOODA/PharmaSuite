@@ -55,6 +55,7 @@ class AccountRuntimeApp extends StatefulWidget {
     this.vault,
     this.locale,
     this.storefront,
+    this.sessionStorage,
     super.key,
   });
   final SupabaseClient client;
@@ -63,6 +64,7 @@ class AccountRuntimeApp extends StatefulWidget {
   final BiometricSessionVault? vault;
   final Locale? locale;
   final StorefrontRepository? storefront;
+  final LocalStorage? sessionStorage;
   @override
   State<AccountRuntimeApp> createState() => _AccountRuntimeAppState();
 }
@@ -139,7 +141,11 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
     WidgetsBinding.instance.addObserver(this);
     _locale = widget.locale;
     _account = AccountCubit(
-      widget.repository ?? SupabaseAccountRepository(widget.client),
+      widget.repository ??
+          SupabaseAccountRepository(
+            widget.client,
+            sessionStorage: widget.sessionStorage,
+          ),
       widget.vault ?? AndroidBiometricSessionVault(widget.client),
     );
     _subscription = _account.stream.listen((_) => _changes.value++);
@@ -269,16 +275,23 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          accountText(
-                            context,
-                            'This account is inactive or has not been provisioned. Contact the administrator.',
-                            'الحساب غير مفعّل أو لم يتم تجهيزه. تواصل مع المسؤول.',
-                          ),
+                          context.read<AccountCubit>().state.error
+                              ? accountText(
+                                  context,
+                                  'Could not restore your workspace connection. Your saved session has not been signed out. Check the connection and retry.',
+                                  'تعذر الاتصال بمساحة العمل. لم يتم تسجيل الخروج من جلستك المحفوظة. تحقق من الاتصال وأعد المحاولة.',
+                                )
+                              : accountText(
+                                  context,
+                                  'This account is inactive or has not been provisioned. Contact the administrator.',
+                                  'الحساب غير مفعّل أو لم يتم تجهيزه. تواصل مع المسؤول.',
+                                ),
                         ),
                         if (context.read<AccountCubit>().state.error)
                           TextButton(
-                            onPressed: () =>
-                                context.read<AccountCubit>().load(),
+                            onPressed: () => context.read<AccountCubit>().load(
+                              restore: true,
+                            ),
                             child: Text(
                               accountText(
                                 context,
@@ -470,6 +483,7 @@ class _RuntimeFrame extends StatelessWidget {
   final StaffSwitchRepository? staffRepository;
   @override
   Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       PharmaGlassAppBar(
         child: Material(
@@ -478,33 +492,71 @@ class _RuntimeFrame extends StatelessWidget {
             bottom: false,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
+              child: Row(
                 children: [
-                  TextButton.icon(
-                    onPressed: () => context.go('/'),
-                    icon: PharmaIcon(
-                      customerView ? Icons.arrow_back : Icons.home_outlined,
-                    ),
-                    label: Text(
-                      customerView
-                          ? accountText(
-                              context,
-                              'Back to workspace',
-                              'رجوع لمساحة العمل',
-                            )
-                          : 'PharmaSuite',
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => Tooltip(
+                        message: customerView
+                            ? accountText(
+                                context,
+                                'Back to workspace',
+                                'رجوع لمساحة العمل',
+                              )
+                            : 'PharmaSuite',
+                        child: TextButton(
+                          onPressed: () => context.go('/'),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            alignment: AlignmentDirectional.centerStart,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              PharmaIcon(
+                                customerView
+                                    ? Icons.arrow_back
+                                    : Icons.home_outlined,
+                              ),
+                              if (constraints.maxWidth > 75) ...[
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    customerView
+                                        ? MediaQuery.sizeOf(context).width < 600
+                                              ? accountText(
+                                                  context,
+                                                  'Workspace',
+                                                  'مساحة العمل',
+                                                )
+                                              : accountText(
+                                                  context,
+                                                  'Back to workspace',
+                                                  'رجوع لمساحة العمل',
+                                                )
+                                        : 'PharmaSuite',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        tooltip: accountText(context, 'Language', 'اللغة'),
+                        tooltip: accountText(
+                          context,
+                          'Switch to Arabic',
+                          'Switch to English',
+                        ),
                         onPressed: onLanguage,
-                        icon: const PharmaIcon(Icons.language),
+                        icon: const PharmaIcon(Icons.translate),
                       ),
                       IconButton(
                         tooltip: accountText(context, 'Theme', 'المظهر'),
@@ -606,6 +658,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
   final _username = TextEditingController();
   final _password = TextEditingController();
   bool _visible = false;
+  bool _passwordFallback = false;
   @override
   void dispose() {
     _username.dispose();
@@ -646,6 +699,7 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                 child: BlocBuilder<AccountCubit, AccountState>(
                   builder: (context, state) {
                     final cubit = context.read<AccountCubit>();
+                    final locked = state.phase == AccountPhase.locked;
                     Future<void> signIn() async {
                       if (_form.currentState!.validate()) {
                         await cubit.signIn(_username.text, _password.text);
@@ -663,20 +717,32 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                             const Center(child: PharmaSuiteBrand(size: 90)),
                             const SizedBox(height: 24),
                             Text(
-                              accountText(
-                                context,
-                                'Welcome back',
-                                'أهلًا بعودتك',
-                              ),
+                              locked
+                                  ? accountText(
+                                      context,
+                                      'Session locked',
+                                      'الجلسة مقفلة',
+                                    )
+                                  : accountText(
+                                      context,
+                                      'Welcome back',
+                                      'أهلًا بعودتك',
+                                    ),
                               style: Theme.of(context).textTheme.headlineSmall,
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              accountText(
-                                context,
-                                'Sign in with the account provided by your administrator or pharmacy owner.',
-                                'سجّل الدخول بالحساب الذي أنشأه الأدمن أو صاحب الصيدلية.',
-                              ),
+                              locked
+                                  ? accountText(
+                                      context,
+                                      'Your account remains signed in on this device. Verify your fingerprint to open it.',
+                                      'حسابك ما زال مسجلاً على هذا الجهاز. تحقق بالبصمة لفتح جلستك.',
+                                    )
+                                  : accountText(
+                                      context,
+                                      'Sign in with the account provided by your administrator or pharmacy owner.',
+                                      'سجّل الدخول بالحساب الذي أنشأه الأدمن أو صاحب الصيدلية.',
+                                    ),
                             ),
                             const SizedBox(height: 24),
                             if (state.error) _error(context),
@@ -694,99 +760,141 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                               ),
                               const SizedBox(height: 16),
                             ],
-                            PharmaGlassInput(
-                              controller: _username,
-                              enabled: !state.busy,
-                              autofillHints: const [AutofillHints.username],
-                              textInputAction: TextInputAction.next,
-                              decoration: InputDecoration(
-                                labelText: accountText(
-                                  context,
-                                  'Username',
-                                  'اسم المستخدم',
-                                ),
-                                prefixIcon: const PharmaIcon(
-                                  Icons.person_outline,
-                                ),
-                              ),
-                              validator: (value) => (value ?? '').trim().isEmpty
-                                  ? accountText(context, 'Required', 'مطلوب')
-                                  : null,
-                            ),
-                            const SizedBox(height: 16),
-                            PharmaGlassInput(
-                              controller: _password,
-                              enabled: !state.busy,
-                              obscureText: !_visible,
-                              enableSuggestions: false,
-                              autocorrect: false,
-                              autofillHints: const [AutofillHints.password],
-                              onFieldSubmitted: (_) {
-                                if (!state.busy) unawaited(signIn());
-                              },
-                              decoration: InputDecoration(
-                                labelText: accountText(
-                                  context,
-                                  'Password',
-                                  'كلمة المرور',
-                                ),
-                                prefixIcon: const PharmaIcon(
-                                  Icons.lock_outline,
-                                ),
-                                suffixIcon: IconButton(
-                                  tooltip: accountText(
+                            if (locked) ...[
+                              TextButton(
+                                onPressed: state.busy
+                                    ? null
+                                    : () => setState(
+                                        () => _passwordFallback =
+                                            !_passwordFallback,
+                                      ),
+                                child: Text(
+                                  accountText(
                                     context,
-                                    'Show or hide password',
-                                    'إظهار أو إخفاء كلمة المرور',
-                                  ),
-                                  onPressed: () =>
-                                      setState(() => _visible = !_visible),
-                                  icon: PharmaIcon(
-                                    _visible
-                                        ? Icons.visibility_off
-                                        : Icons.visibility,
+                                    _passwordFallback
+                                        ? 'Hide password sign-in'
+                                        : 'Use password instead',
+                                    _passwordFallback
+                                        ? 'إخفاء الدخول بكلمة المرور'
+                                        : 'استخدام كلمة المرور بدلاً من البصمة',
                                   ),
                                 ),
                               ),
-                              validator: (value) => (value ?? '').isEmpty
-                                  ? accountText(context, 'Required', 'مطلوب')
-                                  : null,
-                            ),
-                            const SizedBox(height: 24),
-                            PharmaGlassButton(
-                              onPressed: state.busy ? null : signIn,
-                              child: Text(
-                                accountText(context, 'Sign in', 'تسجيل الدخول'),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            OutlinedButton.icon(
-                              onPressed: state.busy
-                                  ? null
-                                  : () => cubit.google(),
-                              icon: const PharmaIcon.google(size: 20),
-                              label: Text(
-                                accountText(
-                                  context,
-                                  'Continue with Google',
-                                  'الدخول باستخدام Google',
+                              TextButton(
+                                onPressed: state.busy ? null : cubit.signOut,
+                                child: Text(
+                                  accountText(
+                                    context,
+                                    'Sign out / use another account',
+                                    'تسجيل الخروج / استخدام حساب آخر',
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
+                            if (!locked || _passwordFallback) ...[
+                              PharmaGlassInput(
+                                controller: _username,
+                                enabled: !state.busy,
+                                autofillHints: const [AutofillHints.username],
+                                textInputAction: TextInputAction.next,
+                                decoration: InputDecoration(
+                                  labelText: accountText(
+                                    context,
+                                    'Username',
+                                    'اسم المستخدم',
+                                  ),
+                                  prefixIcon: const PharmaIcon(
+                                    Icons.person_outline,
+                                  ),
+                                ),
+                                validator: (value) =>
+                                    (value ?? '').trim().isEmpty
+                                    ? accountText(context, 'Required', 'مطلوب')
+                                    : null,
+                              ),
+                              const SizedBox(height: 16),
+                              PharmaGlassInput(
+                                controller: _password,
+                                enabled: !state.busy,
+                                obscureText: !_visible,
+                                enableSuggestions: false,
+                                autocorrect: false,
+                                autofillHints: const [AutofillHints.password],
+                                onFieldSubmitted: (_) {
+                                  if (!state.busy) unawaited(signIn());
+                                },
+                                decoration: InputDecoration(
+                                  labelText: accountText(
+                                    context,
+                                    'Password',
+                                    'كلمة المرور',
+                                  ),
+                                  prefixIcon: const PharmaIcon(
+                                    Icons.lock_outline,
+                                  ),
+                                  suffixIcon: IconButton(
+                                    tooltip: accountText(
+                                      context,
+                                      'Show or hide password',
+                                      'إظهار أو إخفاء كلمة المرور',
+                                    ),
+                                    onPressed: () =>
+                                        setState(() => _visible = !_visible),
+                                    icon: PharmaIcon(
+                                      _visible
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                    ),
+                                  ),
+                                ),
+                                validator: (value) => (value ?? '').isEmpty
+                                    ? accountText(context, 'Required', 'مطلوب')
+                                    : null,
+                              ),
+                              const SizedBox(height: 24),
+                              PharmaGlassButton(
+                                onPressed: state.busy ? null : signIn,
+                                child: Text(
+                                  accountText(
+                                    context,
+                                    'Sign in',
+                                    'تسجيل الدخول',
+                                  ),
+                                ),
+                              ),
+                            ],
+                            if (!locked) ...[
+                              const SizedBox(height: 12),
+                              OutlinedButton.icon(
+                                onPressed: state.busy
+                                    ? null
+                                    : () => cubit.google(),
+                                icon: const PharmaIcon.google(size: 20),
+                                label: Text(
+                                  accountText(
+                                    context,
+                                    'Continue with Google',
+                                    'الدخول باستخدام Google',
+                                  ),
+                                ),
+                              ),
+                            ],
                             if (state.busy)
                               const Padding(
                                 padding: EdgeInsets.only(top: 16),
                                 child: LinearProgressIndicator(),
                               ),
-                            const SizedBox(height: 20),
-                            Text(
-                              accountText(
-                                context,
-                                'Use Google after linking it to your existing account.',
-                                'استخدم Google بعد ربطه بحسابك الحالي.',
+                            if (!locked) ...[
+                              const SizedBox(height: 20),
+                              Text(
+                                accountText(
+                                  context,
+                                  'Use Google after linking it to your existing account.',
+                                  'استخدم Google بعد ربطه بحسابك الحالي.',
+                                ),
+                                style: Theme.of(context).textTheme.bodySmall,
                               ),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
+                            ],
                           ],
                         ),
                       ),

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-22 — durable sessions, fresh biometric unlock and desktop callbacks
+
+- Await native session persistence before accepting login/switch success; remove
+  mixed-algorithm Android storage and duplicate biometric refresh-token writes.
+- Require an explicit OS biometric check for every unlock. Show saved-session lock
+  separately from login, with password fallback; preserve lock across refresh/retry.
+- Add Windows per-user custom OAuth protocol/instance forwarding and bounded
+  account-connection retry. Actual Windows close/reopen retains the ready session.
+- Keep back/workspace and actions horizontal on phones; use a clear translation
+  icon. Analysis clean, 189 tests/three skips, six Edge tests; supported builds pass.
+- Android updated/opened; Web published to existing Worker. Hardware biometric/
+  mobile relaunch and Google consent remain pending owner confirmation.
+
 ## 2026-12-22 — direct Run configuration on every platform
 
 - Fix main's missing-config catalog screen when Run is launched without defines:

@@ -18,14 +18,15 @@ Future<void> main() async {
     return;
   }
   final config = await PublicRuntimeConfig.load();
+  final sessionStorage = kIsWeb
+      ? null
+      : SecureSessionStorage(host: Uri.parse(config.url).host);
   await Supabase.initialize(
     url: config.url,
     publishableKey: config.publishableKey,
     authOptions: FlutterAuthClientOptions(
       persistSession: true,
-      localStorage: kIsWeb
-          ? null
-          : SecureSessionStorage(host: Uri.parse(config.url).host),
+      localStorage: sessionStorage,
       authFlowType: AuthFlowType.pkce,
     ),
   );
@@ -33,6 +34,7 @@ Future<void> main() async {
   runApp(
     AccountRuntimeApp(
       client: Supabase.instance.client,
+      sessionStorage: sessionStorage,
       catalog: services<GlobalCatalogRepository>(),
     ),
   );

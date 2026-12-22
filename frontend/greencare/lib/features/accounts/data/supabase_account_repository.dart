@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -6,12 +8,27 @@ import '../domain/account.dart';
 /// Supabase Auth وحده يتحقق من الأسرار؛ لا توجد كلمة مرور افتراضية أو مفتاح خدمة في التطبيق.
 class SupabaseAccountRepository
     implements AccountRepository, StaffSwitchRepository {
-  SupabaseAccountRepository(this.client);
+  SupabaseAccountRepository(this.client, {this.sessionStorage});
   final SupabaseClient client;
+  final LocalStorage? sessionStorage;
+
+  /// نجاح الدخول لا يسبق اكتمال الكتابة الآمنة؛ SDK يرسل أحداث الحفظ دون انتظارها.
+  Future<void> _persist() async {
+    final storage = sessionStorage;
+    if (storage == null) return;
+    final session = client.auth.currentSession;
+    if (session == null) {
+      await storage.removePersistedSession();
+    } else {
+      await storage.persistSession(jsonEncode(session.toJson()));
+    }
+  }
+
   @override
   bool get hasSession => client.auth.currentSession != null;
   @override
-  Stream<void> get sessionChanges => client.auth.onAuthStateChange.map((_) {});
+  Stream<void> get sessionChanges =>
+      client.auth.onAuthStateChange.asyncMap((_) => _persist());
   @override
   Future<AccountInfo> load() async => AccountInfo.fromJson(
     Map<String, dynamic>.from(
@@ -29,6 +46,7 @@ class SupabaseAccountRepository
     if (token is! String) throw const AuthException('invalid_credentials');
     // setSession يمر على خدمة Auth ويعتمد جلسة صالحة؛ لا نبني JWT أو نصطنع دوراً.
     await client.auth.setSession(token);
+    await _persist();
   }
 
   @override
@@ -77,6 +95,7 @@ class SupabaseAccountRepository
       data!['refresh_token'] as String,
       accessToken: data['access_token'] as String,
     );
+    await _persist();
     if (next.user?.id != target.userId) {
       await client.auth.signOut(scope: SignOutScope.local);
       await client.auth.setSession(
@@ -129,7 +148,14 @@ class SupabaseAccountRepository
   }
 
   @override
-  Future<void> signOut() => client.auth.signOut(scope: SignOutScope.local);
+  Future<void> signOut() async {
+    try {
+      await client.auth.signOut(scope: SignOutScope.local);
+    } finally {
+      if (!hasSession) await _persist();
+    }
+  }
+
   @override
   Future<void> provision({
     required String requestId,

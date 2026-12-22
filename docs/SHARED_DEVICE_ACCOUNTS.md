@@ -1,5 +1,14 @@
 # Persistent sessions and shared pharmacy devices
 
+2026-12-22 follow-up: personal phones retain one active user's encrypted SDK
+session until explicit logout or server invalidation. Enrolled phones show
+**Session locked**, not a fresh-login form. Each unlock calls the OS biometric
+prompt explicitly; cancelling preserves the lock. **Use password instead** opens
+the existing username/password fallback, and **Sign out / use another account**
+clears this device's session. Google is offered after explicit logout, not as a
+way around an existing biometric lock. Shared staff switching remains available
+inside an authorized pharmacy; it does not keep several users' tokens on a phone.
+
 Owner request, 2026-12-22: correct theme/Google icons, keep sign-in across app
 restarts and let several staff members share pharmacy devices quickly.
 
@@ -40,6 +49,14 @@ and backgrounding still honor optional biometric lock. When a current session
 was refreshed while locked, biometric unlock validates that current identity
 instead of replaying an obsolete saved refresh token. A new identity clears the
 previous biometric enrollment; each user can enroll again on their own account.
+There is now only one securely stored SDK session, no second biometric refresh
+token. Both secure-storage callers use the same cipher configuration, with backup
+migration and resetOnError disabled. This fixes the earlier default/biometric
+namespace conflict. Fresh local_auth verification protects UI unlock; it is not a
+claim that the session's encryption key requires biometric authorization on every
+background token refresh. No refresh operation silently opens the locked UI.
+Native repository login/switch waits for disk writes; session events wait for
+persistence before notifying account consumers. Hardware acceptance is separate.
 
 ## Switching and authorization
 
