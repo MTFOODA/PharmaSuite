@@ -6,6 +6,9 @@ widget, including dropdown and segmented-button indicators. Keep native
 IconButton/ListTile/button callbacks, tooltips and focus behavior intact.
 `lib/app/pharma_icon.dart` is the only application entry point for icon rendering;
 the source-coverage test prevents new direct `Icon(...)` calls outside it.
+The registry is deliberately final/unmodifiable rather than a const map:
+IconData equality cannot be used as const-map keys. The resumed analyzer failure
+was fixed there; do not reintroduce the const-key error.
 
 ## Source and licensing
 

@@ -22,6 +22,10 @@
 - Existing Worker published as `3ff598c6-df14-4ada-a653-58a01d999a8e`;
   12 HTTP/asset byte checks pass. No DNS, infrastructure or paid changes.
   [Layout evidence and acceptance limits](visual-verification/compact-2026-12-21/README.md).
+- Source milestone `8d27038` pushed normally to `development/supabase-runtime`;
+  [remote CI](https://github.com/MTFOODA/PharmaSuite/actions/runs/50976948973)
+  **passed**, including Web build and SQL artifact sync. Live Data API rejects
+  anonymous list RPC with HTTP401/code42501. Follow-up commit records evidence only.
 
 | Current task | Status | Acceptance boundary |
 | --- | --- | --- |

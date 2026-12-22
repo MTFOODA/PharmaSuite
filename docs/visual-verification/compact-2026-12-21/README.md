@@ -57,6 +57,9 @@ definer bodies, zero anonymous list-function grants, zero persisted fixture prod
 Security advisors return the three pre-existing warnings: public.rls_auto_enable
 anonymous/authenticated grants and disabled paid leaked-password protection.
 No new greencare warning; unrelated function and paid settings were preserved.
+Live Data API check with the existing public key returns HTTP401/code42501 for
+anonymous `workspace_records`, confirming endpoint availability and execution
+denial. No credentials or actual tenant records used in that request.
 
 ## Delivery checks
 
@@ -69,6 +72,8 @@ checks, not acceptance of all signed-in interactions or motion on hardware.
 
 Existing Worker version `3ff598c6-df14-4ada-a653-58a01d999a8e` published to
 https://pharmasuite.mtfooda.workers.dev; 12 HTTP/asset byte checks pass.
+Source milestone `8d27038` [remote CI passed](https://github.com/MTFOODA/PharmaSuite/actions/runs/50976948973),
+including formatting, analysis, tests, release Web and synchronized SQL artifact.
 
 | Artifact | SHA-256 |
 | --- | --- |
@@ -79,3 +84,6 @@ https://pharmasuite.mtfooda.workers.dev; 12 HTTP/asset byte checks pass.
 No unrelated full-device overlays, personal credentials or private account images
 are included. iOS compilation requires macOS. Browser/native capture-host limits
 from the preceding report remain unresolved; direct Figma parity is pending.
+Rechecked native Computer Use on 2026-12-22 after opening Windows: app inventory
+fails with `Computer Use native pipe is unavailable ... os error 2`. No alternate
+UI injection, security-setting change or fabricated native screenshot was used.

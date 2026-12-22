@@ -42,8 +42,13 @@ No data cleared or account/password used/reset. iOS still requires macOS.
 Worker `pharmasuite` deployed preserving vars, version
 `3ff598c6-df14-4ada-a653-58a01d999a8e`; 12 HTTP/asset checks pass, including new
 3D asset bytes and list RPC in the public bundle. No DNS/purchases. Existing
-source milestone d830bcb CI run 50858363725 passed; this milestone's remote
-CI is to be checked after normal development-branch push. Prior PR creation
+source milestone d830bcb CI run 50858363725 passed. Source milestone `8d27038`
+also passed remote CI (format, analysis, tests, release Web and SQL sync):
+https://github.com/MTFOODA/PharmaSuite/actions/runs/50976948973.
+Normal development-branch push succeeded; the follow-up documentation commit
+records delivery/CI evidence without further application changes. A public-key-only live Data API probe
+also confirms the new list RPC is available and denies anonymous execution
+with HTTP401/Postgres42501; no sign-in or tenant records used. Prior PR creation
 403 remains documented; no protections bypassed or automatic main merge.
 Visual evidence folder: docs/visual-verification/compact-2026-12-21; PNGs are
 labelled widget-test fixtures, not live acceptance. No Figma/browser or hardware
