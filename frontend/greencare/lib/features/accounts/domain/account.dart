@@ -68,6 +68,10 @@ abstract interface class BiometricSessionVault {
   Future<void> clear();
 }
 
+/// اعتماد دخول مستقل عن الجلسة: الخروج يلغي الجلسة ويترك مفتاح المرور المسجل.
+abstract interface class RememberedBiometricSignIn
+    implements BiometricSessionVault {}
+
 /// أقل بيانات لازمة لاختيار زميل في نفس الصيدلية؛ لا تتضمن بريدًا أو رموز دخول.
 class StaffIdentity {
   const StaffIdentity({

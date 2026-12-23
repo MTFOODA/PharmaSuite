@@ -39,10 +39,7 @@ void main() {
           .load();
     }
   });
-  test('3D library assets all exist and application icons use the shared entry point', () {
-    for (final name in PharmaIcon.assets.values.toSet()) {
-      expect(File('assets/icons3d/$name.png').existsSync(), true, reason: name);
-    }
+  test('application icons use the shared semantic entry point', () {
     for (final file
         in Directory('lib')
             .listSync(recursive: true)
@@ -60,7 +57,7 @@ void main() {
     }
   });
   testWidgets(
-    '3D icons inherit control size and high contrast keeps recognizable glyphs',
+    'semantic icons inherit control size and keep recognizable glyphs',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -80,7 +77,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.getSize(find.byType(PharmaIcon)), const Size(32, 32));
-      expect(find.byType(Image), findsOneWidget);
+      expect(find.byType(Image), findsNothing);
+      expect(
+        tester.widget<Icon>(find.byType(Icon)).icon,
+        Icons.inventory_2_outlined,
+      );
       await tester.pumpWidget(
         const MaterialApp(
           home: MediaQuery(
@@ -205,7 +206,7 @@ void main() {
                   format: ui.ImageByteFormat.png,
                 );
                 final file = File(
-                  '../../docs/visual-verification/compact-2026-12-21/dashboard-${width.toInt()}-${ar ? 'ar' : 'en'}-${dark ? 'dark' : 'light'}.png',
+                  '../../docs/visual-verification/refinement-2026-12-23/dashboard-${width.toInt()}-${ar ? 'ar' : 'en'}-${dark ? 'dark' : 'light'}.png',
                 );
                 await file.parent.create(recursive: true);
                 await file.writeAsBytes(bytes!.buffer.asUint8List());
@@ -320,7 +321,7 @@ void main() {
                 format: ui.ImageByteFormat.png,
               );
               final file = File(
-                '../../docs/visual-verification/compact-2026-12-21/$kind-390-${ar ? 'ar' : 'en'}-dark.png',
+                '../../docs/visual-verification/refinement-2026-12-23/$kind-390-${ar ? 'ar' : 'en'}-dark.png',
               );
               await file.parent.create(recursive: true);
               await file.writeAsBytes(bytes!.buffer.asUint8List());
@@ -366,7 +367,22 @@ class _Repository
         'demo_products': 0,
         'revenue': '0.00',
         'demo_revenue': '531.18',
-        'series': [],
+        'series': [
+          for (var i = 0; i < 7; i++)
+            {
+              'date': '2026-12-${15 + i}',
+              'revenue': '0.00',
+              'demo_revenue': [
+                '21.18',
+                '30.00',
+                '100.00',
+                '50.00',
+                '80.00',
+                '150.00',
+                '100.00',
+              ][i],
+            },
+        ],
         'recent_orders': [for (var i = 0; i < 8; i++) order(i)],
         'alerts': [for (var i = 0; i < 8; i++) alert(i)],
       });

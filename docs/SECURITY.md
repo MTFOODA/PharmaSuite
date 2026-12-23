@@ -2,9 +2,12 @@
 
 This is a security design baseline, not a completed security audit.
 
-2026-12-22: native sessions use OS secure storage, Web retains SDK browser
-storage; explicit logout clears the local session and optional biometric lock
-survives restart. Staff switching requires the selected password and both active
+2026-12-23: native sessions use OS secure storage, Web retains SDK browser
+storage. Sessions stay open until explicit logout/server invalidation; no automatic
+restart/background lock. Independent Supabase passkeys issue a fresh session
+after device verification (biometrics or PIN), never revoked-token replay.
+Only account/credential IDs are retained separately, not passwords or tokens.
+Staff switching requires the selected password and both active
 memberships; an Edge-derived actor/service-only authorizer audits the attempt.
 No passwords or multiple staff sessions are cached for bypass. New account
 identity recreates page state; stale loads cannot restore the previous account.
@@ -39,15 +42,17 @@ Flutter configuration includes only a publishable key and project URL.
 
 ## Verification state
 
-The first migration encodes RLS and grants but has not been executed or tested
-on PostgreSQL. Hosted database access remains read-only. No isolated Supabase
-branch/test project, public client key, RLS impersonation test, RPC transaction
-test or full security review is available. The historical EFS archive has not
-been restore-tested and is the only known full backup.
+Sixteen additive migrations are applied to the existing development project.
+All 43 application tables retain RLS and revoked direct writes. Latest delivery
+coverage uses an invoker wrapper, private identity/owner checks, empty search_path,
+exact fees, bounded geometry and audited idempotency. Hosted rollback tests cover
+radius/areas, retries, invalid shapes, owner-only and cross-tenant rejection;
+postflight found no test records remaining. Anonymous mutation returned 401/42501.
 
-Do not create a development bypass. Use isolated fictional Auth identities
-and memberships for testing. The owner explicitly authorized deleting only
-the named archive and checksum after new Supabase configuration verification,
-despite no alternate full backup; the current local CLI config check is not
-end-to-end verification. Do not delete before that condition or apply a hosted
-migration before target-object and authorization gates pass.
+Advisors retain three pre-existing warnings: unrelated public.rls_auto_enable
+definer grants to anon/authenticated and disabled leaked-password protection
+(paid feature). No unrelated grants or paid settings were changed. Internal
+deny-all RLS tables are intentionally accessed through narrow functions only.
+This is not an independent security audit or real-device passkey acceptance.
+Never reset accounts or weaken RLS. Archive deletion still requires the owner's
+specifically named scope and end-to-end verification; no backup was deleted here.

@@ -1,4 +1,18 @@
-# PharmaSuite shared dimensional icons
+# PharmaSuite shared semantic icons
+
+## Current owner direction — 2026-12-23
+
+`PharmaIcon` now renders recognizable original outlined glyphs using IconTheme
+size, opacity and semantic colors. Decorative 3D pictures and extruded/shader
+effects were removed from interface controls; their unused asset directory is no
+longer bundled. The PharmaSuite emblem and transparent official Google G remain.
+Sun/moon indicates the destination theme; language uses the translation glyph.
+No runtime 3D engine or icon animation dependency is needed. This supersedes the
+historical implementation below. All new controls must use this shared entry.
+
+[Current captures and acceptance limits](visual-verification/refinement-2026-12-23/README.md).
+
+## Historical dimensional artwork (retained provenance)
 
 2026-12-22 language correction: the runtime language action uses the recognizable
 translation glyph through PharmaIcon and a destination-language tooltip. Removed

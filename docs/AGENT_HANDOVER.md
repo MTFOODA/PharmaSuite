@@ -1,5 +1,74 @@
 # Agent handover
 
+## Current passkey/visual/coverage batch — 2026-12-23 (latest)
+
+Continued from ec129db. Latest owner request explicitly defers mobile installation
+and testing; do not run ADB/install/launch the phone. Preserve unrelated .metadata,
+untracked devtools_options.yaml and ignored editor settings. No account resets.
+
+Personal sessions no longer auto-lock on restart/background. Supabase passkeys
+create fresh sessions after true logout, requiring device user verification and
+discoverable registration. Retain account/key IDs only, independently per staff
+account. Disable revokes only the current account's remembered server credential.
+Logout/staff switch never retain multiple sessions or replay revoked tokens.
+The owner confirmed dashboard RP/origins saved; setup/certificate limits are in
+PHARMASUITE_DEPLOYMENT.md. API experimental, isolated in passkey_session_vault;
+Web uses native WebAuthn adapter. iOS passkey path stays unsupported until genuine
+Apple team/Associated Domains setup, and iOS builds need macOS. New native/Web
+ceremonies have mocked regression coverage, not physical acceptance.
+
+Shared semantic outlined icons replace decorative 3D UI assets (archived source
+and license preserved). Emblem/Google G retained. Smooth chart marker/tooltip
+tracks selected actual day in both axes, counters animate presentation only;
+reduced motion bypasses animation. Final captures reviewed for typography and
+two-column compact metrics. Sixteen labelled widget images and 17-screen checklist
+under visual-verification/refinement-2026-12-23; not live Figma comparisons.
+CUA browser/native host unavailable and direct Figma retrieval failed. Exact
+composition/motion parity remains pending; never label all 17 visually complete.
+
+Settings embeds location summary/add form, removes redundant route shortcuts,
+adds explicit foreground GPS/manual coordinates and radius/named-area coverage.
+Migration 20261223050506 applied once via existing CLI Management API connection.
+Sixteen migrations/43 RLS tables; previous six-argument RPC retained. Hosted
+rollback test covers geometry, exact fee, area normalization, retries/conflicts,
+owner-only/cross-tenant isolation. Postflight zero fixture leftovers, zero missing
+RLS or settings direct writes; anonymous Data API new RPC returns401/42501.
+Security advisors unchanged: public.rls_auto_enable anon/authenticated definer
+grants and paid leaked-password protection warning; no unrelated/paid changes.
+
+Default DNS intermittently fails despite working network. Ignored task-only Node
+DNS preload and API-only CONNECT relay use 1.1.1.1 while preserving hostname/TLS
+verification and existing CLI auth; no OS DNS change or app backend was added.
+Do not commit temporary relays/logs or print stored credentials/session details.
+Read-only local Dart inspection reached AccountPhase.ready on Windows; no identity
+or tokens emitted. No fresh Google consent/hardware passkey acceptance claimed.
+
+Remaining independent product scope: authoritative licensed Egyptian medicine/
+price evidence, full persistent customer checkout/favorites and complete order
+processing. Preserve the existing verification/publication gates and scenario
+data; never turn community candidates or synthetic prices into verified products.
+
+Final delivery evidence follows; older auto-lock/3D notes below are historical.
+
+### Final local/hosted delivery checks
+
+- Analysis clean; full suite 196 pass / three opt-in live skips. Eight Node
+  tests pass; SQL aggregate sync and formatting (112 Dart files) pass.
+- Web release, Windows debug and Android debug APK build successfully. APK built
+  only; no mobile installation/launch/test. iOS unsupported on this Windows host.
+- Final Windows process3028 is visible/responding; read-only Dart inspection
+  shows AccountPhase.ready with the saved account. No tokens/identity printed.
+- Worker `a608dfb8-7ef8-420c-b5d9-d8813bef3b1a` deployed with --keep-vars after
+  successful dry-run. URL https://pharmasuite.mtfooda.workers.dev.
+- All 13 deployed HTTP/asset checks pass, including exact release bytes,
+  public config, callback SPA, WebAuthn adapter and Android credential association.
+- SHA256 Web main.dart.js:
+  `bd837c727556a37f808216eb22002c6e701bfbe47c9d9336ea698f8cb5642a8e`;
+  APK `5afde2e0795eec36a8ef419b91ef6d0d8b2f358a77f53816b1170752f6f4654a`;
+  Windows kernel `abebd14ccd4defebf22828aceee2f1a5ed33e9ae02d2dcc539e5cbaf9589ad87`.
+- Expected nonfatal build notices: plugin CupertinoIcons font reference, NuGet
+  cached/download fallback and Wasm dry-run information. These did not fail builds.
+
 ## Session recovery, explicit biometrics and desktop OAuth — 2026-12-22 (latest)
 
 Owner subsequently confirmed: biometric prompt appears, mobile account stays

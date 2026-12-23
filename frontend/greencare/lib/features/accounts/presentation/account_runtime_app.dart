@@ -4,7 +4,6 @@ import '../../../app/pharma_design.dart';
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -37,7 +36,7 @@ import '../../operations/presentation/pos_page.dart';
 import '../../operations/presentation/workspace_records_page.dart';
 import '../../operations/presentation/pharmacy_settings_page.dart';
 import '../../operations/data/pharmacy_settings_repository.dart';
-import '../data/biometric_session_vault.dart';
+import '../data/passkey_session_vault.dart';
 import 'staff_switch_dialog.dart';
 import '../data/supabase_account_repository.dart';
 import '../domain/account.dart';
@@ -69,8 +68,7 @@ class AccountRuntimeApp extends StatefulWidget {
   State<AccountRuntimeApp> createState() => _AccountRuntimeAppState();
 }
 
-class _AccountRuntimeAppState extends State<AccountRuntimeApp>
-    with WidgetsBindingObserver {
+class _AccountRuntimeAppState extends State<AccountRuntimeApp> {
   late final AccountCubit _account;
   late final GoRouter _router;
   late final StreamSubscription<AccountState> _subscription;
@@ -138,7 +136,6 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _locale = widget.locale;
     _account = AccountCubit(
       widget.repository ??
@@ -146,7 +143,12 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
             widget.client,
             sessionStorage: widget.sessionStorage,
           ),
-      widget.vault ?? AndroidBiometricSessionVault(widget.client),
+      widget.vault ??
+          SupabasePasskeySessionVault(
+            widget.client,
+            projectHost: Uri.parse(widget.client.rest.url).host,
+            sessionStorage: widget.sessionStorage,
+          ),
     );
     _subscription = _account.stream.listen((_) => _changes.value++);
     _router = GoRouter(
@@ -373,6 +375,11 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
               builder: (_, state) => PharmacySettingsPage(
                 session: _session(_access(state)!),
                 repository: SupabasePharmacySettingsRepository(widget.client),
+                locationSummary: _PharmacyHome(
+                  client: widget.client,
+                  access: _access(state)!,
+                  embedded: true,
+                ),
               ),
             ),
             _accountRoute(
@@ -424,13 +431,7 @@ class _AccountRuntimeAppState extends State<AccountRuntimeApp>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!kIsWeb && state == AppLifecycleState.paused) _account.lock();
-  }
-
-  @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _subscription.cancel();
     _account.close();
     _router.dispose();
@@ -746,15 +747,22 @@ class _AccountLoginPageState extends State<AccountLoginPage> {
                             ),
                             const SizedBox(height: 24),
                             if (state.error) _error(context),
-                            if (state.biometricEnabled) ...[
+                            if (state.biometricEnabled ||
+                                (state.biometricAvailable &&
+                                    cubit.vault
+                                        is RememberedBiometricSignIn)) ...[
                               OutlinedButton.icon(
                                 onPressed: state.busy ? null : cubit.unlock,
                                 icon: const PharmaIcon(Icons.fingerprint),
                                 label: Text(
                                   accountText(
                                     context,
-                                    'Unlock with fingerprint',
-                                    'الدخول بالبصمة',
+                                    cubit.vault is RememberedBiometricSignIn
+                                        ? 'Sign in with fingerprint / passkey'
+                                        : 'Unlock with fingerprint',
+                                    cubit.vault is RememberedBiometricSignIn
+                                        ? 'الدخول بالبصمة / مفتاح مرور'
+                                        : 'الدخول بالبصمة',
                                   ),
                                 ),
                               ),
@@ -1639,15 +1647,15 @@ class _AccountSecurityPageState extends State<AccountSecurityPage> {
                               title: Text(
                                 accountText(
                                   context,
-                                  'Fingerprint sign-in',
-                                  'الدخول بالبصمة',
+                                  'Fingerprint / passkey sign-in',
+                                  'الدخول بالبصمة / مفتاح مرور',
                                 ),
                               ),
                               subtitle: Text(
                                 accountText(
                                   context,
-                                  'This Android device only. Signing out disables it.',
-                                  'على جهاز Android ده فقط. تسجيل الخروج يلغي تفعيلها.',
+                                  'Enroll once to sign in after logout. Your device verifies with biometrics or its screen lock. Disable here to revoke this passkey.',
+                                  'فعّلها مرة للدخول بعد تسجيل الخروج. يتحقق الجهاز بالبصمة أو قفل الشاشة. عطّلها من هنا لإلغاء مفتاح المرور.',
                                 ),
                               ),
                               value: state.biometricEnabled,
@@ -1674,9 +1682,14 @@ class _AccountSecurityPageState extends State<AccountSecurityPage> {
 }
 
 class _PharmacyHome extends StatefulWidget {
-  const _PharmacyHome({required this.client, required this.access});
+  const _PharmacyHome({
+    required this.client,
+    required this.access,
+    this.embedded = false,
+  });
   final SupabaseClient client;
   final PharmacyAccess access;
+  final bool embedded;
   @override
   State<_PharmacyHome> createState() => _PharmacyHomeState();
 }
@@ -1699,136 +1712,96 @@ class _PharmacyHomeState extends State<_PharmacyHome> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text(
-          widget.access.name,
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        const SizedBox(height: 20),
-        FutureBuilder(
-          future: _overview,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) return _error(context);
-            if (!snapshot.hasData) return const LinearProgressIndicator();
-            final values = Map<String, dynamic>.from(snapshot.data as Map);
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (final key in [
-                  'products',
-                  'locations',
-                  'staff',
-                  'available_units',
-                  'orders',
-                ])
-                  SizedBox(
-                    width: 180,
-                    child: PharmaGlassCard(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          children: [
-                            Text(
-                              '${values[key]}',
-                              style: Theme.of(context).textTheme.headlineSmall,
+  Widget build(BuildContext context) => ListView(
+    shrinkWrap: widget.embedded,
+    primary: !widget.embedded,
+    physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
+    padding: widget.embedded ? EdgeInsets.zero : const EdgeInsets.all(24),
+    children: [
+      Text(
+        widget.access.name,
+        style: Theme.of(context).textTheme.headlineMedium,
+      ),
+      const SizedBox(height: 20),
+      FutureBuilder(
+        future: _overview,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) return _error(context);
+          if (!snapshot.hasData) return const LinearProgressIndicator();
+          final values = Map<String, dynamic>.from(snapshot.data as Map);
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final key in [
+                'products',
+                'locations',
+                'staff',
+                'available_units',
+                'orders',
+              ])
+                SizedBox(
+                  width: 180,
+                  child: PharmaGlassCard(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        children: [
+                          Text(
+                            '${values[key]}',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          Text(switch (key) {
+                            'products' => accountText(
+                              context,
+                              'Products',
+                              'المنتجات',
                             ),
-                            Text(switch (key) {
-                              'products' => accountText(
-                                context,
-                                'Products',
-                                'المنتجات',
-                              ),
-                              'locations' => accountText(
-                                context,
-                                'Locations',
-                                'المواقع',
-                              ),
-                              'staff' => accountText(
-                                context,
-                                'Staff',
-                                'الفريق',
-                              ),
-                              'available_units' => accountText(
-                                context,
-                                'Available units',
-                                'الوحدات المتاحة',
-                              ),
-                              _ => accountText(context, 'Orders', 'الطلبات'),
-                            }),
-                          ],
-                        ),
+                            'locations' => accountText(
+                              context,
+                              'Locations',
+                              'المواقع',
+                            ),
+                            'staff' => accountText(context, 'Staff', 'الفريق'),
+                            'available_units' => accountText(
+                              context,
+                              'Available units',
+                              'الوحدات المتاحة',
+                            ),
+                            _ => accountText(context, 'Orders', 'الطلبات'),
+                          }),
+                        ],
                       ),
                     ),
                   ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 20),
-        for (final route in <(String, String, String, IconData)>[
-          if (widget.access.role != 'cashier') ...[
-            ('/inventory', 'Inventory', 'المخزون', Icons.inventory_2_outlined),
-            ('/shelves', 'Smart Shelves', 'الأرفف الذكية', Icons.shelves),
-          ],
-          if (['owner', 'pharmacist'].contains(widget.access.role)) ...[
-            (
-              '/catalog',
-              'Product Catalog',
-              'كتالوج المنتجات',
-              Icons.medication_outlined,
-            ),
-            (
-              '/suppliers',
-              'Suppliers and purchases',
-              'الموردون والمشتريات',
-              Icons.local_shipping_outlined,
-            ),
-          ],
-          if (widget.access.canProvisionStaff)
-            (
-              '/staff',
-              'Staff accounts',
-              'حسابات الفريق',
-              Icons.groups_outlined,
-            ),
-        ])
-          PharmaGlassCard(
-            child: ListTile(
-              leading: PharmaIcon(route.$4),
-              title: Text(accountText(context, route.$2, route.$3)),
-              trailing: const PharmaIcon(Icons.arrow_forward),
-              onTap: () => context.go(
-                '${route.$1}?pharmacy=${widget.access.pharmacyId}',
-              ),
-            ),
-          ),
-        if (widget.access.role == 'owner')
-          OutlinedButton.icon(
-            onPressed: () async {
-              final saved = await showGreenCareDialog<bool>(
-                context: context,
-                builder: (_) => _LocationDialog(
-                  client: widget.client,
-                  pharmacyId: widget.access.pharmacyId,
                 ),
-              );
-              if (saved == true && mounted) setState(_load);
-            },
-            icon: const PharmaIcon(Icons.add_location_alt_outlined),
-            label: Text(
-              accountText(
-                context,
-                'Add pharmacy / warehouse location',
-                'إضافة موقع صيدلية / مخزن',
+            ],
+          );
+        },
+      ),
+      const SizedBox(height: 20),
+      if (widget.access.role == 'owner')
+        OutlinedButton.icon(
+          onPressed: () async {
+            final saved = await showGreenCareDialog<bool>(
+              context: context,
+              builder: (_) => _LocationDialog(
+                client: widget.client,
+                pharmacyId: widget.access.pharmacyId,
               ),
+            );
+            if (saved == true && mounted) setState(_load);
+          },
+          icon: const PharmaIcon(Icons.add_location_alt_outlined),
+          label: Text(
+            accountText(
+              context,
+              'Add pharmacy / warehouse location',
+              'إضافة موقع صيدلية / مخزن',
             ),
           ),
-      ],
-    ),
+        ),
+    ],
   );
 }
 

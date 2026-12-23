@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-23
+
+- Added independent Supabase passkey login after logout with required device
+  verification, account-scoped credential metadata and no revoked-session replay.
+  Personal sessions stay open until explicit logout/server invalidation.
+- Replaced decorative interface icons with shared semantic glyphs; preserved
+  emblem/Google mark. Added interactive smooth sales chart and animated counters.
+- Simplified Settings, added explicit current location/manual coordinates and
+  radius/named-area delivery coverage through audited owner-only RPCs.
+- Applied additive migration 16; rollback integration/tenant/idempotency checks
+  pass. Added native WebAuthn adapter tests and labelled responsive screenshots.
+  Phone testing deferred; full visual parity/native passkey acceptance pending.
+
 ## 2026-12-22 — durable sessions, fresh biometric unlock and desktop callbacks
 
 - Await native session persistence before accepting login/switch success; remove

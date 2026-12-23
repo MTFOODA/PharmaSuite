@@ -8,9 +8,7 @@ const files = ['index.html', 'main.dart.js', 'manifest.json', 'flutter_bootstrap
   'assets/config/runtime.public.json',
   'assets/assets/brand/pharmasuite-emblem-3d-v2.png', 'icons/Icon-192.png',
   'assets/assets/backgrounds/pharma-light.png', 'assets/assets/backgrounds/pharma-dark.png',
-  'assets/assets/icons3d/cube.png', 'assets/assets/icons3d/bag.png',
-  'assets/assets/brand/google-g.png', 'assets/assets/icons3d/sun.png', 'assets/assets/icons3d/moon.png',
-  'assets/assets/icons3d/provenance.json'];
+  'assets/assets/brand/google-g.png', 'passkey_bridge.js', '.well-known/assetlinks.json'];
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 for (const file of files) {
   const response = await fetch(`${base}/${file}`, { cache: 'no-store' });
@@ -20,6 +18,13 @@ for (const file of files) {
   assert.equal(hash(remote), hash(local), `${file} differs from verified release`);
   if (file === 'index.html') assert.match(remote.toString(), /<title>PharmaSuite<\/title>/);
   if (file === 'manifest.json') assert.equal(JSON.parse(remote).name, 'PharmaSuite');
+  if (file === '.well-known/assetlinks.json') {
+    assert.match(response.headers.get('content-type') ?? '', /application\/json/);
+    const links = JSON.parse(remote);
+    assert.equal(links[0].target.package_name, 'com.example.greencare');
+    assert.ok(links[0].relation.includes('delegate_permission/common.get_login_creds'));
+    assert.ok(links[0].target.sha256_cert_fingerprints.length > 0);
+  }
   if (file === 'assets/config/runtime.public.json') {
     const config = JSON.parse(remote);
     assert.deepEqual(Object.keys(config).sort(), ['SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_URL']);

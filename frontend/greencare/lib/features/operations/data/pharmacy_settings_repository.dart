@@ -41,6 +41,11 @@ class SupabasePharmacySettingsRepository implements PharmacySettingsRepository {
             'p_phone': values['phone'],
             'p_delivery_enabled': values['delivery_enabled'],
             'p_delivery_fee': values['delivery_fee'],
+            'p_latitude': values['latitude'],
+            'p_longitude': values['longitude'],
+            'p_coverage_mode': values['delivery_coverage_mode'] ?? 'none',
+            'p_radius_km': values['delivery_radius_km'],
+            'p_areas': values['delivery_areas'] ?? <String>[],
           },
         );
   }

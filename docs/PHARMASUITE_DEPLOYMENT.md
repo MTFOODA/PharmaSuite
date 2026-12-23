@@ -1,5 +1,32 @@
 # PharmaSuite development deployment
 
+## Passkeys and coverage refinement — 2026-12-23
+
+Migration 16 (`20261223050506_delivery_coverage_and_location`) is applied and
+rollback-tested. Preserve it and the original six-argument settings RPC; do not
+reapply/recreate migrations. Existing accounts/prices/RLS were not reset.
+
+Owner confirmed enabling Passkeys with display name PharmaSuite and RP ID
+`pharmasuite.mtfooda.workers.dev`. Origins:
+`https://pharmasuite.mtfooda.workers.dev` and
+`android:apk-key-hash:rKmKJU5vn6s6GMV4BfIqp4hnsMKBMkDQ_piMIUtAlNU`.
+`.well-known/assetlinks.json` associates `com.example.greencare` with actual debug
+certificate SHA-256:
+`AC:A9:8A:25:4E:6F:9F:AB:3A:18:C5:78:05:F2:2A:A7:88:67:B0:C2:81:32:40:D0:FE:98:8C:21:4B:40:94:D5`.
+Release/Play signing needs its real additional certificate/origin, never wildcard
+origins. iOS needs genuine Apple team/Associated Domains and macOS build setup.
+
+Web loads the original local adapter before Flutter and delegates to native
+navigator.credentials; no external CDN/custom signing implementation. SDK 2.18.5
+passkeys are experimental and isolated. See [current session/account
+behavior](SHARED_DEVICE_ACCOUNTS.md). Physical enrollment/sign-in is pending;
+the owner deferred mobile installation/testing. No phone action in this batch.
+
+Foreground GPS permission is requested only on Use current location; Web needs
+HTTPS/permission and Windows needs OS location services. Manual coordinates
+remain available. No automatic save or background tracking occurs. Delivery
+coverage preferences do not imply that customer checkout is complete.
+
 2026-12-22: native secure session persistence and same-pharmacy staff switching
 are implemented. See [user steps, authorization and test boundaries](SHARED_DEVICE_ACCOUNTS.md).
 Migration 15 and the existing account-login Edge update are applied; no Auth

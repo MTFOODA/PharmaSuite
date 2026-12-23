@@ -1,5 +1,25 @@
 # PharmaSuite pharmaceutical glass design system
 
+## Current interaction refinement — 2026-12-23
+
+Semantic outlined icons replace unrelated decorative pictures globally. Glass
+materials, backgrounds, emblem, contrast and shared motion tokens are preserved.
+`PharmaSalesChart` renders a smooth non-overshooting curve, gradient fill, dashed
+axes and bundled application typography. Mouse/touch/keyboard selection moves
+the marker and actual nearest-day amount together in both axes (100ms ease-out).
+`PharmaAnimatedNumber` animates presentation from integer source values (650ms
+ease-out); financial calculations remain exact server/decimal arithmetic.
+Reduced-motion settings make both transitions immediate. No permanent animation
+loop or extra animation engine was introduced.
+
+Settings embeds location statistics and the existing add-location form instead
+of repeating five sidebar routes. Explicit foreground GPS selection, editable
+coordinates and radius/named-area delivery preferences use protected settings RPCs.
+Coverage settings do not claim that customer delivery checkout is complete.
+See [latest evidence](visual-verification/refinement-2026-12-23/README.md).
+
+Earlier dated implementation notes below describe historical versions.
+
 2026-12-21/22: dashboard metrics now stay two per row on phones/mobile web;
 three-row previews navigate to complete searchable, filtered server-paged lists.
 All application-owned icons share `PharmaIcon`: local licensed 3dicons artwork

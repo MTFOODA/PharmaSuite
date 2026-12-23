@@ -1,5 +1,11 @@
 # GreenCare agent instructions
 
+2026-12-23 owner refinement: use simple semantic outlined/color-aware icons;
+the earlier decorative 3D interface artwork is archived, not bundled at runtime.
+Personal sessions stay open until explicit logout/server invalidation. Independent
+Supabase passkeys allow fresh verified sign-in after logout; never replay a revoked
+session. Mobile installation and hardware testing are deferred at the owner's request.
+
 Use the centralized `PharmaIcon` for all new application-owned interface icons;
 read `docs/PHARMA_3D_ICONS.md`. Preserve the brand emblem, meaningful control
 shapes and the high-contrast accessibility fallback. Mobile dashboard previews

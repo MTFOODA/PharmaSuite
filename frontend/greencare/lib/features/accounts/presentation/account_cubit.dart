@@ -60,7 +60,6 @@ class AccountCubit extends Cubit<AccountState> {
     final generation = ++_generation;
     try {
       final enabled = await vault.enabled().timeout(loadTimeout);
-      if (restore && enabled) _requiresUnlock = true;
       final available = await vault.supported().timeout(
         loadTimeout,
         onTimeout: () => false,
@@ -82,7 +81,7 @@ class AccountCubit extends Cubit<AccountState> {
         if (!isClosed && generation == _generation) {
           emit(
             AccountState(
-              phase: enabled ? AccountPhase.locked : AccountPhase.signedOut,
+              phase: AccountPhase.signedOut,
               biometricEnabled: enabled,
               biometricAvailable: available,
             ),
@@ -175,6 +174,7 @@ class AccountCubit extends Cubit<AccountState> {
     String password,
   ) => _run(() async {
     await directory.switchStaff(pharmacyId, target, password);
+    if (vault is RememberedBiometricSignIn) return;
     // لا تنتقل بصمة المستخدم السابق إلى حساب زميله على الجهاز المشترك.
     try {
       await vault.clear();
@@ -195,13 +195,13 @@ class AccountCubit extends Cubit<AccountState> {
   Future<bool> changePassword(String oldPassword, String newPassword) =>
       _run(() async {
         await repository.changePassword(oldPassword, newPassword);
-        await vault.clear();
+        if (vault is! RememberedBiometricSignIn) await vault.clear();
       });
   Future<bool> setBiometrics(bool enabled) =>
       _run(enabled ? vault.enroll : vault.clear);
   Future<bool> signOut() => _run(() async {
     try {
-      await vault.clear();
+      if (vault is! RememberedBiometricSignIn) await vault.clear();
     } on Exception {
       // إبطال جلسة الخادم يستمر حتى عند تعطل مفتاح خزنة الجهاز.
     }

@@ -86,6 +86,8 @@ void main() {
     expect(restarted.state.account!.userId, 'current');
     vault.enrolled = true;
     await restarted.load(restore: true);
+    expect(restarted.state.phase, AccountPhase.ready);
+    restarted.lock();
     expect(restarted.state.phase, AccountPhase.locked);
     accounts.events.add(null);
     await Future<void>.delayed(Duration.zero);
@@ -190,10 +192,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final image = tester.widget<Image>(find.byType(Image));
         expect(
-          ((image.image as ResizeImage).imageProvider as AssetImage).assetName,
-          'assets/icons3d/${dark ? 'sun' : 'moon'}.png',
+          tester.widget<Icon>(find.byType(Icon)).icon,
+          dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
         );
         expect(
           tester

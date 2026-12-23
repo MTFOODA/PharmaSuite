@@ -220,6 +220,7 @@ void main() {
       addTearDown(repository.dispose);
       addTearDown(cubit.close);
       await cubit.load(restore: true);
+      cubit.lock();
       await tester.pumpWidget(
         BlocProvider.value(
           value: cubit,

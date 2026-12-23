@@ -1,5 +1,15 @@
 # Approved design audit
 
+## Semantic icons, chart and settings — 2026-12-23
+
+Owner screenshots govern this refinement; [current evidence and all-screen
+checklist](visual-verification/refinement-2026-12-23/README.md) records sixteen
+labelled widget captures. Updated chart selection/counters and settings behavior
+have interaction regression tests. The available browser/native capture host
+was unavailable and direct Figma retrieval failed. No current interactive Figma
+timing measurement or side-by-side runtime parity is claimed. All-screen visual
+and hardware animation acceptance remains pending; mobile testing is deferred.
+
 ## Compact records / 3D icon follow-up — 2026-12-22
 
 Owner's latest mobile screenshot prompted two-column KPIs and three-row alert/

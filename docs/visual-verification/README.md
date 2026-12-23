@@ -1,5 +1,12 @@
 # Visual and motion verification
 
+Latest: [2026-12-23 semantic icons, interactive chart and settings](refinement-2026-12-23/README.md).
+Sixteen widget captures cover dashboard 1440/768/390, both languages/themes,
+plus compact orders/alerts. They are fictional regression fixtures, not live
+Figma comparisons. Direct visual/motion acceptance remains pending; the owner
+deferred physical mobile testing. The newer semantic icon direction supersedes
+the dimensional artwork described in older reports below.
+
 Latest account follow-up: [2026-12-22 session and staff-picker report](accounts-2026-12-22/README.md)
 contains four labelled fictional-account renders and theme/Google icon checks.
 Direct browser/native visual, biometric and Google consent acceptance remain

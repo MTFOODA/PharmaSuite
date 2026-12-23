@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/greencare_motion.dart';
 import '../../../app/management_navigation.dart';
 import '../../../app/pharma_design.dart';
+import '../../../app/pharma_sales_chart.dart';
 import '../../../app/pharmasuite_brand.dart';
 import '../../dev_sessions/domain/dev_session.dart';
 import '../../pricing/domain/egp_price.dart';
@@ -91,22 +92,23 @@ class PharmacyWorkspacePage extends StatelessWidget {
                         icon: const PharmaIcon(Icons.add),
                         label: Text(t('New sale', 'عملية بيع جديدة')),
                       ),
-                    DropdownButton<int>(
-                      icon: const PharmaIcon(Icons.keyboard_arrow_down),
-                      value: state.days,
-                      items: [
-                        for (final day in [7, 30, 90])
-                          DropdownMenuItem(
-                            value: day,
-                            child: Text(t('Last $day days', 'آخر $day يوم')),
-                          ),
-                      ],
-                      onChanged: (days) {
-                        if (days != null) {
-                          context.read<WorkspaceCubit>().load(days);
-                        }
-                      },
-                    ),
+                    if (section != ManagementSection.dashboard)
+                      DropdownButton<int>(
+                        icon: const PharmaIcon(Icons.keyboard_arrow_down),
+                        value: state.days,
+                        items: [
+                          for (final day in [7, 30, 90])
+                            DropdownMenuItem(
+                              value: day,
+                              child: Text(t('Last $day days', 'آخر $day يوم')),
+                            ),
+                        ],
+                        onChanged: (days) {
+                          if (days != null) {
+                            context.read<WorkspaceCubit>().load(days);
+                          }
+                        },
+                      ),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -237,8 +239,16 @@ class PharmacyWorkspacePage extends StatelessWidget {
                                         fit: BoxFit.scaleDown,
                                         alignment:
                                             AlignmentDirectional.centerStart,
-                                        child: Text(
-                                          item.$2,
+                                        child: PharmaAnimatedNumber(
+                                          value: item.$2.contains('EGP')
+                                              ? EgpAmount.parse(
+                                                  item.$2.replaceAll(
+                                                    ' EGP',
+                                                    '',
+                                                  ),
+                                                ).minor
+                                              : int.parse(item.$2),
+                                          money: item.$2.contains('EGP'),
                                           style: Theme.of(context)
                                               .textTheme
                                               .headlineSmall,
@@ -257,7 +267,12 @@ class PharmacyWorkspacePage extends StatelessWidget {
                 ],
                 if (section == ManagementSection.dashboard ||
                     section == ManagementSection.reports) ...[
-                  SalesOverviewCard(data: data),
+                  SalesOverviewCard(
+                    data: data,
+                    days: state.days,
+                    onDaysChanged: (days) =>
+                        context.read<WorkspaceCubit>().load(days),
+                  ),
                   const SizedBox(height: 20),
                   if (section == ManagementSection.reports)
                     PharmaGlassTable(
@@ -433,8 +448,15 @@ class OperationsScaffold extends StatelessWidget {
 }
 
 class SalesOverviewCard extends StatefulWidget {
-  const SalesOverviewCard({required this.data, super.key});
+  const SalesOverviewCard({
+    required this.data,
+    this.days = 7,
+    this.onDaysChanged,
+    super.key,
+  });
   final WorkspaceSnapshot data;
+  final int days;
+  final ValueChanged<int>? onDaysChanged;
   @override
   State<SalesOverviewCard> createState() => _SalesOverviewCardState();
 }
@@ -444,15 +466,14 @@ class _SalesOverviewCardState extends State<SalesOverviewCard> {
   @override
   Widget build(BuildContext context) {
     String t(String en, String ar) => operationText(context, en, ar);
-    final points = widget.data
-        .rows('series')
+    final series = widget.data.rows('series');
+    final values = series
         .map(
           (r) =>
               EgpAmount.parse(r[_demo ? 'demo_revenue' : 'revenue'].toString())
                   .minor,
         )
         .toList();
-    final color = Theme.of(context).colorScheme.primary;
     return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -461,7 +482,7 @@ class _SalesOverviewCardState extends State<SalesOverviewCard> {
           children: [
             Wrap(
               alignment: WrapAlignment.spaceBetween,
-              spacing: 16,
+              spacing: 20,
               runSpacing: 12,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -469,6 +490,21 @@ class _SalesOverviewCardState extends State<SalesOverviewCard> {
                   t('Sales overview', 'نظرة على المبيعات'),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
+                if (widget.onDaysChanged != null)
+                  DropdownButton<int>(
+                    value: widget.days,
+                    icon: const PharmaIcon(Icons.keyboard_arrow_down),
+                    items: [
+                      for (final days in [7, 30, 90])
+                        DropdownMenuItem(
+                          value: days,
+                          child: Text(t('Last $days days', 'آخر $days يوم')),
+                        ),
+                    ],
+                    onChanged: (days) {
+                      if (days != null) widget.onDaysChanged!(days);
+                    },
+                  ),
                 SegmentedButton<bool>(
                   selectedIcon: const PharmaIcon(Icons.check_circle_outline),
                   segments: [
@@ -487,95 +523,30 @@ class _SalesOverviewCardState extends State<SalesOverviewCard> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 6),
             Text(
-              widget.data.amount(_demo ? 'demo_revenue' : 'revenue').display,
+              t('Revenue performance over time', 'أداء الإيرادات عبر الأيام'),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            PharmaAnimatedNumber(
+              value: widget.data
+                  .amount(_demo ? 'demo_revenue' : 'revenue')
+                  .minor,
+              money: true,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const SizedBox(height: 20),
-            Semantics(
-              label: t(
-                'Daily revenue chart. Values are listed in Reports.',
-                'رسم الإيراد اليومي. القيم التفصيلية في التقارير.',
-              ),
-              child: SizedBox(
-                height: 180,
-                width: double.infinity,
-                child: CustomPaint(
-                  painter: _SalesPainter(
-                    points,
-                    color,
-                    Theme.of(context).colorScheme.outlineVariant,
-                  ),
-                ),
-              ),
+            PharmaSalesChart(
+              values: values,
+              dates: series
+                  .map((r) => DateTime.parse(r['date'].toString()))
+                  .toList(),
             ),
-            if (points.isNotEmpty)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(widget.data.rows('series').first['date'].toString()),
-                  Text(widget.data.rows('series').last['date'].toString()),
-                ],
-              ),
           ],
         ),
       ),
     );
   }
-}
-
-class _SalesPainter extends CustomPainter {
-  _SalesPainter(this.values, this.color, this.grid);
-  final List<int> values;
-  final Color color, grid;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..color = grid
-      ..strokeWidth = 1;
-    for (var i = 0; i < 4; i++) {
-      final y = size.height * i / 3;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), stroke);
-    }
-    if (values.isEmpty) return;
-    final max = values.fold<int>(1, (v, n) => v > n ? v : n), path = Path();
-    for (var i = 0; i < values.length; i++) {
-      // الأعداد العائمة هنا للهندسة البصرية فقط؛ القيم المالية الأصلية بالقرش.
-      final x = values.length == 1 ? 0.0 : size.width * i / (values.length - 1),
-          y = size.height - 12 - (values[i] / max) * (size.height - 24);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeJoin = StrokeJoin.round,
-    );
-    final fill = Path.from(path)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(
-      fill,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: .28), color.withValues(alpha: 0)],
-        ).createShader(Offset.zero & size),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _SalesPainter old) =>
-      old.values != values || old.color != color || old.grid != grid;
 }
 
 Future<void> showReceipt(

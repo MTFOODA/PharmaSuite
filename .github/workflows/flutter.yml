@@ -33,7 +33,7 @@ jobs:
       - run: flutter test
       - name: Verify account Edge logic without hosted credentials
         working-directory: .
-        run: node --test scripts/test_account_login.mjs
+        run: node --test scripts/test_account_login.mjs scripts/test_passkey_bridge.mjs
       - run: flutter build web
       - name: Verify synchronized SQL artifact
         working-directory: .

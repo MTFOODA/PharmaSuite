@@ -1,5 +1,32 @@
 # Implementation status
 
+## Passkey sign-in, semantic controls and delivery coverage — 2026-12-23 (latest)
+
+- Personal sessions stay open across restarts/backgrounding until explicit logout
+  or server invalidation. Independent Supabase passkeys support fresh post-logout
+  sign-in with required device verification; no revoked token/password replay.
+  Account-scoped credential IDs survive staff switching and isolated revocation.
+- Replaced decorative interface images with semantic outlined shared icons;
+  emblem and transparent Google G retained. Interactive smooth sales chart moves
+  actual-day marker/tooltip in both axes; numeric counters honor reduced motion.
+- Settings now embeds location statistics/add-location form instead of five
+  duplicate routes. Foreground current location/manual coordinates and radius
+  or named-area coverage are connected to protected owner-only Supabase RPCs.
+- Migration 16 applied after preflight; scoped hosted rollback tests and postflight
+  pass (zero fixture leftovers/missing RLS/direct settings writes). Anonymous new
+  RPC rejects mutation. Three pre-existing advisor warnings remain documented.
+- Latest sixteen dashboard/records widget captures and every-screen acceptance
+  checklist: [report](visual-verification/refinement-2026-12-23/README.md).
+  Direct Figma/runtime comparison unavailable; visual parity remains pending.
+  Physical phone installation/testing deferred explicitly. iOS needs macOS and
+  genuine Apple Associated Domains for passkeys. Verified Egypt catalog/licensed
+  sources, full customer checkout/favorites/order processing remain incomplete.
+- Final analysis clean; 196 Flutter tests pass / three opt-in live skips, eight
+  Node tests pass. Web release, Windows debug and Android debug APK builds pass.
+  Windows opened/responding with saved ready account. Worker
+  `a608dfb8-7ef8-420c-b5d9-d8813bef3b1a` published; delivery/CI details in handover.
+  Earlier dated biometric-lock/3D notes below are historical and superseded.
+
 ## Session/biometric and desktop follow-up — 2026-12-22 (latest)
 
 - Replaced conflicting Android biometric-token storage with fresh local_auth
