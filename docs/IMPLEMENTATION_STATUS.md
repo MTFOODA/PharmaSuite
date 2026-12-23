@@ -25,6 +25,8 @@
   Node tests pass. Web release, Windows debug and Android debug APK builds pass.
   Windows opened/responding with saved ready account. Worker
   `a608dfb8-7ef8-420c-b5d9-d8813bef3b1a` published; delivery/CI details in handover.
+  All 13 HTTP/asset checks pass. Source `941d691` pushed; [Draft PR #1](https://github.com/MTFOODA/PharmaSuite/pull/1)
+  is open for review; no automatic merge. Source CI is tracked in handover.
   Earlier dated biometric-lock/3D notes below are historical and superseded.
 
 ## Session/biometric and desktop follow-up — 2026-12-22 (latest)

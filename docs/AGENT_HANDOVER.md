@@ -68,6 +68,11 @@ Final delivery evidence follows; older auto-lock/3D notes below are historical.
   Windows kernel `abebd14ccd4defebf22828aceee2f1a5ed33e9ae02d2dcc539e5cbaf9589ad87`.
 - Expected nonfatal build notices: plugin CupertinoIcons font reference, NuGet
   cached/download fallback and Wasm dry-run information. These did not fail builds.
+- Source milestone `941d691` pushed normally to development/supabase-runtime;
+  [Draft PR #1](https://github.com/MTFOODA/PharmaSuite/pull/1) created successfully
+  using the existing GitHub authorization. No merge or protection bypass.
+  [Source CI](https://github.com/MTFOODA/PharmaSuite/actions/runs/51374493875)
+  was running when this delivery entry was written; inspect its actual conclusion.
 
 ## Session recovery, explicit biometrics and desktop OAuth — 2026-12-22 (latest)
 

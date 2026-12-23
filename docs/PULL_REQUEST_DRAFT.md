@@ -30,7 +30,9 @@ records. Training revenue stays separate from genuine sales; synthetic/unverifie
 products cannot be silently published or presented as authoritative Egyptian data.
 Existing accounts and their credentials were preserved.
 
-Validation and delivered Worker/CI IDs are in AGENT_HANDOVER.md. Tests include
+Validation: clean analysis, 196 Flutter tests pass / three opt-in live skips,
+eight Node tests pass, Web/Windows/Android builds and 13 hosted asset checks pass.
+Delivered Worker/CI IDs are in AGENT_HANDOVER.md. Tests include
 mocked Auth/WebAuthn ceremonies and Edge authorization, plus scoped hosted SQL
 rollback tests. Web release, Windows debug and Android debug are build targets;
 physical mobile installation/testing is deferred at the owner's request. Latest
@@ -44,3 +46,5 @@ a reviewable development milestone, not a claim that the whole product is comple
 
 Preserve repository protections; do not force-push or merge automatically.
 Comparison: https://github.com/MTFOODA/PharmaSuite/compare/main...development/supabase-runtime?expand=1
+
+Created Draft PR: https://github.com/MTFOODA/PharmaSuite/pull/1
