@@ -43,6 +43,15 @@ Final validation/deployment/CI results will be recorded below after completion.
   the actual browse_customer_products/set_customer_favorite bundle integration.
   Windows process34420 opened/responding, read-only Dart phase inspection ready;
   no account details/tokens emitted. No new startup error in app stderr.
+- Runtime source `293ab05` pushed normally; Draft PR #1 description updated.
+  [Push CI51512421947](https://github.com/MTFOODA/PharmaSuite/actions/runs/51512421947)
+  and [PR CI51512426904](https://github.com/MTFOODA/PharmaSuite/actions/runs/51512426904)
+  both passed formatting, analysis, Flutter/Node tests, Web build and SQL sync.
+- Android debug APK build also passed (161.5s); build only, no install/test.
+  SHA256 `a3d862e6e9838597b305a50d7a7dcc3314dafa8265a567171a85422c6c31a65f`.
+  Web main.dart.js SHA256
+  `0e3ca515ba8ea89b8c76ff3bee8ce0da605ccdf09a18ecebb4102ee6a6ef7b24`.
+  Subsequent documentation-only delivery notes do not change these binaries.
 
 ## Current passkey/visual/coverage batch — 2026-12-23 (latest)
 
