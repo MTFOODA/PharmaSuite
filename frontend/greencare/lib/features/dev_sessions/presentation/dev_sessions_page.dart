@@ -1,8 +1,13 @@
+import 'package:greencare/app/pharma_icon.dart';
+
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../app/pharmasuite_brand.dart';
 import '../domain/dev_session.dart';
 import 'dev_sessions_cubit.dart';
 
@@ -23,7 +28,7 @@ class DevSessionsPage extends StatelessWidget {
               child: BlocBuilder<DevSessionsCubit, DevSessionsState>(
                 builder: (context, state) {
                   if (state.isLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const PharmaSkeletonPage();
                   }
                   if (state.error != null) {
                     return _LoadFailure(
@@ -91,13 +96,16 @@ class _SessionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    return Card(
+    return PharmaGlassCard(
       child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+        leading: const CircleAvatar(child: PharmaIcon(Icons.person_outline)),
         title: Text(roleName),
         subtitle: Text('${strings.continueAs} $roleName'),
-        trailing: const Icon(Icons.arrow_forward),
-        onTap: () => context.go('/suppliers', extra: session),
+        trailing: const PharmaIcon(Icons.arrow_forward),
+        onTap: () => context.go(
+          session.role == 'warehouse_employee' ? '/inventory' : '/suppliers',
+          extra: session,
+        ),
       ),
     );
   }
@@ -108,26 +116,7 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: colors.primary,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(Icons.local_pharmacy, color: colors.onPrimary),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          'GreenCare',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ],
-    );
+    return const PharmaSuiteBrand();
   }
 }
 
@@ -147,7 +136,7 @@ class _LoadFailure extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.cloud_off_outlined, size: 40),
+        const PharmaIcon(Icons.cloud_off_outlined, size: 40),
         const SizedBox(height: 12),
         Text(message, textAlign: TextAlign.center),
         const SizedBox(height: 16),

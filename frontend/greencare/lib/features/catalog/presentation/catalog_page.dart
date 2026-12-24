@@ -1,23 +1,66 @@
+import 'package:greencare/app/pharma_icon.dart';
+
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
+
+import '../../../app/greencare_motion.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/management_navigation.dart';
+import '../../../app/preview_controls.dart';
+import '../../pricing/domain/egp_price.dart';
+import '../../pricing/presentation/price_label.dart';
+import '../../pricing/domain/pricing_workspace.dart';
+import '../../pricing/presentation/pricing_workbench.dart';
+import '../../demo/data/preview_pricing_repository.dart';
 import '../../../features/dev_sessions/domain/dev_session.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/catalog_repository.dart';
 import '../domain/catalog.dart';
 import 'catalog_cubit.dart';
+import 'verification_badge.dart';
+
+String _productKindLabel(String kind, AppLocalizations strings) =>
+    switch (kind) {
+      'medicine' => strings.kindMedicine,
+      'health_product' => strings.kindHealthProduct,
+      'vitamin' => strings.kindVitamin,
+      'skincare' => strings.kindSkincare,
+      'haircare' => strings.kindHaircare,
+      'oral_care' => strings.kindOralCare,
+      'personal_hygiene' => strings.kindPersonalHygiene,
+      'baby_care' => strings.kindBabyCare,
+      'sweetener' => strings.kindSweetener,
+      'first_aid' => strings.kindFirstAid,
+      'medical_device' || 'device' => strings.kindDevice,
+      'orthopedic_support' => strings.kindOrthopedicSupport,
+      'medical_dressing' => strings.kindMedicalDressing,
+      'other' => strings.kindOther,
+      _ => kind,
+    };
+
+EgpAmount? _priceAmount(String value) {
+  try {
+    return EgpAmount.parse(value);
+  } on FormatException {
+    return null;
+  }
+}
 
 /// يعرض كتالوج الصيدلية مع إبقاء المنتجات المخصصة مسودات غير موثقة.
 class CatalogPage extends StatelessWidget {
   const CatalogPage({
     required this.session,
     required this.repository,
+    this.pricingRepository,
     super.key,
   });
 
   final DevSession session;
   final CatalogRepository repository;
+  final PricingWorkspaceRepository? pricingRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -31,15 +74,19 @@ class CatalogPage extends StatelessWidget {
     }
     return BlocProvider(
       create: (_) => CatalogCubit(repository, session)..load(),
-      child: _CatalogView(session: session),
+      child: _CatalogView(
+        session: session,
+        pricingRepository: pricingRepository,
+      ),
     );
   }
 }
 
 class _CatalogView extends StatefulWidget {
-  const _CatalogView({required this.session});
+  const _CatalogView({required this.session, this.pricingRepository});
 
   final DevSession session;
+  final PricingWorkspaceRepository? pricingRepository;
 
   @override
   State<_CatalogView> createState() => _CatalogViewState();
@@ -49,6 +96,48 @@ class _CatalogViewState extends State<_CatalogView> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   String? _categoryId;
+  String? _verification;
+  final _previewPricing = PreviewPricingRepository();
+  PricingWorkspace? _previewState(String productId) {
+    final repository = widget.pricingRepository;
+    return repository is PreviewPricingRepository
+        ? repository.peek(productId)
+        : _previewPricing.peek(productId);
+  }
+
+  PriceOffer? _immediatePreviewOffer(String productId) {
+    final data = _previewState(productId);
+    if (data == null) return null;
+    for (final offer in data.offers) {
+      if (offer.enabled &&
+          offer.startLocal == null &&
+          offer.endLocal == null &&
+          offer.price.minor < data.regular.minor) {
+        return PriceOffer(regular: data.regular, promotional: offer.price);
+      }
+    }
+    return null;
+  }
+
+  Future<void> _editOffer(BuildContext context, CatalogProduct product) async {
+    final repository =
+        widget.pricingRepository ??
+        (PreviewControls.maybeOf(context) != null ? _previewPricing : null);
+    if (repository != null) {
+      if (repository is PreviewPricingRepository) repository.register(product);
+      await showGreenCareDialog<void>(
+        context: context,
+        builder: (_) => PricingWorkbench(
+          repository: repository,
+          pharmacyId: widget.session.pharmacyId,
+          productId: product.id,
+        ),
+      );
+      if (mounted) setState(() {});
+      if (context.mounted) await context.read<CatalogCubit>().load();
+      return;
+    }
+  }
 
   @override
   void dispose() {
@@ -101,11 +190,19 @@ class _CatalogViewState extends State<_CatalogView> {
                                   (product.nameArabic?.toLowerCase().contains(
                                         _query.toLowerCase(),
                                       ) ??
+                                      false) ||
+                                  (product.sku?.toLowerCase().contains(
+                                        _query.toLowerCase(),
+                                      ) ??
                                       false);
                               final matchesCategory =
                                   _categoryId == null ||
                                   product.categoryId == _categoryId;
-                              return matchesQuery && matchesCategory;
+                              return matchesQuery &&
+                                  matchesCategory &&
+                                  (_verification == null ||
+                                      product.verificationStatus ==
+                                          _verification);
                             })
                             .toList(growable: false);
                         return RefreshIndicator(
@@ -122,7 +219,7 @@ class _CatalogViewState extends State<_CatalogView> {
                                 title: strings.categories,
                                 action: FilledButton.tonalIcon(
                                   onPressed: () => _createCategory(context),
-                                  icon: const Icon(Icons.add),
+                                  icon: const PharmaIcon(Icons.add),
                                   label: Text(strings.addCategory),
                                 ),
                               ),
@@ -139,12 +236,38 @@ class _CatalogViewState extends State<_CatalogView> {
                                     setState(() => _categoryId = id),
                               ),
                               const SizedBox(height: 28),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  ChoiceChip(
+                                    label: Text(strings.allVerificationStates),
+                                    selected: _verification == null,
+                                    onSelected: (_) =>
+                                        setState(() => _verification = null),
+                                  ),
+                                  for (final entry in {
+                                    'unverified': strings.unverified,
+                                    'pending': strings.pendingPharmacistReview,
+                                    'verified': strings.verified,
+                                    'rejected': strings.verificationRejected,
+                                  }.entries)
+                                    ChoiceChip(
+                                      label: Text(entry.value),
+                                      selected: _verification == entry.key,
+                                      onSelected: (_) => setState(
+                                        () => _verification = entry.key,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
                               _SectionHeading(
                                 title: strings.products,
-                                action: FilledButton.icon(
+                                action: PharmaGlassButton.icon(
                                   onPressed: () =>
                                       _createProduct(context, categories),
-                                  icon: const Icon(Icons.add),
+                                  icon: const PharmaIcon(Icons.add),
                                   label: Text(strings.addCustomProduct),
                                 ),
                               ),
@@ -154,7 +277,7 @@ class _CatalogViewState extends State<_CatalogView> {
                                 onChanged: (value) =>
                                     setState(() => _query = value),
                                 decoration: InputDecoration(
-                                  prefixIcon: const Icon(Icons.search),
+                                  prefixIcon: const PharmaIcon(Icons.search),
                                   hintText: strings.searchProducts,
                                   border: const OutlineInputBorder(),
                                 ),
@@ -190,6 +313,15 @@ class _CatalogViewState extends State<_CatalogView> {
                                 ...products.map(
                                   (product) => _ProductCard(
                                     product: product,
+                                    regularPrice: _previewState(product.id)
+                                        ?.regular,
+                                    offer: _immediatePreviewOffer(product.id),
+                                    onManageOffer:
+                                        PreviewControls.maybeOf(context) !=
+                                                null ||
+                                            widget.pricingRepository != null
+                                        ? () => _editOffer(context, product)
+                                        : null,
                                     categoryName: _categoryName(
                                       categories,
                                       product.categoryId,
@@ -235,7 +367,7 @@ class _CatalogViewState extends State<_CatalogView> {
 
   Future<void> _createCategory(BuildContext context) async {
     final strings = AppLocalizations.of(context)!;
-    final payload = await showDialog<Map<String, Object?>>(
+    final payload = await showGreenCareDialog<Map<String, Object?>>(
       context: context,
       builder: (_) => const _CategoryFormDialog(),
     );
@@ -259,9 +391,12 @@ class _CatalogViewState extends State<_CatalogView> {
     List<ProductCategory> categories,
   ) async {
     final strings = AppLocalizations.of(context)!;
-    final payload = await showDialog<Map<String, Object?>>(
+    final payload = await showGreenCareDialog<Map<String, Object?>>(
       context: context,
-      builder: (_) => _ProductFormDialog(categories: categories),
+      builder: (_) => _ProductFormDialog(
+        categories: categories,
+        productKinds: context.read<CatalogCubit>().supportedProductKinds,
+      ),
     );
     if (payload == null || !context.mounted) {
       return;
@@ -288,13 +423,17 @@ class _CatalogBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    return PharmaGlassCard(
       color: colors.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(22),
         child: Row(
           children: [
-            Icon(Icons.inventory_2_outlined, size: 36, color: colors.primary),
+            PharmaIcon(
+              Icons.inventory_2_outlined,
+              size: 36,
+              color: colors.primary,
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -374,17 +513,23 @@ class _ProductCard extends StatelessWidget {
     required this.product,
     required this.categoryName,
     required this.strings,
+    this.offer,
+    this.onManageOffer,
+    this.regularPrice,
   });
 
   final CatalogProduct product;
   final String? categoryName;
   final AppLocalizations strings;
+  final PriceOffer? offer;
+  final VoidCallback? onManageOffer;
+  final EgpAmount? regularPrice;
 
   @override
   Widget build(BuildContext context) {
     final useArabic = Localizations.localeOf(context).languageCode == 'ar';
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -392,7 +537,10 @@ class _ProductCard extends StatelessWidget {
           children: [
             CircleAvatar(
               backgroundColor: colors.primaryContainer,
-              child: Icon(Icons.medication_outlined, color: colors.primary),
+              child: PharmaIcon(
+                Icons.medication_outlined,
+                color: colors.primary,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -406,29 +554,40 @@ class _ProductCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   if (categoryName != null) Text(categoryName!),
+                  if (product.sku != null) Text(product.sku!),
+                  if (product.demoScenario != null)
+                    Text(
+                      useArabic ? 'DEMO · أسعار وعبوات تدريبية وصورة توضيحية' : 'DEMO · Synthetic prices, packages and placeholder image',
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
                     runSpacing: 4,
                     children: [
                       Chip(
-                        label: Text(_kindLabel(product.productKind, strings)),
+                        label: Text(
+                          _productKindLabel(product.productKind, strings),
+                        ),
                       ),
                       Chip(
                         label: Text(
                           _statusLabel(product.listingStatus, strings),
                         ),
                       ),
-                      Chip(
-                        label: Text(
-                          product.verificationStatus == 'verified'
-                              ? strings.verified
-                              : strings.unverified,
-                        ),
-                      ),
+                      VerificationBadge(status: product.verificationStatus),
                     ],
                   ),
-                  Text('${strings.sellingPrice}: ${product.sellingPrice}'),
+                  PriceLabel(
+                    regular: regularPrice ?? _priceAmount(product.sellingPrice),
+                    offer: offer,
+                    confirmationLabel: strings.priceConfirmation,
+                  ),
+                  if (onManageOffer != null)
+                    TextButton(
+                      onPressed: onManageOffer,
+                      child: Text(strings.pricingWorkspace),
+                    ),
                   Text('${strings.minimumStock}: ${product.minimumStock}'),
                 ],
               ),
@@ -438,13 +597,6 @@ class _ProductCard extends StatelessWidget {
       ),
     );
   }
-
-  String _kindLabel(String kind, AppLocalizations strings) => switch (kind) {
-    'medicine' => strings.kindMedicine,
-    'health_product' => strings.kindHealthProduct,
-    'device' => strings.kindDevice,
-    _ => kind,
-  };
 
   String _statusLabel(String status, AppLocalizations strings) =>
       switch (status) {
@@ -468,12 +620,12 @@ class _CatalogEmptyState extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => PharmaGlassCard(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Icon(icon, size: 32),
+          PharmaIcon(icon, size: 32),
           const SizedBox(height: 10),
           Text(message, textAlign: TextAlign.center),
           ?action,
@@ -527,7 +679,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) {
               return;
@@ -552,7 +704,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
     bool required = false,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextFormField(
+    child: PharmaGlassInput(
       controller: controller,
       decoration: InputDecoration(labelText: label),
       validator: (value) {
@@ -572,9 +724,13 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
 }
 
 class _ProductFormDialog extends StatefulWidget {
-  const _ProductFormDialog({required this.categories});
+  const _ProductFormDialog({
+    required this.categories,
+    required this.productKinds,
+  });
 
   final List<ProductCategory> categories;
+  final List<String> productKinds;
 
   @override
   State<_ProductFormDialog> createState() => _ProductFormDialogState();
@@ -588,7 +744,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   final _descriptionArabic = TextEditingController();
   final _sellingPrice = TextEditingController();
   final _minimumStock = TextEditingController(text: '0');
-  String _productKind = 'health_product';
+  late String _productKind = widget.productKinds.first;
   String? _categoryId;
 
   @override
@@ -625,21 +781,15 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 _field(_descriptionEnglish, strings.descriptionEnglish),
                 _field(_descriptionArabic, strings.descriptionArabic),
                 DropdownButtonFormField<String>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _productKind,
                   decoration: InputDecoration(labelText: strings.productKind),
                   items: [
-                    DropdownMenuItem(
-                      value: 'medicine',
-                      child: Text(strings.kindMedicine),
-                    ),
-                    DropdownMenuItem(
-                      value: 'health_product',
-                      child: Text(strings.kindHealthProduct),
-                    ),
-                    DropdownMenuItem(
-                      value: 'device',
-                      child: Text(strings.kindDevice),
-                    ),
+                    for (final kind in widget.productKinds)
+                      DropdownMenuItem(
+                        value: kind,
+                        child: Text(_productKindLabel(kind, strings)),
+                      ),
                   ],
                   onChanged: (value) {
                     if (value != null) {
@@ -649,6 +799,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _categoryId,
                   decoration: InputDecoration(labelText: strings.category),
                   items: [
@@ -705,7 +856,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) {
               return;
@@ -741,7 +892,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     String? Function(String?)? validator,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextFormField(
+    child: PharmaGlassInput(
       controller: controller,
       keyboardType: keyboardType,
       decoration: InputDecoration(labelText: label),

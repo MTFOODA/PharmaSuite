@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:greencare/features/catalog/data/catalog_repository.dart';
@@ -34,6 +35,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('INV-DEMO-001'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Add supplier'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add supplier'));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -184,6 +187,43 @@ void main() {
     expect(find.text('New category'), findsOneWidget);
   });
 
+  testWidgets('catalog form offers only product kinds accepted by its API', (
+    tester,
+  ) async {
+    final catalog = _FakeCatalogRepository(
+      supportedProductKinds: HttpCatalogRepository(Dio()).supportedProductKinds,
+    );
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: catalog,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy owner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Product Catalog').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add custom product'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add custom product'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Health product'), findsOneWidget);
+    await _selectDropdown(tester, 0, 'Medical device');
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'Fictional device',
+    );
+    await tester.enterText(find.byType(TextFormField).at(4), '12.30');
+    await tester.tap(find.text('Save draft'));
+    await tester.pumpAndSettle();
+
+    expect(catalog.createdProducts.single['product_kind'], 'device');
+  });
+
   testWidgets('loads and filters batch inventory by search and location', (
     tester,
   ) async {
@@ -281,6 +321,82 @@ void main() {
     expect(inventory.lastSearch, 'LOT-INV-001');
   });
 
+  testWidgets('location-type choice does not display all-location stock', (
+    tester,
+  ) async {
+    final inventory = _FakeInventoryRepository();
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: _FakeCatalogRepository(),
+        inventoryRepository: inventory,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy owner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inventory').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Fictional stocked medicine'), findsOneWidget);
+
+    await tester.tap(find.text('Warehouse').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Fictional stocked medicine'), findsNothing);
+    expect(find.text('Select a location to view stock.'), findsWidgets);
+
+    await _selectDropdown(tester, 0, 'Main warehouse');
+    expect(inventory.lastLocationId, 'warehouse-id');
+    expect(find.text('Fictional stocked medicine'), findsNothing);
+    expect(
+      find.text('No inventory items match these filters.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('All locations').first);
+    await tester.pumpAndSettle();
+    expect(inventory.lastLocationId, isNull);
+    expect(find.text('Fictional stocked medicine'), findsOneWidget);
+  });
+
+  testWidgets('inventory accepts scanner submit and clears the search', (
+    tester,
+  ) async {
+    final inventory = _FakeInventoryRepository();
+    await tester.pumpWidget(
+      GreenCareApp(
+        devSessionRepository: _FakeDevSessionRepository(),
+        supplierRepository: _FakeSupplierRepository(),
+        catalogRepository: _FakeCatalogRepository(),
+        inventoryRepository: inventory,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pharmacy owner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inventory').last);
+    await tester.pumpAndSettle();
+    await _selectDropdown(tester, 0, 'Main store');
+
+    final initialCalls = inventory.listCalls;
+    await tester.enterText(find.byType(TextField).last, '12345678');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    expect(inventory.lastSearch, '12345678');
+    expect(inventory.lastLocationId, 'store-id');
+    expect(inventory.listCalls, initialCalls + 1);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(inventory.listCalls, initialCalls + 1);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(inventory.lastSearch, '');
+    expect(inventory.lastLocationId, 'store-id');
+    expect(find.byTooltip('Clear search'), findsNothing);
+  });
+
   testWidgets('warehouse can read inventory but cannot add catalog products', (
     tester,
   ) async {
@@ -341,6 +457,7 @@ class _FakeDevSessionRepository implements DevSessionRepository {
 class _FakeInventoryRepository implements InventoryRepository {
   String? lastLocationId;
   String? lastSearch;
+  int listCalls = 0;
 
   @override
   Future<List<InventoryLocation>> listLocations(
@@ -368,8 +485,10 @@ class _FakeInventoryRepository implements InventoryRepository {
     required int offset,
     int limit = 100,
   }) async {
+    listCalls++;
     lastLocationId = locationId;
     lastSearch = search;
+    if (locationId != null && locationId != 'store-id') return [];
     return [
       const InventoryItem(
         productId: 'inventory-product-id',
@@ -454,7 +573,7 @@ class _FakeSupplierRepository implements SupplierRepository {
       id: 'product-id',
       nameEnglish: 'Fictional Product',
       nameArabic: 'منتج خيالي',
-      productKind: 'health_product',
+      productKind: 'vitamin',
       verificationStatus: 'unverified',
       listingStatus: 'draft',
       sellingPrice: '1.00',
@@ -484,6 +603,11 @@ class _FakeSupplierRepository implements SupplierRepository {
 }
 
 class _FakeCatalogRepository implements CatalogRepository {
+  _FakeCatalogRepository({this.supportedProductKinds = const ['vitamin']});
+
+  @override
+  final List<String> supportedProductKinds;
+
   final List<Map<String, Object?>> createdProducts = [];
   final List<Map<String, Object?>> createdCategories = [];
 
@@ -541,7 +665,7 @@ class _FakeCatalogRepository implements CatalogRepository {
     const CatalogProduct(
       id: 'catalog-product-id',
       nameEnglish: 'Fictional Catalog Item',
-      productKind: 'health_product',
+      productKind: 'vitamin',
       verificationStatus: 'unverified',
       listingStatus: 'draft',
       sellingPrice: '3.50',

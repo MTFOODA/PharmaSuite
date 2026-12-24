@@ -1,4 +1,11 @@
+import 'package:greencare/app/pharma_icon.dart';
+
+import '../../../app/pharma_design.dart';
+
 import 'package:flutter/material.dart';
+
+import '../../../app/greencare_motion.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../app/management_navigation.dart';
@@ -17,23 +24,26 @@ class SuppliersPage extends StatelessWidget {
   const SuppliersPage({
     required this.session,
     required this.repository,
+    this.purchaseEnabled = true,
     super.key,
   });
 
   final DevSession session;
   final SupplierRepository repository;
+  final bool purchaseEnabled;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => SuppliersCubit(repository, session)..load(),
-    child: _SuppliersView(session: session),
+    child: _SuppliersView(session: session, purchaseEnabled: purchaseEnabled),
   );
 }
 
 class _SuppliersView extends StatefulWidget {
-  const _SuppliersView({required this.session});
+  const _SuppliersView({required this.session, required this.purchaseEnabled});
 
   final DevSession session;
+  final bool purchaseEnabled;
 
   @override
   State<_SuppliersView> createState() => _SuppliersViewState();
@@ -54,7 +64,8 @@ class _SuppliersViewState extends State<_SuppliersView> {
     final strings = AppLocalizations.of(context)!;
     final isWide = MediaQuery.sizeOf(context).width >= 850;
     final canManage = context.read<SuppliersCubit>().canManage;
-    final canReceive = context.read<SuppliersCubit>().canReceive;
+    final canReceive =
+        widget.purchaseEnabled && context.read<SuppliersCubit>().canReceive;
     return LayoutBuilder(
       builder: (context, constraints) {
         return Scaffold(
@@ -107,7 +118,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                 padding: const EdgeInsets.all(24),
                                 children: [
                                   _WelcomeBanner(
-                                    title: strings.supplierDirectory,
+                                    title: strings.supplierTitle,
                                     subtitle: strings.purchaseHistory,
                                     action: canReceive
                                         ? Tooltip(
@@ -117,7 +128,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                                 context,
                                                 state,
                                               ),
-                                              icon: const Icon(
+                                              icon: const PharmaIcon(
                                                 Icons.add_shopping_cart,
                                               ),
                                             ),
@@ -125,79 +136,167 @@ class _SuppliersViewState extends State<_SuppliersView> {
                                         : null,
                                   ),
                                   const SizedBox(height: 20),
-                                  _SectionHeader(
-                                    title: strings.supplierDirectory,
-                                    action: canManage
-                                        ? FilledButton.icon(
-                                            onPressed: () =>
-                                                _createSupplier(context),
-                                            icon: const Icon(Icons.add),
-                                            label: Text(strings.addSupplier),
-                                          )
-                                        : null,
+                                  LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      final width = constraints.maxWidth >= 760
+                                          ? (constraints.maxWidth - 16) / 2
+                                          : constraints.maxWidth;
+                                      return Wrap(
+                                        spacing: 16,
+                                        runSpacing: 16,
+                                        children: [
+                                          SizedBox(
+                                            width: width,
+                                            child: PharmaGlassCard(
+                                              margin: EdgeInsets.zero,
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(
+                                                  16,
+                                                ),
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment
+                                                          .stretch,
+                                                  children: [
+                                                    _SectionHeader(
+                                                      title: strings
+                                                          .supplierDirectory,
+                                                      action: canManage
+                                                          ? PharmaGlassButton.icon(
+                                                              onPressed: () =>
+                                                                  _createSupplier(
+                                                                    context,
+                                                                  ),
+                                                              icon:
+                                                                  const PharmaIcon(
+                                                                    Icons.add,
+                                                                  ),
+                                                              label: Text(
+                                                                strings
+                                                                    .addSupplier,
+                                                              ),
+                                                            )
+                                                          : null,
+                                                    ),
+                                                    const SizedBox(height: 12),
+                                                    TextField(
+                                                      controller:
+                                                          _searchController,
+                                                      onChanged: (value) =>
+                                                          setState(
+                                                            () =>
+                                                                _query = value,
+                                                          ),
+                                                      decoration: InputDecoration(
+                                                        prefixIcon:
+                                                            const PharmaIcon(
+                                                              Icons.search,
+                                                            ),
+                                                        hintText: strings
+                                                            .searchSuppliers,
+                                                      ),
+                                                    ),
+                                                    if (state.isLoading)
+                                                      const Padding(
+                                                        padding: EdgeInsets.all(
+                                                          28,
+                                                        ),
+                                                        child: Center(
+                                                          child:
+                                                              CircularProgressIndicator(),
+                                                        ),
+                                                      )
+                                                    else if (state.error !=
+                                                            null &&
+                                                        state.suppliers.isEmpty)
+                                                      _EmptyState(
+                                                        icon: Icons
+                                                            .cloud_off_outlined,
+                                                        message: strings
+                                                            .devSessionLoadFailed,
+                                                        action: TextButton(
+                                                          onPressed: context
+                                                              .read<
+                                                                SuppliersCubit
+                                                              >()
+                                                              .load,
+                                                          child: Text(
+                                                            strings.retry,
+                                                          ),
+                                                        ),
+                                                      )
+                                                    else if (suppliers.isEmpty)
+                                                      _EmptyState(
+                                                        icon: Icons
+                                                            .local_shipping_outlined,
+                                                        message:
+                                                            strings.noSuppliers,
+                                                      )
+                                                    else
+                                                      ...suppliers.map(
+                                                        (
+                                                          supplier,
+                                                        ) => _SupplierCard(
+                                                          supplier: supplier,
+                                                          activeLabel:
+                                                              strings.active,
+                                                          inactiveLabel:
+                                                              strings.inactive,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: width,
+                                            child: PharmaGlassCard(
+                                              margin: EdgeInsets.zero,
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(
+                                                  16,
+                                                ),
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment
+                                                          .stretch,
+                                                  children: [
+                                                    _SectionHeader(
+                                                      title: strings
+                                                          .purchaseHistory,
+                                                    ),
+                                                    const SizedBox(height: 12),
+                                                    if (state.purchases.isEmpty)
+                                                      _EmptyState(
+                                                        icon: Icons
+                                                            .receipt_long_outlined,
+                                                        message:
+                                                            strings.noPurchases,
+                                                      )
+                                                    else
+                                                      ...state.purchases.map(
+                                                        (
+                                                          purchase,
+                                                        ) => _PurchaseCard(
+                                                          purchase: purchase,
+                                                          invoiceLabel: strings
+                                                              .purchaseInvoice,
+                                                          dateLabel: strings
+                                                              .purchaseDate,
+                                                          subtotalLabel:
+                                                              strings.subtotal,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
                                   ),
-                                  const SizedBox(height: 12),
-                                  TextField(
-                                    controller: _searchController,
-                                    onChanged: (value) =>
-                                        setState(() => _query = value),
-                                    decoration: InputDecoration(
-                                      prefixIcon: const Icon(Icons.search),
-                                      hintText: strings.searchSuppliers,
-                                      border: const OutlineInputBorder(),
-                                    ),
-                                  ),
-                                  if (state.isLoading)
-                                    const Padding(
-                                      padding: EdgeInsets.all(28),
-                                      child: Center(
-                                        child: CircularProgressIndicator(),
-                                      ),
-                                    )
-                                  else if (state.error != null &&
-                                      state.suppliers.isEmpty)
-                                    _EmptyState(
-                                      icon: Icons.cloud_off_outlined,
-                                      message: strings.devSessionLoadFailed,
-                                      action: TextButton(
-                                        onPressed: context
-                                            .read<SuppliersCubit>()
-                                            .load,
-                                        child: Text(strings.retry),
-                                      ),
-                                    )
-                                  else if (suppliers.isEmpty)
-                                    _EmptyState(
-                                      icon: Icons.local_shipping_outlined,
-                                      message: strings.noSuppliers,
-                                    )
-                                  else
-                                    ...suppliers.map(
-                                      (supplier) => _SupplierCard(
-                                        supplier: supplier,
-                                        activeLabel: strings.active,
-                                        inactiveLabel: strings.inactive,
-                                      ),
-                                    ),
-                                  const SizedBox(height: 28),
-                                  _SectionHeader(
-                                    title: strings.purchaseHistory,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  if (state.purchases.isEmpty)
-                                    _EmptyState(
-                                      icon: Icons.receipt_long_outlined,
-                                      message: strings.noPurchases,
-                                    )
-                                  else
-                                    ...state.purchases.map(
-                                      (purchase) => _PurchaseCard(
-                                        purchase: purchase,
-                                        invoiceLabel: strings.purchaseInvoice,
-                                        dateLabel: strings.purchaseDate,
-                                        subtotalLabel: strings.subtotal,
-                                      ),
-                                    ),
                                 ],
                               ),
                             );
@@ -217,7 +316,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
 
   Future<void> _createSupplier(BuildContext context) async {
     final strings = AppLocalizations.of(context)!;
-    final payload = await showDialog<Map<String, Object?>>(
+    final payload = await showGreenCareDialog<Map<String, Object?>>(
       context: context,
       builder: (_) => const _SupplierFormDialog(),
     );
@@ -242,7 +341,7 @@ class _SuppliersViewState extends State<_SuppliersView> {
     SuppliersState state,
   ) async {
     final strings = AppLocalizations.of(context)!;
-    final payload = await showDialog<Map<String, Object?>>(
+    final payload = await showGreenCareDialog<Map<String, Object?>>(
       context: context,
       builder: (_) => _PurchaseFormDialog(
         suppliers: state.suppliers.where((supplier) => supplier.isActive),
@@ -282,33 +381,20 @@ class _WelcomeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      color: colors.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Row(
-          children: [
-            Icon(
-              Icons.local_pharmacy_outlined,
-              size: 36,
-              color: colors.primary,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 4),
-                  Text(subtitle),
-                ],
-              ),
-            ),
-            ?action,
-          ],
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 4),
+              Text(subtitle),
+            ],
+          ),
         ),
-      ),
+        ?action,
+      ],
     );
   }
 }
@@ -344,7 +430,7 @@ class _SupplierCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -352,7 +438,10 @@ class _SupplierCard extends StatelessWidget {
           children: [
             CircleAvatar(
               backgroundColor: colors.primaryContainer,
-              child: Icon(Icons.local_shipping_outlined, color: colors.primary),
+              child: PharmaIcon(
+                Icons.local_shipping_outlined,
+                color: colors.primary,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -409,26 +498,30 @@ class _PurchaseCard extends StatelessWidget {
   final String subtotalLabel;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.receipt_long_outlined),
-              const SizedBox(width: 12),
-              Expanded(child: Text('$invoiceLabel ${purchase.invoiceNumber}')),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text('$dateLabel ${purchase.purchaseDate}'),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Text('$subtotalLabel ${purchase.subtotal}'),
-          ),
-        ],
+  Widget build(BuildContext context) => PharmaGlassCard(
+    child: PharmaGlassTable(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const PharmaIcon(Icons.receipt_long_outlined),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text('$invoiceLabel ${purchase.invoiceNumber}'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text('$dateLabel ${purchase.purchaseDate}'),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text('$subtotalLabel ${purchase.subtotal}'),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -442,12 +535,12 @@ class _EmptyState extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => PharmaGlassCard(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Icon(icon, size: 32),
+          PharmaIcon(icon, size: 32),
           const SizedBox(height: 10),
           Text(message, textAlign: TextAlign.center),
           ?action,
@@ -508,7 +601,7 @@ class _SupplierFormDialogState extends State<_SupplierFormDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) {
               return;
@@ -535,7 +628,7 @@ class _SupplierFormDialogState extends State<_SupplierFormDialog> {
     TextInputType keyboardType = TextInputType.text,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextFormField(
+    child: PharmaGlassInput(
       controller: controller,
       keyboardType: keyboardType,
       decoration: InputDecoration(labelText: label),
@@ -620,6 +713,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
                     child: Text(strings.purchaseOptionsUnavailable),
                   ),
                 DropdownButtonFormField<String>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _supplierId,
                   decoration: InputDecoration(labelText: strings.supplierTitle),
                   items: widget.suppliers
@@ -647,6 +741,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
                   validator: (value) => _validDate(value, strings),
                 ),
                 DropdownButtonFormField<String>(
+                  icon: const PharmaIcon(Icons.keyboard_arrow_down),
                   initialValue: _locationId,
                   decoration: InputDecoration(labelText: strings.stockLocation),
                   items: widget.locations
@@ -671,7 +766,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
                         ? null
                         : () =>
                               setState(() => _lines.add(_PurchaseLineInput())),
-                    icon: const Icon(Icons.add),
+                    icon: const PharmaIcon(Icons.add),
                     label: Text(strings.addPurchaseLine),
                   ),
                 ),
@@ -685,7 +780,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(strings.cancel),
         ),
-        FilledButton(
+        PharmaGlassButton(
           onPressed: () {
             if (!_formKey.currentState!.validate() ||
                 _supplierId == null ||
@@ -721,7 +816,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
 
   Widget _purchaseLine(int index, AppLocalizations strings, bool isArabic) {
     final line = _lines[index];
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -742,11 +837,12 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
                         _lines.removeAt(index).dispose();
                       });
                     },
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const PharmaIcon(Icons.delete_outline),
                   ),
               ],
             ),
             DropdownButtonFormField<String>(
+              icon: const PharmaIcon(Icons.keyboard_arrow_down),
               initialValue: line.productId,
               decoration: InputDecoration(labelText: strings.product),
               items: widget.products
@@ -819,7 +915,7 @@ class _PurchaseFormDialogState extends State<_PurchaseFormDialog> {
     String? Function(String?)? validator,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextFormField(
+    child: PharmaGlassInput(
       controller: controller,
       keyboardType: keyboardType,
       decoration: InputDecoration(labelText: label),

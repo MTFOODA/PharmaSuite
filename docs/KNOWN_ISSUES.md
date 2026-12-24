@@ -1,55 +1,58 @@
 # Known issues and blockers
 
-- The hosted Supabase database is reachable over verified TLS, but its business
-  schema is not migrated. `public` default table privileges include both
-  public API roles. Apply the locally tested RLS/revocation revision only as
-  part of the full atomic migration after verified recovery readiness and
-  review. The development-session flag alone does not ensure a private
-  network; keep it disabled on publicly reachable servers.
-- The hosted database contains Supabase Vault, absent from the available local
-  tooling. A private Windows-account-encrypted PostgreSQL archive was created
-  and decoded successfully, but no compatible isolated restore environment is
-  available. Archive readability does not prove complete recovery, including
-  managed roles, external storage or Vault keys.
-- The Flutter client has debug-only session selection, supplier/purchase
-  workflows, product/category catalog, and a read-only batch/location inventory
-  list. These screens are widget-tested with fake repositories only; no live
-  Flutter-to-FastAPI workflow has been verified. Inventory adjustments/
-  reservations, shelf/alert/transfer screens, POS, customer commerce,
-  orders/delivery, reports, payments, staff/settings and remaining business
-  modules are not implemented. The backend exposes health, verified identity,
-  self-profile provisioning, active pharmacy memberships,
-  and owner/pharmacist-protected category, custom-product, listing, barcode,
-  verified local-reference catalog APIs, role-protected inventory listing and
-  read-only FEFO availability, transactional batch receiving, storage-position
-  listing/creation, per-location stock thresholds, manual low/out/expiry alert
-  reconciliation, and atomic location/position transfers, supplier
-  CRUD/category links, and transactional purchase receiving/history, plus
-  local-only fictional development sessions. Scheduled alert delivery,
-  transfer cancellation, and remaining stock and financial mutations require
-  implementation and tests.
-- Inventory location-type chips currently filter the location selector, not
-  inventory rows when no specific location is selected. Server-side type
-  filtering and its pagination semantics remain to be implemented.
-- Supplier/purchase API and UI scope is partial: the UI supports supplier
-  listing/creation, purchase history and receiving, but is tested only with
-  fakes and is not live-integration verified. Supplier editing/archive,
-  discount/tax configuration, invoice attachments, supplier-payment settlement
-  and reporting are not implemented. The purchase subtotal must not be
-  presented as a tax-inclusive payable amount.
-- JWT verification has been tested with generated keys, not a real user token.
-  HS256 and online session-revocation checks are not implemented; confirm the
-  active Supabase signing method and required revocation policy before release.
-- Flutter doctor reports missing Android command-line tools and unaccepted or
-  unknown licenses, and missing Visual Studio C++ build components. Chrome was
-  not detected; Edge is available. iOS builds require macOS.
-- The prototype was audited across all main screens and representative dialogs,
-  but not every dialog state, keyboard path, animation or tablet viewport.
-- Supabase public client configuration, Google OAuth setup, secure backend
-  deployment, payment provider access, and legal/clinical review are pending.
-- Platform launcher icons and application identifiers are generated
-  placeholders. Android release signing is not configured.
-- The local Compose database user is an initialization superuser. Production
-  requires separate least-privilege roles, secret management and network review.
-- No production deployment, DNS change, live payment, prescription workflow,
-  security audit or physical-device validation has been performed.
+2026-12-22: native Windows and Android builds/install/startup now pass. The live
+workspace includes dashboard, FEFO cash POS, immutable receipts, reports and
+transfers; full customer checkout and complete order processing remain partial.
+Dashboard previews are capped at three; complete order/alert search and paging
+are live protected RPCs, not the prior snapshot-limited lists. Direct live visual/
+motion acceptance, Google consent and hardware biometrics remain pending.
+
+Latest PharmaSuite account runtime (2026-12-20) supersedes older auth deferral:
+provisioned accounts/roles, initial-password gate and basic inventory/purchasing/
+storage repositories are live. Google-console callback/consent and Android
+hardware biometric unlock are still unverified. Cloudflare Git build settings
+remain separate from manual deployment; see `PHARMASUITE_DEPLOYMENT.md`.
+Checkout/POS/receipts/reporting and pharmacist catalog verification are partial.
+All-screen direct visual parity remains pending because visual hosts are absent.
+The Supabase advisor flags a pre-existing unrelated public function and disabled
+paid leaked-password protection; no unrelated object or paid setting was changed.
+
+The older list below is historical; use the latest status/handover for acceptance.
+
+- In the injected inventory UI, pharmacy/warehouse chips require selecting
+  one matching location. Aggregated stock across all locations of a type,
+  including server-scoped filtering and pagination, is not implemented.
+- Three catalog migrations are applied to the existing development project.
+  Hosted rolled-back fixture tests and two live public SDK tests pass. No
+  paid branch or destructive reset/downgrade was used.
+- Official CLI login and management-based read-only SQL access are verified;
+  the local link matches the requested project. Public-only local runtime
+  configuration is ignored by Git. No Auth users exist; protected RPC success
+  paths require scoped permission to provision a fictional test identity.
+- Normal runtime DI is Supabase-only; public reference browsing works.
+  An explicitly enabled debug preview exposes management screens using
+  ephemeral fictional repositories, not protected Supabase slices. Purchase
+  receiving is disabled and the customer entry is reference browsing only.
+  HTTP session issuance is not registered or called by the runtime.
+- Authentication UI is intentionally deferred. Management screens need
+  isolated, real Supabase Auth users and authorized memberships; do not restore
+  anonymous development management access.
+- The legacy `backend/`, Docker Compose, Alembic migrations and workflows are
+  still present pending feature parity and a safe retirement checkpoint.
+- No Supabase inventory, batch/FEFO, shelves, alerts, transfers, purchases,
+  POS, returns, checkout, orders, reports, staff, settings or customer
+  storefront RPCs have been implemented.
+- Open Beauty Facts provides 39 real Egypt-tagged community records. Open Food
+  Facts access was restricted. Egyptian medicine/distributor feeds, verified
+  registration, payments and regulatory approval remain unavailable.
+- Security advisors reported pre-existing public `rls_auto_enable()` definer
+  function execution grants. It is outside the dedicated application schemas
+  and was not changed. No GreenCare security warnings were reported.
+- The only known full database archive is EFS-encrypted with this Windows
+  account and has not been restore-tested. The owner authorized deleting this
+  exact archive and checksum after end-to-end Supabase configuration
+  verification despite no alternative copy; that verification is still
+  blocked and deletion has not occurred.
+- Cloudflare hosting, a production build pipeline, Android release signing,
+  Windows plugin symlink support and iOS-on-macOS verification remain
+  incomplete. An Android debug APK build passed.

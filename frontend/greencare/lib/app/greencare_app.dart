@@ -1,20 +1,39 @@
+import 'package:greencare/app/pharma_icon.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import 'pharma_design.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/catalog/data/catalog_repository.dart';
+import '../features/catalog/domain/global_catalog_repository.dart';
+import '../features/catalog/presentation/global_catalog_page.dart';
 import '../features/catalog/presentation/catalog_page.dart';
+import '../features/pricing/domain/pricing_workspace.dart';
+import '../features/pricing/data/pricing_repository.dart';
 import '../features/dev_sessions/data/dev_session_repository.dart';
 import '../features/dev_sessions/domain/dev_session.dart';
 import '../features/dev_sessions/presentation/dev_sessions_cubit.dart';
 import '../features/dev_sessions/presentation/dev_sessions_page.dart';
+import '../features/demo/presentation/demo_dashboard_page.dart';
+import '../features/demo/presentation/demo_customer_page.dart';
+import '../features/demo/presentation/demo_operations_page.dart';
+import '../features/demo/presentation/demo_workspace_page.dart';
+import '../features/demo/presentation/demo_workspace_state.dart';
 import '../features/inventory/data/inventory_repository.dart';
 import '../features/inventory/presentation/inventory_page.dart';
+import '../features/shelves/domain/storage_layout.dart';
+import '../features/shelves/presentation/smart_shelves_page.dart';
 import '../features/suppliers/data/supplier_repository.dart';
 import '../features/suppliers/presentation/suppliers_page.dart';
 import '../l10n/app_localizations.dart';
 import 'dependencies.dart';
+import 'greencare_theme.dart';
+import 'greencare_motion.dart';
+import 'management_navigation.dart';
+import 'preview_controls.dart';
 
 /// يهيئ مسارات التطبيق وسماته دون إتاحة جلسات التطوير في إصدارات الإنتاج.
 class GreenCareApp extends StatefulWidget {
@@ -25,6 +44,18 @@ class GreenCareApp extends StatefulWidget {
     this.supplierRepository,
     this.catalogRepository,
     this.inventoryRepository,
+    this.referenceRepository,
+    this.previewSession,
+    this.onExitPreview,
+    this.previewCustomer = false,
+    this.themeMode = ThemeMode.system,
+    this.onSwitchExperience,
+    this.onToggleLanguage,
+    this.onToggleTheme,
+    this.demoBasket,
+    this.demoWorkspace,
+    this.pricingRepository,
+    this.storageRepository,
   });
 
   final Locale? locale;
@@ -32,6 +63,18 @@ class GreenCareApp extends StatefulWidget {
   final SupplierRepository? supplierRepository;
   final CatalogRepository? catalogRepository;
   final InventoryRepository? inventoryRepository;
+  final GlobalCatalogRepository? referenceRepository;
+  final DevSession? previewSession;
+  final VoidCallback? onExitPreview;
+  final bool previewCustomer;
+  final ThemeMode themeMode;
+  final VoidCallback? onSwitchExperience;
+  final ValueChanged<Locale>? onToggleLanguage;
+  final VoidCallback? onToggleTheme;
+  final DemoBasketCubit? demoBasket;
+  final DemoWorkspaceCubit? demoWorkspace;
+  final PricingWorkspaceRepository? pricingRepository;
+  final StorageLayoutRepository? storageRepository;
 
   @override
   State<GreenCareApp> createState() => _GreenCareAppState();
@@ -39,10 +82,40 @@ class GreenCareApp extends StatefulWidget {
 
 class _GreenCareAppState extends State<GreenCareApp> {
   late final GoRouter _router;
+  final _navigationCollapsed = ValueNotifier(false);
 
   @override
   void initState() {
     super.initState();
+    // الجلسة التجريبية محلية فقط ولا تستخدم في مسار التشغيل العام.
+    if (widget.devSessionRepository == null) {
+      final reference =
+          widget.referenceRepository ??
+          (services.isRegistered<GlobalCatalogRepository>()
+              ? services<GlobalCatalogRepository>()
+              : null);
+      _router = GoRouter(
+        initialLocation: '/catalog',
+        routes: [
+          GoRoute(
+            path: '/catalog',
+            builder: (context, _) => _withPreviewBanner(
+              context,
+              kDebugMode && widget.previewCustomer
+                  ? DemoCustomerPage(repository: reference)
+                  : reference == null
+                  ? const _RuntimeConfigurationPage()
+                  : GlobalCatalogPage(
+                      repository: reference,
+                      pharmacyId: '',
+                      canConfigure: false,
+                    ),
+            ),
+          ),
+        ],
+      );
+      return;
+    }
     final devRepository =
         widget.devSessionRepository ?? services<DevSessionRepository>();
     final supplierRepository =
@@ -51,6 +124,98 @@ class _GreenCareAppState extends State<GreenCareApp> {
     final inventoryRepository = widget.inventoryRepository;
     final routes = <RouteBase>[];
     if (kDebugMode) {
+      if (widget.previewSession != null && inventoryRepository != null) {
+        routes.add(
+          GoRoute(
+            path: '/dashboard',
+            builder: (context, state) {
+              final session = state.extra;
+              if (session is! DevSession) {
+                return const _AuthenticationDeferredPage();
+              }
+              return _withPreviewBanner(
+                context,
+                DemoDashboardPage(
+                  session: session,
+                  inventoryRepository: inventoryRepository,
+                  operationsAvailable: widget.demoBasket != null,
+                ),
+              );
+            },
+          ),
+        );
+        if (widget.demoBasket != null) {
+          routes.addAll([
+            GoRoute(
+              path: '/pos',
+              builder: (context, state) {
+                final session = state.extra;
+                if (session is! DevSession) {
+                  return const _AuthenticationDeferredPage();
+                }
+                return _withPreviewBanner(
+                  context,
+                  DemoPosPage(
+                    session: session,
+                    repository: inventoryRepository,
+                    basket: widget.demoBasket!,
+                  ),
+                );
+              },
+            ),
+            GoRoute(
+              path: '/orders',
+              builder: (context, state) {
+                final session = state.extra;
+                if (session is! DevSession) {
+                  return const _AuthenticationDeferredPage();
+                }
+                return _withPreviewBanner(
+                  context,
+                  DemoOrdersPage(session: session),
+                );
+              },
+            ),
+          ]);
+          if (widget.demoWorkspace != null) {
+            for (final entry in {
+              '/shelves': ManagementSection.shelves,
+              '/alerts': ManagementSection.alerts,
+              '/reports': ManagementSection.reports,
+              '/staff': ManagementSection.staff,
+              '/settings': ManagementSection.settings,
+            }.entries) {
+              routes.add(
+                GoRoute(
+                  path: entry.key,
+                  builder: (context, state) {
+                    final session = state.extra;
+                    if (session is! DevSession) {
+                      return const _AuthenticationDeferredPage();
+                    }
+                    return _withPreviewBanner(
+                      context,
+                      entry.value == ManagementSection.shelves &&
+                              widget.storageRepository != null
+                          ? SmartShelvesPage(
+                              session: session,
+                              inventory: inventoryRepository,
+                              layout: widget.storageRepository!,
+                            )
+                          : DemoWorkspacePage(
+                              section: entry.value,
+                              session: session,
+                              inventory: inventoryRepository,
+                              workspace: widget.demoWorkspace!,
+                            ),
+                    );
+                  },
+                ),
+              );
+            }
+          }
+        }
+      }
       routes
         ..add(
           GoRoute(
@@ -69,9 +234,13 @@ class _GreenCareAppState extends State<GreenCareApp> {
               if (session is! DevSession) {
                 return const _AuthenticationDeferredPage();
               }
-              return SuppliersPage(
-                session: session,
-                repository: supplierRepository,
+              return _withPreviewBanner(
+                context,
+                SuppliersPage(
+                  session: session,
+                  repository: supplierRepository,
+                  purchaseEnabled: widget.previewSession == null,
+                ),
               );
             },
           ),
@@ -84,9 +253,19 @@ class _GreenCareAppState extends State<GreenCareApp> {
               if (session is! DevSession) {
                 return const _AuthenticationDeferredPage();
               }
-              return CatalogPage(
-                session: session,
-                repository: catalogRepository ?? services<CatalogRepository>(),
+              return _withPreviewBanner(
+                context,
+                CatalogPage(
+                  session: session,
+                  pricingRepository:
+                      widget.pricingRepository ??
+                      (widget.previewSession == null &&
+                              services.isRegistered<PricingRepository>()
+                          ? services<PricingRepository>()
+                          : null),
+                  repository:
+                      catalogRepository ?? services<CatalogRepository>(),
+                ),
               );
             },
           ),
@@ -99,10 +278,13 @@ class _GreenCareAppState extends State<GreenCareApp> {
             if (session is! DevSession) {
               return const _AuthenticationDeferredPage();
             }
-            return InventoryPage(
-              session: session,
-              repository:
-                  inventoryRepository ?? services<InventoryRepository>(),
+            return _withPreviewBanner(
+              context,
+              InventoryPage(
+                session: session,
+                repository:
+                    inventoryRepository ?? services<InventoryRepository>(),
+              ),
             );
           },
         ),
@@ -116,53 +298,146 @@ class _GreenCareAppState extends State<GreenCareApp> {
     );
     _router = GoRouter(
       initialLocation: kDebugMode
-          ? '/dev-sessions'
+          ? (widget.previewSession == null
+                ? '/dev-sessions'
+                : inventoryRepository == null
+                ? '/suppliers'
+                : '/dashboard')
           : '/authentication-deferred',
+      initialExtra: kDebugMode ? widget.previewSession : null,
       routes: routes,
     );
   }
 
   @override
   void dispose() {
+    _navigationCollapsed.dispose();
     _router.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    const seedColor = Color(0xFF096B4D);
-    final lightColors = ColorScheme.fromSeed(seedColor: seedColor);
-    final darkColors = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: Brightness.dark,
-    );
-
-    return MaterialApp.router(
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: widget.locale,
-      theme: ThemeData(
-        colorScheme: lightColors,
-        scaffoldBackgroundColor: const Color(0xFFF3F7F4),
-        useMaterial3: true,
-        cardTheme: const CardThemeData(
-          elevation: 0,
-          margin: EdgeInsets.only(bottom: 10),
+  /// يُظهر وصف البيانات التجريبية داخل المسار ليبقى متاحاً لقارئات الشاشة.
+  Widget _withPreviewBanner(BuildContext context, Widget child) {
+    if (!kDebugMode || widget.onExitPreview == null) {
+      return child;
+    }
+    final strings = AppLocalizations.of(context)!;
+    return Column(
+      children: [
+        Material(
+          color: Theme.of(context).colorScheme.tertiaryContainer,
+          child: SafeArea(
+            bottom: false,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Text(
+                      widget.previewCustomer
+                          ? strings.demoCustomerNotice
+                          : strings.demoNotice,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ),
+                if (widget.previewCustomer && widget.onToggleLanguage != null)
+                  TextButton(
+                    onPressed: () => widget.onToggleLanguage!(
+                      Localizations.localeOf(context),
+                    ),
+                    child: Text(
+                      Localizations.localeOf(context).languageCode == 'ar'
+                          ? 'EN'
+                          : 'عربي',
+                    ),
+                  ),
+                if (widget.previewCustomer && widget.onToggleTheme != null)
+                  IconButton(
+                    tooltip: strings.switchTheme,
+                    onPressed: widget.onToggleTheme,
+                    icon: const PharmaThemeIcon(),
+                  ),
+                if (widget.previewCustomer && widget.onSwitchExperience != null)
+                  IconButton(
+                    tooltip: strings.switchExperience,
+                    onPressed: widget.onSwitchExperience,
+                    icon: const PharmaIcon(Icons.swap_horiz),
+                  ),
+                Semantics(
+                  label: strings.demoExit,
+                  button: true,
+                  child: InkWell(
+                    key: const ValueKey('exit-preview'),
+                    onTap: widget.onExitPreview,
+                    child: const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: PharmaIcon(Icons.exit_to_app),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
-      darkTheme: ThemeData(
-        colorScheme: darkColors,
-        scaffoldBackgroundColor: const Color(0xFF0D2018),
-        useMaterial3: true,
-        cardTheme: const CardThemeData(
-          elevation: 0,
-          margin: EdgeInsets.only(bottom: 10),
-        ),
-      ),
-      routerConfig: _router,
+        Expanded(child: child),
+      ],
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = ManagementNavigationScope(
+      collapsed: _navigationCollapsed,
+      child: MaterialApp.router(
+        builder: (context, child) =>
+            PharmaBackground(child: child ?? const SizedBox.shrink()),
+        onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: widget.locale,
+        debugShowCheckedModeBanner: widget.onExitPreview == null,
+        theme: GreenCareTheme.create(Brightness.light),
+        darkTheme: GreenCareTheme.create(Brightness.dark),
+        themeMode: widget.themeMode,
+        themeAnimationDuration: GreenCareMotion.duration(
+          context,
+          GreenCareMotion.theme,
+        ),
+        themeAnimationCurve: GreenCareMotion.curve,
+        routerConfig: _router,
+      ),
+    );
+    if (kDebugMode &&
+        widget.previewSession != null &&
+        widget.onSwitchExperience != null &&
+        widget.onToggleLanguage != null &&
+        widget.onToggleTheme != null) {
+      return PreviewControls(
+        onSwitchExperience: widget.onSwitchExperience!,
+        onToggleLanguage: widget.onToggleLanguage!,
+        onToggleTheme: widget.onToggleTheme!,
+        child: app,
+      );
+    }
+    return app;
+  }
+}
+
+class _RuntimeConfigurationPage extends StatelessWidget {
+  const _RuntimeConfigurationPage();
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(AppLocalizations.of(context)!.runtimeConfigurationRequired),
+      ),
+    ),
+  );
 }
 
 class _AuthenticationDeferredPage extends StatelessWidget {
@@ -180,7 +455,7 @@ class _AuthenticationDeferredPage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.local_pharmacy_outlined, size: 48),
+                const PharmaIcon(Icons.local_pharmacy_outlined, size: 48),
                 const SizedBox(height: 20),
                 Text(
                   strings.appTitle,

@@ -2,6 +2,20 @@ import 'package:dio/dio.dart';
 
 import '../domain/inventory.dart';
 
+typedef StockTarget = ({String id, String locationId, String label});
+
+/// عقد نقل مستقل؛ مستودعات المعاينة القديمة لا تدّعي تنفيذ حركة مخزون.
+abstract interface class StockTransferRepository {
+  Future<List<StockTarget>> targets(String pharmacyId);
+  Future<void> transfer(
+    String pharmacyId,
+    String requestId,
+    String balanceId,
+    StockTarget destination,
+    int quantity,
+  );
+}
+
 abstract interface class InventoryRepository {
   Future<List<InventoryLocation>> listLocations(
     String pharmacyId,

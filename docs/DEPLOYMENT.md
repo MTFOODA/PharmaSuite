@@ -1,16 +1,17 @@
 # Deployment
 
-Nothing has been deployed or verified from this repository. A future release
-should build Flutter Web and serve static files through Cloudflare Pages or an
-appropriate Cloudflare static-hosting service, with SPA fallback, HTTPS,
-security headers, correct asset caching, API origin and OAuth callbacks.
-Flutter build-time values exposed to browsers must be public.
+Nothing has been deployed. The target web architecture is a compiled Flutter
+Web application served as static assets through Cloudflare Pages or a suitable
+static host. Supabase provides Auth and business data APIs; it is not a
+separate Python service. Cloudflare static hosting does not run PostgreSQL or
+transactional database code.
 
-FastAPI requires a separate Python/container-compatible host and a private
-PostgreSQL connection. Static Cloudflare hosting alone does not run the Python
-backend. Keep staging and production separate, protect secrets using the host's
-secret manager, and verify migrations, rollback, backups and health checks.
+Before a future release, configure environment-specific public Supabase URL
+and publishable key, restrict redirect origins, set security headers and cache
+rules, verify SPA refresh behavior, camera permissions and fresh asset
+deployment. Keep all service-role, database and provider credentials server-
+side in Supabase Edge Function secrets.
 
-Do not deploy, change DNS, buy services, or enable automatic production
-deployment without explicit owner approval. Do not claim a Cloudflare build or
-domain is working until independently verified.
+No Cloudflare account, domain, DNS, production build pipeline or deployment
+credential has been configured. Do not deploy, change DNS or purchase
+infrastructure without explicit owner approval.

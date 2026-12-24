@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "PharmaSuite — Supabase (Debug)",
+      "request": "launch",
+      "type": "dart",
+      "templateFor": "lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=config/runtime.public.json", "--web-port=8080"]
+    },
+    {
+      "name": "PharmaSuite — Supabase (Profile)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "profile",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=config/runtime.public.json", "--web-port=8080"]
+    }
+  ]
+}

@@ -1,79 +1,64 @@
 # Security
 
-This is a security plan, not a completed security assessment. Keep secrets,
-real customer records, prescriptions, database backups and payment details out
-of Git. Never trust roles, identity, prices, eligibility, delivery coverage or
-payment success provided by the client.
+This is a security design baseline, not a completed security audit.
 
-Hosted database URLs are backend-only and require certificate and hostname
-verification (`sslmode=verify-full`). Supply a trusted root certificate for
-the actual endpoint and use separate least-privilege application, migration and
-disposable-test credentials. URL configuration errors and database failures
-produce sanitized readiness responses. The development `POSTGRES_*` alternative
-does not itself enforce TLS and must not be used as a hosted connection
-shortcut. Do not expose development sessions publicly or seed them into a
-shared application database.
-The development-session flag does not independently prove a network is private;
-loopback binding and network restrictions must be enforced by deployment
-configuration. Further hardening is needed before using this mode outside the
-documented local Compose setup.
+2026-12-23: native sessions use OS secure storage, Web retains SDK browser
+storage. Sessions stay open until explicit logout/server invalidation; no automatic
+restart/background lock. Independent Supabase passkeys issue a fresh session
+after device verification (biometrics or PIN), never revoked-token replay.
+Only account/credential IDs are retained separately, not passwords or tokens.
+Staff switching requires the selected password and both active
+memberships; an Edge-derived actor/service-only authorizer audits the attempt.
+No passwords or multiple staff sessions are cached for bypass. New account
+identity recreates page state; stale loads cannot restore the previous account.
+See [implementation and acceptance boundaries](SHARED_DEVICE_ACCOUNTS.md).
 
-Read-only hosted inspection found default table grants to `anon` and
-`authenticated`. Revision `20261218_07`, tested only in disposable
-PostgreSQL, enables RLS without public policies and revokes `PUBLIC` and both
-API roles' direct privileges on every existing GreenCare table and the Alembic
-version table. `TRUNCATE` is not protected by RLS alone, so revocation is
-essential. Future tables must receive equivalent protections within their
-creation transaction. Supabase-managed schemas and the role's global default
-privileges are not modified. Table owners bypass RLS; backend tenant/role
-checks remain authoritative. Hosted application of these protections and a
-least-privilege backend role remain pending.
+2026-12-20: real Supabase Auth now owns credentials. Application accounts contain
+usernames/roles, never password copies. Public signup is disabled when email
+confirmation is disabled. Service-only provisioning RPCs are called by
+identity-verifying Edge Functions; user_metadata is not an authorization source.
+Initial-password gates apply server-side. Old-password change and optional
+Android biometric session storage are documented in `PHARMASUITE_DEPLOYMENT.md`.
+All 43 application tables have RLS; elevated bodies remain private. The public
+Flutter configuration includes only a publishable key and project URL.
 
-Verify Supabase tokens and enforce tenant-scoped authorization server-side.
-Public registration must not grant staff roles. Restrict PostgreSQL to private
-network access and use least-privilege database roles. Store prescription files
-privately, validate uploads, authorize short-lived access and audit safe
-metadata without logging prescription contents, passwords or tokens.
+## Database and identity
 
-The current Compose file is local-development infrastructure only: the API is
-loopback-bound, PostgreSQL is not host-published, and the development database
-user is an initialization superuser. Do not use this identity in production.
-The health endpoints are public. The identity endpoint verifies asymmetric
-Supabase tokens but does not check online session revocation. Read-only
-pharmacy endpoints query active membership for the verified subject and do not
-reveal inaccessible pharmacies. Catalog, inventory, shelf, threshold, and alert
-endpoints enforce role allowlists in their request transactions. This is not a
-security audit.
-Profile provisioning derives its ID only from the verified token, rejects
-unexpected fields and creates no membership; it commits before reporting
-success. It is not a substitute for Supabase registration or session
-revocation.
-Future mutations must check and lock authorization within the same transaction
-as the protected change, rather than relying solely on a prior read.
+- Use the dedicated `greencare` schema; never modify Supabase-managed schemas
+  or unrelated records.
+- Enable RLS on every application table. Policies must derive identity from
+  `auth.uid()` and active pharmacy membership, never client-supplied roles or
+  user IDs.
+- Direct writes are revoked for `PUBLIC`, `anon` and `authenticated`; expose
+  only narrow RPCs with in-function tenant/role checks and `search_path = ''`.
+- Keep membership administration, prices, costs and inventory mutations
+  server-authoritative. Critical operations require transactions, exact
+  numeric money, idempotency, append-only audit and concurrency tests.
+- Never publish unverified/restricted medicines. A product listing begins as
+  draft and unverified, and medicine publication requires compliance approval.
+- Flutter may contain only a public publishable key. Never store database
+  credentials, Supabase service-role keys, payment secrets or provider secrets
+  in client code or Git.
 
-The catalog/inventory schema uses tenant-composite foreign keys, exact decimal
-money, nonnegative balance and reservation constraints, and a database trigger
-that prevents updating or deleting stock-movement ledger rows. These schema
-controls are not a substitute for backend authorization, operational audit
-review, or transactional stock APIs. Catalog routes verify and lock the active
-pharmacy membership in the same transaction and allow only owners and
-pharmacists. Product creation defaults to unverified draft state, and the API
-does not permit marking medicine verification directly. Global reference
-search returns only locally stored verified rows; no external provider is
-integrated. Inventory receipts authorize owners, pharmacists, or warehouse
-employees inside the transaction, lock idempotency keys, store exact receipt
-cost, and atomically create balances and append-only movements. Availability
-excludes expired batches, reservations, and inactive locations. Position,
-threshold, and alert routes enforce tenant membership; reconciliation is
-transaction-locked and derives conditions from database balances. Alert
-delivery is manual, and no notification credentials or scheduler are
-configured. No real product, batch, or customer data has been loaded.
-Stock transfers authorize owner, pharmacist, or warehouse roles in-transaction,
-lock the idempotency key and endpoint locations in a deterministic order,
-exclude expired/reserved stock, and atomically update position balances with
-paired append-only movement rows.
+## Verification state
 
-Use atomic, audited and idempotent stock/financial operations; exact monetary
-values; provider-verified webhook signatures; and explicit error responses.
-Disable unverified payment and regulated medicine ordering in production.
-Obtain appropriate professional and legal review before enabling dispensing.
+Seventeen additive migrations are applied to the existing development project.
+All 43 application tables retain RLS and revoked direct writes. Latest delivery
+coverage uses an invoker wrapper, private identity/owner checks, empty search_path,
+exact fees, bounded geometry and audited idempotency. Hosted rollback tests cover
+radius/areas, retries, invalid shapes, owner-only and cross-tenant rejection;
+postflight found no test records remaining. Anonymous mutation returned 401/42501.
+
+Advisors retain three pre-existing warnings: unrelated public.rls_auto_enable
+definer grants to anon/authenticated and disabled leaked-password protection
+(paid feature). No unrelated grants or paid settings were changed. Internal
+deny-all RLS tables are intentionally accessed through narrow functions only.
+This is not an independent security audit or real-device passkey acceptance.
+Customer Favorites reuse the existing RLS table through identity-derived RPCs;
+active-account/initial-password gates apply. Absolute desired-state operations
+are retry-safe; both RPCs deny anonymous access. Saved products reuse the current
+safe storefront projection and cannot expose unverified/unpublished/demo items.
+Hosted rollback tests cover account isolation, pharmacy product identity, paging
+and current prices. No local favorite price snapshot is treated as a sale quote.
+Never reset accounts or weaken RLS. Archive deletion still requires the owner's
+specifically named scope and end-to-end verification; no backup was deleted here.

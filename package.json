@@ -1,0 +1,11 @@
+{
+  "name": "pharmasuite-web",
+  "private": true,
+  "scripts": {
+    "build": "bash scripts/build_cloudflare.sh",
+    "deploy": "wrangler deploy --keep-vars"
+  },
+  "devDependencies": {
+    "wrangler": "4.156.0"
+  }
+}

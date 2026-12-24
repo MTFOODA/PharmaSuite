@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../dev_sessions/domain/dev_session.dart';
 import '../data/catalog_repository.dart';
@@ -26,11 +27,16 @@ class CatalogCubit extends Cubit<CatalogState> {
 
   final CatalogRepository _repository;
   final DevSession _session;
+  int _loadGeneration = 0;
 
   bool get canManage =>
       _session.role == 'owner' || _session.role == 'pharmacist';
 
+  List<String> get supportedProductKinds => _repository.supportedProductKinds;
+
+  /// يتجاهل نتائج التحديث الأقدم بعد بدء تحديث أحدث أو إغلاق الشاشة.
   Future<void> load() async {
+    final generation = ++_loadGeneration;
     emit(
       CatalogState(
         isLoading: true,
@@ -43,12 +49,28 @@ class CatalogCubit extends Cubit<CatalogState> {
         _session.pharmacyId,
         _session.accessToken,
       );
+      if (isClosed || generation != _loadGeneration) {
+        return;
+      }
       final products = await _repository.listProducts(
         _session.pharmacyId,
         _session.accessToken,
       );
+      if (isClosed || generation != _loadGeneration) {
+        return;
+      }
       emit(CatalogState(categories: categories, products: products));
     } on DioException catch (error) {
+      if (isClosed || generation != _loadGeneration) return;
+      emit(
+        CatalogState(
+          categories: state.categories,
+          products: state.products,
+          error: error,
+        ),
+      );
+    } on PostgrestException catch (error) {
+      if (isClosed || generation != _loadGeneration) return;
       emit(
         CatalogState(
           categories: state.categories,
@@ -57,6 +79,7 @@ class CatalogCubit extends Cubit<CatalogState> {
         ),
       );
     } on FormatException catch (error) {
+      if (isClosed || generation != _loadGeneration) return;
       emit(
         CatalogState(
           categories: state.categories,
@@ -84,6 +107,15 @@ class CatalogCubit extends Cubit<CatalogState> {
       await load();
       return true;
     } on DioException catch (error) {
+      emit(
+        CatalogState(
+          categories: state.categories,
+          products: state.products,
+          error: error,
+        ),
+      );
+      return false;
+    } on PostgrestException catch (error) {
       emit(
         CatalogState(
           categories: state.categories,
@@ -121,6 +153,15 @@ class CatalogCubit extends Cubit<CatalogState> {
       await load();
       return true;
     } on DioException catch (error) {
+      emit(
+        CatalogState(
+          categories: state.categories,
+          products: state.products,
+          error: error,
+        ),
+      );
+      return false;
+    } on PostgrestException catch (error) {
       emit(
         CatalogState(
           categories: state.categories,

@@ -1,3 +1,7 @@
+import 'package:greencare/app/pharma_icon.dart';
+
+import '../../../app/pharma_design.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -10,6 +14,8 @@ import '../../../l10n/app_localizations.dart';
 import '../data/inventory_repository.dart';
 import '../domain/inventory.dart';
 import 'inventory_cubit.dart';
+import 'stock_transfer_dialog.dart';
+import '../../../app/greencare_motion.dart';
 
 /// يعرض أرصدة الدفعات الفعلية مع الفصل بين الكمية الموجودة والمتاحة للبيع.
 class InventoryPage extends StatelessWidget {
@@ -40,13 +46,19 @@ class InventoryPage extends StatelessWidget {
       create: (_) =>
           InventoryCubit(repository, session)
             ..load(search: '', locationId: null),
-      child: _InventoryView(session: session),
+      child: _InventoryView(
+        session: session,
+        transfers: repository is StockTransferRepository
+            ? repository as StockTransferRepository
+            : null,
+      ),
     );
   }
 }
 
 class _InventoryView extends StatefulWidget {
-  const _InventoryView({required this.session});
+  const _InventoryView({required this.session, this.transfers});
+  final StockTransferRepository? transfers;
 
   final DevSession session;
 
@@ -113,11 +125,23 @@ class _InventoryViewState extends State<_InventoryView> {
                                   location.locationType == _locationType,
                             )
                             .toList(growable: false);
+                        // نوع الموقع وحده لا يقيّد استعلام المخزون؛ يلزم موقع محدد.
+                        final selectedLocationId =
+                            locations.any(
+                              (location) => location.id == state.locationId,
+                            )
+                            ? state.locationId
+                            : null;
+                        final needsLocation =
+                            _locationType != 'all' &&
+                            selectedLocationId == null;
                         return RefreshIndicator(
-                          onRefresh: () => context.read<InventoryCubit>().load(
-                            search: state.search,
-                            locationId: state.locationId,
-                          ),
+                          onRefresh: () => needsLocation
+                              ? Future<void>.value()
+                              : context.read<InventoryCubit>().load(
+                                  search: state.search,
+                                  locationId: state.locationId,
+                                ),
                           child: ListView(
                             padding: const EdgeInsets.all(24),
                             children: [
@@ -125,12 +149,12 @@ class _InventoryViewState extends State<_InventoryView> {
                                 title: strings.inventoryTitle,
                                 subtitle: strings.inventoryDescription,
                                 action: canManageCatalog
-                                    ? FilledButton.icon(
+                                    ? PharmaGlassButton.icon(
                                         onPressed: () => context.go(
                                           '/catalog',
                                           extra: widget.session,
                                         ),
-                                        icon: const Icon(Icons.add),
+                                        icon: const PharmaIcon(Icons.add),
                                         label: Text(
                                           strings.inventoryAddProduct,
                                         ),
@@ -164,7 +188,13 @@ class _InventoryViewState extends State<_InventoryView> {
                               ),
                               const SizedBox(height: 12),
                               DropdownButtonFormField<String>(
-                                initialValue: state.locationId ?? '',
+                                icon: const PharmaIcon(
+                                  Icons.keyboard_arrow_down,
+                                ),
+                                key: ValueKey(
+                                  '$_locationType:${selectedLocationId ?? ''}',
+                                ),
+                                initialValue: selectedLocationId ?? '',
                                 decoration: InputDecoration(
                                   labelText: strings.stockLocation,
                                   border: const OutlineInputBorder(),
@@ -172,7 +202,11 @@ class _InventoryViewState extends State<_InventoryView> {
                                 items: [
                                   DropdownMenuItem(
                                     value: '',
-                                    child: Text(strings.allLocations),
+                                    child: Text(
+                                      _locationType == 'all'
+                                          ? strings.allLocations
+                                          : strings.selectStockLocation,
+                                    ),
                                   ),
                                   ...locations.map(
                                     (location) => DropdownMenuItem(
@@ -191,31 +225,46 @@ class _InventoryViewState extends State<_InventoryView> {
                               TextField(
                                 controller: _searchController,
                                 onChanged: (value) {
-                                  _query = value;
+                                  setState(() => _query = value);
                                   _searchDebounce?.cancel();
                                   _searchDebounce = Timer(
                                     const Duration(milliseconds: 300),
                                     () {
                                       if (mounted) {
-                                        context.read<InventoryCubit>().load(
-                                          search: _query,
-                                          locationId: context
-                                              .read<InventoryCubit>()
-                                              .state
-                                              .locationId,
-                                        );
+                                        _submitSearch();
                                       }
                                     },
                                   );
                                 },
+                                onSubmitted: (_) => _submitSearch(),
+                                textInputAction: TextInputAction.search,
                                 decoration: InputDecoration(
-                                  prefixIcon: const Icon(Icons.search),
+                                  prefixIcon: const PharmaIcon(Icons.search),
                                   hintText: strings.searchInventory,
+                                  suffixIcon: _query.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          tooltip: strings.clearSearch,
+                                          icon: const PharmaIcon(Icons.clear),
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            setState(() => _query = '');
+                                            _submitSearch();
+                                          },
+                                        ),
                                   border: const OutlineInputBorder(),
                                 ),
                               ),
                               const SizedBox(height: 20),
-                              if (state.isLoading && state.items.isEmpty)
+                              if (needsLocation &&
+                                  (state.locations.isNotEmpty ||
+                                      (!state.isLoading &&
+                                          state.error == null)))
+                                _InventoryEmptyState(
+                                  icon: Icons.location_on_outlined,
+                                  message: strings.selectStockLocation,
+                                )
+                              else if (state.isLoading && state.items.isEmpty)
                                 const Padding(
                                   padding: EdgeInsets.all(28),
                                   child: Center(
@@ -243,7 +292,41 @@ class _InventoryViewState extends State<_InventoryView> {
                                 )
                               else ...[
                                 for (final item in state.items)
-                                  _InventoryCard(item: item, strings: strings),
+                                  _InventoryCard(
+                                    item: item,
+                                    strings: strings,
+                                    onTransfer:
+                                        widget.transfers == null ||
+                                            item.balanceId == null ||
+                                            item.availableQuantity <= 0
+                                        ? null
+                                        : () async {
+                                            final moved =
+                                                await showGreenCareDialog<bool>(
+                                                  context: context,
+                                                  barrierDismissible: false,
+                                                  builder: (_) =>
+                                                      StockTransferDialog(
+                                                        repository:
+                                                            widget.transfers!,
+                                                        pharmacyId: widget
+                                                            .session
+                                                            .pharmacyId,
+                                                        item: item,
+                                                      ),
+                                                );
+                                            if (moved == true &&
+                                                context.mounted) {
+                                              await context
+                                                  .read<InventoryCubit>()
+                                                  .load(
+                                                    search: state.search,
+                                                    locationId:
+                                                        state.locationId,
+                                                  );
+                                            }
+                                          },
+                                  ),
                                 if (state.hasMore)
                                   Center(
                                     child: TextButton.icon(
@@ -259,7 +342,7 @@ class _InventoryViewState extends State<_InventoryView> {
                                                 strokeWidth: 2,
                                               ),
                                             )
-                                          : const Icon(Icons.expand_more),
+                                          : const PharmaIcon(Icons.expand_more),
                                       label: Text(strings.loadMore),
                                     ),
                                   ),
@@ -277,6 +360,21 @@ class _InventoryViewState extends State<_InventoryView> {
         ),
       ),
     );
+  }
+
+  /// يقبل إرسال ماسح لوحة المفاتيح فوراً ويلغي مؤقت الكتابة المعلق.
+  void _submitSearch() {
+    _searchDebounce?.cancel();
+    final cubit = context.read<InventoryCubit>();
+    if (_locationType != 'all' &&
+        !cubit.state.locations.any(
+          (location) =>
+              location.id == cubit.state.locationId &&
+              location.locationType == _locationType,
+        )) {
+      return;
+    }
+    cubit.load(search: _query, locationId: cubit.state.locationId);
   }
 
   void _setLocationType(BuildContext context, String type) {
@@ -299,7 +397,7 @@ class _InventoryBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    return PharmaGlassCard(
       color: colors.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(22),
@@ -307,7 +405,7 @@ class _InventoryBanner extends StatelessWidget {
           builder: (context, constraints) {
             final heading = Row(
               children: [
-                Icon(
+                PharmaIcon(
                   Icons.inventory_2_outlined,
                   size: 36,
                   color: colors.primary,
@@ -358,7 +456,12 @@ class _InventoryBanner extends StatelessWidget {
 }
 
 class _InventoryCard extends StatelessWidget {
-  const _InventoryCard({required this.item, required this.strings});
+  const _InventoryCard({
+    required this.item,
+    required this.strings,
+    this.onTransfer,
+  });
+  final VoidCallback? onTransfer;
 
   final InventoryItem item;
   final AppLocalizations strings;
@@ -373,7 +476,7 @@ class _InventoryCard extends StatelessWidget {
     final category = useArabic && item.categoryNameArabic?.isNotEmpty == true
         ? item.categoryNameArabic
         : item.categoryNameEnglish;
-    return Card(
+    return PharmaGlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -384,7 +487,10 @@ class _InventoryCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   backgroundColor: colors.primaryContainer,
-                  child: Icon(Icons.medication_outlined, color: colors.primary),
+                  child: PharmaIcon(
+                    Icons.medication_outlined,
+                    color: colors.primary,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -396,6 +502,14 @@ class _InventoryCard extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       if (category != null) Text(category),
+                      if (item.sku != null) Text(item.sku!),
+                      if (item.demoScenario != null)
+                        Text(
+                          useArabic
+                              ? 'DEMO · مخزون وأسعار ودفعات تدريبية'
+                              : 'DEMO · Synthetic stock, prices and batches',
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
                       Text(
                         '${item.locationName}'
                         '${item.storagePositionCode == null ? '' : ' · ${item.storagePositionCode}'}',
@@ -412,29 +526,32 @@ class _InventoryCard extends StatelessWidget {
               children: [
                 if (item.lotNumber != null)
                   Chip(
-                    avatar: const Icon(Icons.qr_code_2, size: 18),
+                    avatar: const PharmaIcon(Icons.qr_code_2, size: 18),
                     label: Text('${strings.batchNumber}: ${item.lotNumber}'),
                   ),
                 Chip(
-                  avatar: const Icon(Icons.inventory_outlined, size: 18),
+                  avatar: const PharmaIcon(Icons.inventory_outlined, size: 18),
                   label: Text(
                     '${strings.quantityOnHand}: ${item.quantityOnHand}',
                   ),
                 ),
                 Chip(
-                  avatar: const Icon(Icons.lock_outline, size: 18),
+                  avatar: const PharmaIcon(Icons.lock_outline, size: 18),
                   label: Text(
                     '${strings.quantityReserved}: ${item.quantityReserved}',
                   ),
                 ),
                 Chip(
-                  avatar: const Icon(Icons.check_circle_outline, size: 18),
+                  avatar: const PharmaIcon(
+                    Icons.check_circle_outline,
+                    size: 18,
+                  ),
                   label: Text(
                     '${strings.availableQuantity}: ${item.availableQuantity}',
                   ),
                 ),
                 Chip(
-                  avatar: const Icon(
+                  avatar: const PharmaIcon(
                     Icons.notifications_active_outlined,
                     size: 18,
                   ),
@@ -451,6 +568,12 @@ class _InventoryCard extends StatelessWidget {
                 Text('${strings.sellingPrice}: ${item.sellingPrice}'),
                 if (item.unitCost != null)
                   Text('${strings.purchaseCost}: ${item.unitCost}'),
+                if (onTransfer != null)
+                  TextButton.icon(
+                    onPressed: onTransfer,
+                    icon: const PharmaIcon(Icons.swap_horiz),
+                    label: Text(useArabic ? 'نقل المخزون' : 'Transfer stock'),
+                  ),
               ],
             ),
           ],
@@ -472,12 +595,12 @@ class _InventoryEmptyState extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => PharmaGlassCard(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Icon(icon, size: 32),
+          PharmaIcon(icon, size: 32),
           const SizedBox(height: 10),
           Text(message, textAlign: TextAlign.center),
           ?action,

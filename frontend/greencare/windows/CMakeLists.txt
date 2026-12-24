@@ -57,6 +57,12 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# توافق محصور في local_auth_windows 2.0.2 مع MSVC 14.5x؛ نزيله عند انتقال الإضافة إلى C++20 coroutines.
+if(MSVC AND MSVC_VERSION GREATER_EQUAL 1950 AND TARGET local_auth_windows_plugin)
+  target_compile_definitions(local_auth_windows_plugin PRIVATE
+    _SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
+endif()
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can

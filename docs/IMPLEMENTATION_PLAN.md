@@ -1,7 +1,52 @@
 # Implementation plan
 
+## Owner-directed Supabase rebuild (2026-12-18)
+
+This section supersedes the older FastAPI/Alembic implementation sequence.
+Existing implementation files are a historical reference until Supabase
+feature parity and exclusive-file usage are reviewed; do not delete the whole
+backend blindly.
+
+1. **SB01 scaffold and audit:** document every existing business endpoint and
+   screen, establish `supabase/config.toml`, migration/test layout, Flutter
+   client dependency and dependency injection. Keep privileged keys out of
+   Flutter and Git.
+2. **SB02 database foundation:** create isolated `greencare` schema with
+   tenant identity, pharmacy memberships, catalog and custom categories;
+   verify no name collisions, strict RLS and least privilege. Use a disposable
+   Supabase branch/project for SQL/RPC tests. Never run destructive tests on
+   the configured application database.
+3. **SB03 inventory and purchasing:** transactional receipt, FEFO allocation,
+   batch/expiry, shelf/location stock, transfer, reservation, adjustment,
+   alerts, suppliers and purchase RPCs with idempotency, ledger audit and
+   concurrent integration tests.
+4. **SB04 pharmacy operations:** transactional POS, returns, orders, reports,
+   staff and settings; preserve exact money and protected membership changes.
+5. **SB05 storefront:** categories, product details, favorites, cart, checkout,
+   coverage/delivery and order tracking. Keep restricted medicines unpublished
+   until authorized verification/compliance requirements are satisfied.
+6. **SB06 integrations:** authorized catalog providers, server-side Edge
+   Functions, private Storage, Realtime and Cron. Payments remain disabled
+   until provider credentials, signatures and approval are tested.
+7. **SB07 client parity:** replace FastAPI data sources feature-by-feature
+   with Supabase repositories/RPC and tests; preserve domain contracts, BLoC,
+   GoRouter, localization and responsive Figma layouts.
+8. **SB08 retire legacy:** remove only files proven exclusive to the retired
+   backend after route/data parity, security tests and migration recovery
+   have been verified.
+9. **SB09 release:** verify four target platform builds, SQL/RLS/RPC/Edge
+   integration, accessible Arabic/English UI, environment separation and
+   Cloudflare static hosting configuration. Do not deploy without approval.
+
+The hosted project currently has no verified isolated restore/test environment.
+The existing EFS-encrypted full database archive has not been restore-tested
+and remains the only known backup. Do not apply DDL or delete that archive until
+recovery requirements are resolved.
+
 The status table in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) is the
 single source for task status, dependencies, results and remaining issues.
+Its `SB01`–`SB05` section is authoritative for the owner-directed rebuild;
+older `PH` rows record historical legacy implementation only.
 The full specifications contain detailed per-feature acceptance criteria.
 
 1. **PH01 foundation:** inspect environment and approved design; preserve

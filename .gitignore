@@ -1,6 +1,11 @@
 # Environment and credentials
 /connect.txt
 /prod-ca-2021.crt
+/supabase/.temp/
+/supabase/.branches/
+/.cache/
+/.wrangler/
+/node_modules/
 .env
 .env.*
 !.env.example
@@ -33,6 +38,7 @@ database/backups/*
 **/coverage/
 frontend/greencare/lib/l10n/app_localizations*.dart
 **/android/.gradle/
+**/android/.kotlin/
 **/android/local.properties
 **/ios/Pods/
 **/ios/.symlinks/
@@ -53,7 +59,9 @@ venv/
 
 # Editors and OS
 .idea/
-.vscode/
+.vscode/*
+!/.vscode/launch.json
+!/frontend/greencare/.vscode/launch.json
 *.iml
 .DS_Store
 Thumbs.db

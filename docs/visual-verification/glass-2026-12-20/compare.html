@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PharmaSuite — glass comparison</title>
+<style>
+body{margin:0;background:#e6eef4;color:#183746;font:16px system-ui;padding:24px}header{max-width:1600px;margin:auto}
+h1{font-size:26px}p{line-height:1.5}select,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #a6c3cf;background:white;color:inherit}
+nav{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1800px;margin:auto}
+figure{margin:0;min-width:0}figcaption{font-weight:700;margin:12px 0}img{width:100%;border-radius:16px;box-shadow:0 12px 35px #23465c26}
+@media(max-width:800px){main{grid-template-columns:1fr}body{padding:14px}}
+</style>
+<header><h1>PharmaSuite: before / approved glass identity</h1>
+<p>Flutter widget renders with the existing fictional preview data. These are not live browser screenshots or proof that unfinished business workflows are complete.</p>
+<nav><select id="screen" aria-label="Screen"></select><button id="theme" type="button">Light mode</button></nav></header>
+<main><figure><figcaption>Before</figcaption><img id="before" alt="Before refinement"></figure>
+<figure><figcaption>After</figcaption><img id="after" alt="After glass refinement"></figure></main>
+<script>
+const screens=['Dashboard','POS','Orders','Inventory','Smart Shelves','Product Catalog','Stock Alerts','Suppliers','Reports','Staff','Settings','Shop','Categories','Favorites','Cart','My Orders','Profile'];
+const select=document.querySelector('#screen');let dark=false;
+for(const name of screens){const option=document.createElement('option');option.textContent=name;option.value=name.toLowerCase().replaceAll(' ','-');select.append(option)}
+function update(){const file=select.value+'-'+(dark?'dark':'light')+'.png';for(const phase of ['before','after'])document.querySelector('#'+phase).src=phase+'/'+file;document.querySelector('#theme').textContent=dark?'Dark mode':'Light mode'}
+select.addEventListener('change',update);document.querySelector('#theme').addEventListener('click',()=>{dark=!dark;update()});update();
+</script></html>
