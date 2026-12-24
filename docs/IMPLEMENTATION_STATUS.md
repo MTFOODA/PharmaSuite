@@ -1,5 +1,26 @@
 # Implementation status
 
+## Account-persistent customer favorites — 2026-12-24 (latest)
+
+- Replaced visit-only bookmarks with Supabase-backed account/pharmacy favorites
+  in the real customer view. Shared current-price/stock projection, bilingual
+  search and server pagination; hidden/unverified/synthetic products stay hidden.
+- Absolute save/remove requests safely retry ambiguous responses, disable repeated
+  taps and discard stale pharmacy/account UI. No account or token duplication.
+- Migration 17 applied to the existing favorites table, keeping RLS/direct writes
+  protected and preserving the old storefront RPC signature. Hosted rollback
+  integration and postflight pass; both new anonymous Data API calls reject401.
+- Prior source/docs CI on `35d99a9` passed for push and PR; no merge. Current
+  favorite batch delivery checks follow in handover. Phone testing still deferred.
+- Analysis clean;199 Flutter tests pass / three opt-in live skips. Web release
+  and Windows debug builds pass. Twelve new labelled captures cover both themes/
+  languages and all three required dimensions; no direct Figma parity claimed.
+- Published Worker `f89a480d-c4f3-4c9e-af31-73266be690ee`; all13 deployed asset/
+  HTTP checks pass. Final Windows app opened/responding with saved ready account.
+- [Feature rules](CUSTOMER_FAVORITES.md). Direct Figma comparison remains blocked
+  by unavailable native pipe/browser host; full customer checkout/order processing
+  and verified licensed Egyptian catalog coverage remain incomplete.
+
 ## Passkey sign-in, semantic controls and delivery coverage — 2026-12-23 (latest)
 
 - Personal sessions stay open across restarts/backgrounding until explicit logout

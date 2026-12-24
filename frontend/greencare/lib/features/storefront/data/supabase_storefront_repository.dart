@@ -23,16 +23,18 @@ class SupabaseStorefrontRepository implements StorefrontRepository {
     String pharmacyId, {
     String query = '',
     int offset = 0,
+    bool favoritesOnly = false,
   }) async {
     final rows = await client
         .schema('greencare')
         .rpc(
-          'browse_storefront_products',
+          'browse_customer_products',
           params: {
             'p_pharmacy_id': pharmacyId,
             'p_query': query,
             'p_limit': 40,
             'p_offset': offset,
+            'p_saved_only': favoritesOnly,
           },
         );
     return (rows as List)
@@ -41,5 +43,23 @@ class SupabaseStorefrontRepository implements StorefrontRepository {
               StorefrontProduct.fromJson(Map<String, dynamic>.from(r as Map)),
         )
         .toList();
+  }
+
+  @override
+  Future<void> setFavorite(
+    String pharmacyId,
+    String productId,
+    bool saved,
+  ) async {
+    await client
+        .schema('greencare')
+        .rpc(
+          'set_customer_favorite',
+          params: {
+            'p_pharmacy_id': pharmacyId,
+            'p_product_id': productId,
+            'p_saved': saved,
+          },
+        );
   }
 }

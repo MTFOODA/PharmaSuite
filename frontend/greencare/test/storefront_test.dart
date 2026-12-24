@@ -71,10 +71,7 @@ void main() {
       addTearDown(client.dispose);
       final products = await SupabaseStorefrontRepository(client)
           .products('tenant-a', query: 'عربي', offset: 40);
-      expect(
-        requests.single.url.path,
-        '/rest/v1/rpc/browse_storefront_products',
-      );
+      expect(requests.single.url.path, '/rest/v1/rpc/browse_customer_products');
       expect(
         requests.single.headers['Content-Profile'] ??
             requests.single.headers['content-profile'],
@@ -85,6 +82,7 @@ void main() {
         'p_query': 'عربي',
         'p_limit': 40,
         'p_offset': 40,
+        'p_saved_only': false,
       });
       expect(products.single.effective!.minor, 12000);
       expect(products.single.offer!.discountBasisPoints, 2000);
@@ -117,6 +115,60 @@ void main() {
     expect(cubit.state.products.length, 41);
     expect(cubit.state.hasMore, false);
   });
+  test(
+    'favorites survive page recreation and filter from the repository',
+    () async {
+      final repository = _Shop();
+      final first = StorefrontCubit(repository);
+      await first.load();
+      await first.toggleFavorite(first.state.products.single);
+      expect(first.state.products.single.isFavorite, true);
+      await first.close();
+      final next = StorefrontCubit(repository);
+      addTearDown(next.close);
+      await next.load();
+      expect(next.state.products.single.isFavorite, true);
+      await next.showFavorites(true);
+      expect(next.state.products.single.id, 'a');
+      await next.select('b');
+      expect(next.state.products, isEmpty);
+      await next.select('a');
+      await next.toggleFavorite(next.state.products.single);
+      expect(next.state.products, isEmpty);
+    },
+  );
+  test('lost mutation response retries the same desired state', () async {
+    final repository = _Shop()..loseReply = true;
+    final cubit = StorefrontCubit(repository);
+    addTearDown(cubit.close);
+    await cubit.load();
+    await cubit.toggleFavorite(cubit.state.products.single);
+    expect(cubit.state.failedFavorites, {'a'});
+    expect(cubit.state.products.single.isFavorite, false);
+    await cubit.toggleFavorite(cubit.state.products.single);
+    expect(repository.writes, [true, true]);
+    expect(cubit.state.products.single.isFavorite, true);
+    expect(cubit.state.failedFavorites, isEmpty);
+  });
+  test(
+    'pending save cannot overwrite another pharmacy and ignores repeated taps',
+    () async {
+      final repository = _Shop()..writeGate = Completer<void>();
+      final cubit = StorefrontCubit(repository);
+      addTearDown(cubit.close);
+      await cubit.load();
+      final product = cubit.state.products.single;
+      final saving = cubit.toggleFavorite(product);
+      await cubit.toggleFavorite(product);
+      expect(repository.writes.length, 1);
+      await cubit.select('b');
+      repository.writeGate!.complete();
+      await saving;
+      expect(cubit.state.pharmacyId, 'b');
+      expect(cubit.state.products.single.id, 'b');
+      expect(cubit.state.products.single.isFavorite, false);
+    },
+  );
   test('dark text and primary controls retain readable contrast', () {
     final colors = GreenCareTheme.create(Brightness.dark).colorScheme;
     double contrast(Color a, Color b) {
@@ -193,7 +245,8 @@ void main() {
             expect(find.text('120.00 EGP'), findsOneWidget);
             expect(find.text('150.00 EGP'), findsOneWidget);
             expect(tester.takeException(), isNull);
-            if (const bool.fromEnvironment('GREENCARE_CAPTURE_WIDGETS')) {
+            if (const bool.fromEnvironment('GREENCARE_CAPTURE_WIDGETS') ||
+                const bool.fromEnvironment('PHARMA_CAPTURE_FAVORITES')) {
               tester
                   .state<ScrollableState>(
                     find
@@ -206,6 +259,10 @@ void main() {
                   .position
                   .jumpTo(0);
               await tester.pumpAndSettle();
+              if (const bool.fromEnvironment('PHARMA_CAPTURE_FAVORITES')) {
+                await tester.tap(find.text(ar ? 'المفضلة' : 'Favorites'));
+                await tester.pumpAndSettle();
+              }
               final imageWidgets = tester
                   .widgetList<Image>(find.byType(Image))
                   .toList();
@@ -231,8 +288,11 @@ void main() {
                 final bytes = await image.toByteData(
                   format: ui.ImageByteFormat.png,
                 );
+                const folder = bool.fromEnvironment('PHARMA_CAPTURE_FAVORITES')
+                    ? 'favorites-2026-12-24'
+                    : 'glass-2026-12-20/after';
                 final file = File(
-                  '../../docs/visual-verification/glass-2026-12-20/after/customer-${size.width.toInt()}-${ar ? 'ar' : 'en'}-${dark ? 'dark' : 'light'}.png',
+                  '../../docs/visual-verification/$folder/customer-${size.width.toInt()}-${ar ? 'ar' : 'en'}-${dark ? 'dark' : 'light'}.png',
                 );
                 await file.parent.create(recursive: true);
                 await file.writeAsBytes(bytes!.buffer.asUint8List());
@@ -247,6 +307,30 @@ void main() {
 }
 
 class _Shop implements StorefrontRepository {
+  final saved = <String>{};
+  final writes = <bool>[];
+  bool loseReply = false;
+  Completer<void>? writeGate;
+  @override
+  Future<void> setFavorite(
+    String pharmacyId,
+    String productId,
+    bool value,
+  ) async {
+    writes.add(value);
+    if (writeGate != null) await writeGate!.future;
+    final key = '$pharmacyId:$productId';
+    if (value) {
+      saved.add(key);
+    } else {
+      saved.remove(key);
+    }
+    if (loseReply) {
+      loseReply = false;
+      throw TimeoutException('Fictional lost response');
+    }
+  }
+
   Completer<List<StorefrontProduct>>? pending;
   bool paginate = false;
   final offsets = <int>[];
@@ -260,11 +344,22 @@ class _Shop implements StorefrontRepository {
     String pharmacyId, {
     String query = '',
     int offset = 0,
+    bool favoritesOnly = false,
   }) async {
     offsets.add(offset);
     if (pharmacyId == 'a' && pending != null) return pending!.future;
-    return paginate
+    final items = paginate
         ? List.generate(offset == 0 ? 40 : 1, (i) => item('$offset-$i'))
         : [item(pharmacyId)];
+    return items
+        .map((p) => p.withFavorite(saved.contains('$pharmacyId:${p.id}')))
+        .where((p) => !favoritesOnly || p.isFavorite)
+        .where(
+          (p) =>
+              query.isEmpty ||
+              p.name.contains(query) ||
+              (p.arabicName?.contains(query) ?? false),
+        )
+        .toList();
   }
 }

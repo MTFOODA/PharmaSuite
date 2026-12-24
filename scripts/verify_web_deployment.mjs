@@ -34,7 +34,7 @@ for (const file of files) {
   if (file === 'main.dart.js') {
     assert.equal(/sb_secret_[A-Za-z0-9_-]+/.test(remote.toString()), false,
       'Privileged key prefix in browser bundle');
-    for (const rpc of ['pharmacy_workspace','workspace_records','staff_switch_directory','confirm_pos_sale','transfer_stock','demo_scenario']) {
+    for (const rpc of ['pharmacy_workspace','workspace_records','staff_switch_directory','confirm_pos_sale','transfer_stock','demo_scenario','browse_customer_products','set_customer_favorite']) {
       assert.ok(remote.includes(Buffer.from(rpc)), `Missing operational integration: ${rpc}`);
     }
   }

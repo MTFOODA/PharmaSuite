@@ -42,7 +42,7 @@ Flutter configuration includes only a publishable key and project URL.
 
 ## Verification state
 
-Sixteen additive migrations are applied to the existing development project.
+Seventeen additive migrations are applied to the existing development project.
 All 43 application tables retain RLS and revoked direct writes. Latest delivery
 coverage uses an invoker wrapper, private identity/owner checks, empty search_path,
 exact fees, bounded geometry and audited idempotency. Hosted rollback tests cover
@@ -54,5 +54,11 @@ definer grants to anon/authenticated and disabled leaked-password protection
 (paid feature). No unrelated grants or paid settings were changed. Internal
 deny-all RLS tables are intentionally accessed through narrow functions only.
 This is not an independent security audit or real-device passkey acceptance.
+Customer Favorites reuse the existing RLS table through identity-derived RPCs;
+active-account/initial-password gates apply. Absolute desired-state operations
+are retry-safe; both RPCs deny anonymous access. Saved products reuse the current
+safe storefront projection and cannot expose unverified/unpublished/demo items.
+Hosted rollback tests cover account isolation, pharmacy product identity, paging
+and current prices. No local favorite price snapshot is treated as a sale quote.
 Never reset accounts or weaken RLS. Archive deletion still requires the owner's
 specifically named scope and end-to-end verification; no backup was deleted here.

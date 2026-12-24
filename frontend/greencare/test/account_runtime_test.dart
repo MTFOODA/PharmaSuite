@@ -410,12 +410,19 @@ void main() {
 
 class _Shop implements StorefrontRepository {
   @override
+  Future<void> setFavorite(
+    String pharmacyId,
+    String productId,
+    bool saved,
+  ) async {}
+  @override
   Future<List<ShopPharmacy>> pharmacies() async => [];
   @override
   Future<List<StorefrontProduct>> products(
     String pharmacyId, {
     String query = '',
     int offset = 0,
+    bool favoritesOnly = false,
   }) async => [];
 }
 

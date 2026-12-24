@@ -1,5 +1,9 @@
 # Visual and motion verification
 
+Latest: [2026-12-24 persistent Favorites](favorites-2026-12-24/README.md): twelve
+labelled widget captures and real server privacy/paging/current-price checks.
+Direct Figma/runtime comparison and physical mobile acceptance remain pending.
+
 Latest: [2026-12-23 semantic icons, interactive chart and settings](refinement-2026-12-23/README.md).
 Sixteen widget captures cover dashboard 1440/768/390, both languages/themes,
 plus compact orders/alerts. They are fictional regression fixtures, not live

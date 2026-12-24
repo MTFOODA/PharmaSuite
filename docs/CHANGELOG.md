@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24
+
+- Connected customer favorites to existing Supabase storage with account isolation,
+  current server prices/availability, bilingual search and paginated saved lists.
+- Added retry-safe desired-state save/remove RPCs, repeated-tap protection and
+  stale pharmacy/account response handling. Preserved previous storefront API.
+- Applied migration17 and rollback-tested privacy/paging/prices; no real owner or
+  inventory resets. Phone testing remains deferred; full customer checkout pending.
+
 ## 2026-12-23
 
 - Added independent Supabase passkey login after logout with required device

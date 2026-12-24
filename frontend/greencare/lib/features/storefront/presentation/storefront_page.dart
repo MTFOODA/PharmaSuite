@@ -11,7 +11,7 @@ import 'storefront_cubit.dart';
 String _text(BuildContext context, String en, String ar) =>
     Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
 
-/// تجربة عميل ببيانات البيع الحقيقية؛ المفضلة لهذه الزيارة ولا توجد طلبات تجريبية.
+/// متجر ومفضلة حسابية من الخادم؛ لا تتحول الأسعار المحفوظة إلى حقائق بيع قديمة.
 class StorefrontPage extends StatelessWidget {
   const StorefrontPage({required this.repository, super.key});
   final StorefrontRepository repository;
@@ -30,16 +30,12 @@ class _ShopView extends StatefulWidget {
 
 class _ShopViewState extends State<_ShopView> {
   final _search = TextEditingController();
-  final _favorites = <String, StorefrontProduct>{};
-  bool _saved = false;
   @override
   void dispose() {
     _search.dispose();
     super.dispose();
   }
 
-  String _key(String pharmacy, StorefrontProduct item) =>
-      '$pharmacy:${item.id}';
   @override
   Widget build(BuildContext context) => Scaffold(
     body: BlocBuilder<StorefrontCubit, StorefrontState>(
@@ -50,14 +46,8 @@ class _ShopViewState extends State<_ShopView> {
           24.0,
           double.infinity,
         );
-        final items = _saved
-            ? _favorites.entries
-                  .where(
-                    (entry) => entry.key.startsWith('${state.pharmacyId}:'),
-                  )
-                  .map((entry) => entry.value)
-                  .toList()
-            : state.products;
+        final items = state.products;
+        final savedOnly = state.favoritesOnly;
         return RefreshIndicator(
           onRefresh: cubit.refresh,
           child: CustomScrollView(
@@ -105,9 +95,9 @@ class _ShopViewState extends State<_ShopView> {
                                     ),
                                   ),
                                 ],
-                                selected: {_saved},
+                                selected: {savedOnly},
                                 onSelectionChanged: (v) =>
-                                    setState(() => _saved = v.single),
+                                    cubit.showFavorites(v.single),
                               ),
                             ],
                           ),
@@ -193,8 +183,10 @@ class _ShopViewState extends State<_ShopView> {
                                   width: 420,
                                   child: TextField(
                                     controller: _search,
+                                    maxLength: 200,
                                     onChanged: cubit.search,
                                     decoration: InputDecoration(
+                                      counterText: '',
                                       prefixIcon: const PharmaIcon(
                                         Icons.search,
                                       ),
@@ -208,14 +200,14 @@ class _ShopViewState extends State<_ShopView> {
                                 ),
                               ],
                             ),
-                          if (_saved)
+                          if (savedOnly)
                             Padding(
                               padding: const EdgeInsets.only(top: 12),
                               child: Text(
                                 _text(
                                   context,
-                                  'Favorites are saved for this visit.',
-                                  'المفضلة محفوظة خلال هذه الزيارة.',
+                                  'Favorites are saved to your account. Prices and availability are current.',
+                                  'المفضلة محفوظة في حسابك. الأسعار والتوفر يتم تحديثهما من الصيدلية.',
                                 ),
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
@@ -244,24 +236,26 @@ class _ShopViewState extends State<_ShopView> {
                             ),
                           if (!state.loading && !state.error && items.isEmpty)
                             _ShopMessage(
-                              icon: _saved
+                              icon: savedOnly
                                   ? Icons.favorite_border
                                   : Icons.storefront_outlined,
                               title: _text(
                                 context,
-                                _saved
+                                savedOnly
                                     ? 'Your favorites start here'
                                     : 'No published products yet',
-                                _saved
+                                savedOnly
                                     ? 'ابدأ إضافة مفضلتك'
                                     : 'لا توجد منتجات منشورة بعد',
                               ),
                               message: _text(
                                 context,
-                                _saved
+                                savedOnly
                                     ? 'Save a product using its heart button.'
                                     : 'The pharmacy will appear here after it publishes reviewed products. Try another pharmacy or search.',
-                                _saved ? 'احفظ منتجًا بالضغط على القلب.' : 'ستظهر منتجات الصيدلية بعد مراجعتها ونشرها. اختر صيدلية أخرى أو غيّر البحث.',
+                                savedOnly
+                                    ? 'احفظ منتجًا بالضغط على القلب أو غيّر البحث. المنتجات غير المنشورة لا تظهر هنا.'
+                                    : 'ستظهر منتجات الصيدلية بعد مراجعتها ونشرها. اختر صيدلية أخرى أو غيّر البحث.',
                               ),
                             ),
                         ],
@@ -280,17 +274,12 @@ class _ShopViewState extends State<_ShopView> {
                     return SliverGrid(
                       delegate: SliverChildBuilderDelegate((context, index) {
                         final product = items[index];
-                        final key = _key(state.pharmacyId!, product);
                         return _ShopProductCard(
                           product: product,
-                          saved: _favorites.containsKey(key),
-                          onFavorite: () => setState(() {
-                            if (_favorites.containsKey(key)) {
-                              _favorites.remove(key);
-                            } else {
-                              _favorites[key] = product;
-                            }
-                          }),
+                          saved: product.isFavorite,
+                          saving: state.savingFavorites.contains(product.id),
+                          failed: state.failedFavorites.contains(product.id),
+                          onFavorite: () => cubit.toggleFavorite(product),
                         );
                       }, childCount: items.length),
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -307,7 +296,7 @@ class _ShopViewState extends State<_ShopView> {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Center(
-                    child: !_saved && state.hasMore
+                    child: state.hasMore
                         ? OutlinedButton(
                             onPressed: state.loading
                                 ? null
@@ -367,9 +356,12 @@ class _ShopProductCard extends StatelessWidget {
     required this.product,
     required this.saved,
     required this.onFavorite,
+    required this.saving,
+    required this.failed,
   });
   final StorefrontProduct product;
   final bool saved;
+  final bool saving, failed;
   final VoidCallback onFavorite;
   String name(BuildContext context) =>
       Localizations.localeOf(context).languageCode == 'ar'
@@ -449,16 +441,41 @@ class _ShopProductCard extends StatelessWidget {
             child: IconButton(
               tooltip: _text(
                 context,
-                saved ? 'Remove favorite' : 'Save favorite',
-                saved ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
+                failed
+                    ? 'Retry saving favorite'
+                    : saved
+                    ? 'Remove favorite'
+                    : 'Save favorite',
+                failed
+                    ? 'إعادة محاولة حفظ المفضلة'
+                    : saved
+                    ? 'إزالة من المفضلة'
+                    : 'إضافة للمفضلة',
               ),
-              onPressed: onFavorite,
-              icon: PharmaIcon(
-                saved ? Icons.favorite : Icons.favorite_border,
-                color: saved ? Theme.of(context).colorScheme.primary : null,
-              ),
+              onPressed: saving ? null : onFavorite,
+              icon: saving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : PharmaIcon(
+                      saved ? Icons.favorite : Icons.favorite_border,
+                      color: saved
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
             ),
           ),
+          if (failed)
+            Text(
+              _text(
+                context,
+                'Not confirmed. Tap the heart to retry.',
+                'لم يتم تأكيد الحفظ. اضغط القلب للمحاولة مجددًا.',
+              ),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           Expanded(child: picture(context)),
           const SizedBox(height: 12),
           Text(

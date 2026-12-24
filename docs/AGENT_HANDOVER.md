@@ -1,5 +1,49 @@
 # Agent handover
 
+## Persistent Favorites continuation — 2026-12-24 (latest)
+
+Continued from `35d99a9`. Both previous push CI51374724612 and PR CI51374739714
+completed successfully. Previous turn stopped only because automatic approval
+review reached its usage quota while updating PR description; that command did
+not execute. Approval resumed normally; no bypass. Draft PR #1 remains open.
+
+Implemented the first independent incomplete customer feature: persistent
+favorites. Existing table reused, migration17 applied after live metadata/grant
+preflight. New browse_customer_products and set_customer_favorite are invoker
+wrappers over private active-account/identity checks, empty search_path and narrow
+grants. Existing browse_storefront_products signature delegates to the same safe
+projection. Favorites are filtered before pagination, prices/offers/stock current,
+demo/unverified/unpublished/restricted medicine hidden. Absolute desired-state
+mutations plus per-account/product locks make retries idempotent. Flutter retains
+the desired state after uncertain responses, serializes taps and drops stale
+pharmacy results. Existing account-keyed runtime protects staff switch boundaries.
+
+Hosted rollback fixture test passed:45 saves with duplicate retries,40+5 paging,
+Arabic search, exact changed EGP price, missing identity/wrong pharmacy and other
+account isolation, unpublished hiding. It creates only temporary isolated pharmacy/
+product fixtures within one rollback transaction, no new Auth users or changes to
+real owners/inventory. Postflight:17 migrations, zero leftovers, missing RLS,
+direct favorite writes or unsafe new functions. Both new Data API RPCs deny anon
+401/42501. Advisors show the same three unrelated public/Auth warnings; no new
+greencare warning. Details in CUSTOMER_FAVORITES.md.
+
+CUA inventory retried once: apps/browsers empty; native pipe and browser host
+unavailable. Direct visual acceptance remains pending. Mobile installation and
+testing still deferred by owner; do not invoke ADB. Preserve unrelated .metadata,
+devtools_options.yaml and editor settings. Full checkout/orders and verified
+licensed Egyptian feed remain incomplete; do not label the whole app complete.
+
+Final validation/deployment/CI results will be recorded below after completion.
+
+- Analysis clean; full suite199 pass / three opt-in live skips. Twelve Favorites
+  fixture renders reviewed at1440/768/390 in both languages/themes. Web release
+  and Windows debug builds pass; no iOS host or physical mobile test.
+- Worker `f89a480d-c4f3-4c9e-af31-73266be690ee` deployed with --keep-vars;
+  all13 hosted HTTP/asset checks pass and match local release bytes, including
+  the actual browse_customer_products/set_customer_favorite bundle integration.
+  Windows process34420 opened/responding, read-only Dart phase inspection ready;
+  no account details/tokens emitted. No new startup error in app stderr.
+
 ## Current passkey/visual/coverage batch — 2026-12-23 (latest)
 
 Continued from ec129db. Latest owner request explicitly defers mobile installation

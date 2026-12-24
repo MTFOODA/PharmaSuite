@@ -18,12 +18,26 @@ class StorefrontProduct {
     this.effective,
     this.endsAt,
     required this.available,
+    this.isFavorite = false,
   });
   final String id, name;
   final String? arabicName, imageUrl, packageSize;
   final EgpAmount? regular, effective;
   final DateTime? endsAt;
   final int available;
+  final bool isFavorite;
+  StorefrontProduct withFavorite(bool value) => StorefrontProduct(
+    id: id,
+    name: name,
+    arabicName: arabicName,
+    imageUrl: imageUrl,
+    packageSize: packageSize,
+    regular: regular,
+    effective: effective,
+    endsAt: endsAt,
+    available: available,
+    isFavorite: value,
+  );
   factory StorefrontProduct.fromJson(Map<String, dynamic> row) {
     final currency = row['currency'];
     EgpAmount? price(String key) => currency == 'EGP' && row[key] != null
@@ -38,6 +52,7 @@ class StorefrontProduct {
       regular: price('regular_price'),
       effective: price('effective_price'),
       available: (row['available_quantity'] as num).toInt(),
+      isFavorite: row['is_favorite'] == true,
       endsAt: DateTime.tryParse(row['ends_at']?.toString() ?? '')?.toUtc(),
     );
   }
@@ -53,5 +68,7 @@ abstract interface class StorefrontRepository {
     String pharmacyId, {
     String query = '',
     int offset = 0,
+    bool favoritesOnly = false,
   });
+  Future<void> setFavorite(String pharmacyId, String productId, bool saved);
 }
